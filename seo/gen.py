@@ -66,7 +66,7 @@ META = {
         'Se inauguró en 2012 y la subida a ciegas hasta la curva 1 es su imagen más conocida.',
         'Varias de sus secuencias se inspiran en curvas famosas de otros circuitos, como las eses de Silverstone y de Suzuka; el asfalto, muy bacheado, complica la puesta a punto.']),
     'MexicoCity': dict(slug='hermanos-rodriguez-mexico', short='Hermanos Rodríguez', tname='Autódromo Hermanos Rodríguez (México)', loc='Ciudad de México', cc='MX', oficial=4.304, notas=[
-        'Está a más de 2200 metros de altitud y el aire tiene alrededor de un 20 % menos de densidad que a nivel del mar.',
+        'Está a más de 2200 metros de altitud y el aire tiene en torno a una cuarta parte menos de densidad que a nivel del mar.',
         'Por eso los coches llevan los alerones de máxima carga y aun así alcanzan algunas de las velocidades punta más altas del año, mientras que frenos y motores sufren para refrigerarse. La vuelta termina cruzando el estadio del Foro Sol.']),
     'SaoPaulo': dict(slug='interlagos-sao-paulo', short='Interlagos', tname='Interlagos (São Paulo)', loc='São Paulo', cc='BR', oficial=4.309, notas=[
         'Se corre en sentido contrario a las agujas del reloj y con mucho desnivel para una vuelta tan corta.',
