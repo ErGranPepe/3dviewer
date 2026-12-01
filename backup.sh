@@ -105,6 +105,8 @@ Cambios hechos aquí (`carbuild1.py`, `carbuild2.py`, `carbuild3.py`, en ese ord
 - puntos duros de la suspensión medidos sobre los brazos (van en la cabecera de `car_hi.bin`, campo `rig`, y en `lab/kin3d.js`).
 El casco, el volante y el interior del habitáculo son propios.
 R
+# páginas para buscadores: generadores de las páginas de circuitos, la de inglés, la del reglamento 2026, el sitemap y las imágenes para compartir
+mkdir -p $F/seo && cp /home/claude/seo/*.py /home/claude/seo/LEEME.md /home/claude/seo/circdata.json /home/claude/seo/circdata26.json /home/claude/seo/pages.json $F/seo/ 2>/dev/null || true
 cat > $F/README.md <<'R'
 # Parrilla Neuronal: código fuente
 

@@ -20,6 +20,7 @@ for line in s.splitlines():
     print('==',d['circuito'],'HW',d.get('HW'),'vueltas',d['vueltas'],'t',d['t'],'fin',d['over'],'| pases',R['adelantamientos'],'(v1',R['enVuelta1'],') reales tras v1',R['realesTrasV1'],'=',R['realesPorVuelta'],'/vuelta | contactos',R['contactos'],'fuertes',R['contactosFuertes'],'cadena',R['cadena'],'| ataques',R['ataques'],'ganados',R['ataquesGanados'],'| abandonos',R['abandonos'])
     print('   incidentes',R.get('incidentes'),'fuertes',R.get('incidentesFuertes'),'| trompos',R.get('trompos'),R.get('tromposCausa'))
     print('   fin de los ataques:',R['finAtaque'],'| eventos:',d['eventos'])
+    print('   TIPOS de pase:',R.get('tipos'),'| ráfagas',R.get('rafagas'),'defensas',R.get('defensas'),'cargas',R.get('cargas'),'| devueltos',R.get('devueltos'))
     if 'trompos' in opt:
         for q in d.get('trompos',[]):
             b=q.pop('caja',None); print('   T',q)
@@ -32,7 +33,7 @@ for line in s.splitlines():
     P=d['pilotos']
     if 'pilotos' in opt:
         for p in P:
-            print('  ',str(p['pos']).rjust(2),p['code'],'p'+str(p['parr']).rjust(2),p['drv'],'mej',p['mejor'],'med',p['media'],'±',p['desv'],'adel',p['adelReal'],'/',p['adel'],'-',p['sufr'],'atq',p['ataqueS'],'def',p['defS'],'err',p['errores'],'toq',p['toques'],'ch',p['choques'],'tr',p['trompos'],'|',p['paradas'],'| fren',p['frenada'],'vAp',p['vApex'],'limpio',p['limpio'],p['ret'])
+            print('  ',str(p['pos']).rjust(2),p['code'],'p'+str(p['parr']).rjust(2),p['drv'],'mej',p['mejor'],'med',p['media'],'±',p['desv'],'adel',p['adelReal'],'/',p['adel'],'-',p['sufr'],'raf',p.get('raf'),'dfe',p.get('dfe'),'car',p.get('car'),'sty',p.get('sty'),'atq',p['ataqueS'],'def',p['defS'],'err',p['errores'],'toq',p['toques'],'ch',p['choques'],'tr',p['trompos'],'|',p['paradas'],'| fren',p['frenada'],'vAp',p['vApex'],'limpio',p['limpio'],p['ret'])
     if 'vueltas' in opt:
         for p in P: print('  ',p['code'],' '.join(str(x) for x in p['vt']),'| pos',' '.join(str(x) for x in p['vp']),'|',' '.join(p['vg']),'| T del/tras',p.get('temp',''),'| ERS limpio/tráfico',p.get('ers'),'vmax',p.get('vmax'),'bat',p.get('bat'))
     if 'ataques' in opt:

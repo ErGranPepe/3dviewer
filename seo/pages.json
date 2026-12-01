@@ -1,0 +1,138 @@
+{
+ "Sakhir": {
+  "slug": "barein-sakhir",
+  "short": "Baréin",
+  "tname": "Circuito de Baréin (Sakhir)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/barein-sakhir",
+  "title": "Circuito de Baréin: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Baréin: 5,412 km, 15 curvas y 319 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Melbourne": {
+  "slug": "albert-park-melbourne",
+  "short": "Albert Park",
+  "tname": "Albert Park (Melbourne)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/albert-park-melbourne",
+  "title": "Albert Park: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Albert Park: 5,278 km, 14 curvas y 327 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Suzuka": {
+  "slug": "suzuka",
+  "short": "Suzuka",
+  "tname": "Circuito de Suzuka",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/suzuka",
+  "title": "Circuito de Suzuka: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Suzuka: 5,807 km, 18 curvas y 324 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Shanghai": {
+  "slug": "shanghai",
+  "short": "Shanghái",
+  "tname": "Circuito de Shanghái",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/shanghai",
+  "title": "Circuito de Shanghái: mapa, curvas y velocidades reales",
+  "desc": "Shanghái: 5,451 km, 16 curvas y 336 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Montreal": {
+  "slug": "gilles-villeneuve-montreal",
+  "short": "Montreal",
+  "tname": "Circuit Gilles Villeneuve (Montreal)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/gilles-villeneuve-montreal",
+  "title": "Gilles Villeneuve (Montreal): mapa, curvas y velocidades reales",
+  "desc": "Montreal: 4,361 km, 14 curvas y 328 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Catalunya": {
+  "slug": "barcelona-catalunya-montmelo",
+  "short": "Montmeló",
+  "tname": "Circuito de Barcelona-Catalunya (Montmeló)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/barcelona-catalunya-montmelo",
+  "title": "Circuito de Montmeló (Barcelona): mapa, curvas y velocidades reales",
+  "desc": "Montmeló: 4,657 km, 14 curvas y 325 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Spielberg": {
+  "slug": "red-bull-ring-spielberg",
+  "short": "Red Bull Ring",
+  "tname": "Red Bull Ring (Spielberg)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/red-bull-ring-spielberg",
+  "title": "Red Bull Ring: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Red Bull Ring: 4,318 km, 10 curvas y 324 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Silverstone": {
+  "slug": "silverstone",
+  "short": "Silverstone",
+  "tname": "Circuito de Silverstone",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/silverstone",
+  "title": "Circuito de Silverstone: mapa, curvas y velocidades reales",
+  "desc": "Silverstone: 5,891 km, 18 curvas y 325 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Budapest": {
+  "slug": "hungaroring-budapest",
+  "short": "Hungaroring",
+  "tname": "Hungaroring (Budapest)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/hungaroring-budapest",
+  "title": "Hungaroring: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Hungaroring: 4,381 km, 14 curvas y 313 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Spa": {
+  "slug": "spa-francorchamps",
+  "short": "Spa-Francorchamps",
+  "tname": "Circuito de Spa-Francorchamps",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/spa-francorchamps",
+  "title": "Spa-Francorchamps: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Spa-Francorchamps: 7,004 km, 19 curvas y 319 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Zandvoort": {
+  "slug": "zandvoort",
+  "short": "Zandvoort",
+  "tname": "Circuito de Zandvoort",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/zandvoort",
+  "title": "Circuito de Zandvoort: mapa, curvas y velocidades reales",
+  "desc": "Zandvoort: 4,259 km, 14 curvas y 329 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Monza": {
+  "slug": "monza",
+  "short": "Monza",
+  "tname": "Circuito de Monza",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/monza",
+  "title": "Circuito de Monza: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Monza: 5,793 km, 11 curvas y 347 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Austin": {
+  "slug": "circuito-de-las-americas-austin",
+  "short": "Austin",
+  "tname": "Circuito de las Américas (Austin)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/circuito-de-las-americas-austin",
+  "title": "Circuito de las Américas: mapa, curvas y velocidades reales",
+  "desc": "Austin: 5,513 km, 20 curvas y 327 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "MexicoCity": {
+  "slug": "hermanos-rodriguez-mexico",
+  "short": "Hermanos Rodríguez",
+  "tname": "Autódromo Hermanos Rodríguez (México)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/hermanos-rodriguez-mexico",
+  "title": "Hermanos Rodríguez (México): mapa, curvas y velocidades reales",
+  "desc": "Hermanos Rodríguez: 4,304 km, 17 curvas y 349 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "SaoPaulo": {
+  "slug": "interlagos-sao-paulo",
+  "short": "Interlagos",
+  "tname": "Interlagos (São Paulo)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/interlagos-sao-paulo",
+  "title": "Interlagos: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Interlagos: 4,309 km, 15 curvas y 331 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "YasMarina": {
+  "slug": "yas-marina-abu-dabi",
+  "short": "Yas Marina",
+  "tname": "Yas Marina (Abu Dabi)",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/yas-marina-abu-dabi",
+  "title": "Yas Marina: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Yas Marina: 5,281 km, 16 curvas y 324 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ },
+ "Monaco": {
+  "slug": "monaco",
+  "short": "Mónaco",
+  "tname": "Circuito de Mónaco",
+  "url": "https://ergranpepe.github.io/3dviewer/circuitos/monaco",
+  "title": "Circuito de Mónaco: mapa, curvas y velocidades reales | Parrilla Neuronal",
+  "desc": "Mónaco: 3,337 km, 19 curvas y 288 km/h de punta. Mapa de velocidades reales curva a curva y comparación con el simulador. Juégalo gratis online."
+ }
+}

@@ -1998,6 +1998,41 @@
   return car.u - (v > 5 ? v : alongV(tr, a))
  }
 
+ /* Hasta dónde puede pegarse un coche al lado `side` de la pista en los próximos metros sin que su carril baje de 10,5 m
+    de radio (lo que gira un F1). En Austin la calle de boxes suelta a los coches en el interior de la horquilla de la
+    curva 1: pegados al borde les quedaban 7 m de radio, no podían girar ni con todo el volante, se quedaban a 13 km/h y
+    el que venía detrás —o el que llegaba por la pista buscando el vértice— se los encontraba */
+ function insideRoom(tr, idx, side, lim, dist) {
+  const N = tr.N;
+  for (let q = 0, n = Math.round(dist / tr.ds); q <= n; q++) { const kq = tr.k[(idx + q) % N]; kq * side > 1 / 40 && (lim = Math.min(lim, Math.max(1.5, 1 / Math.abs(kq) - 10.5))) }
+  return lim
+ }
+
+ /* ¿va ya alguien más en paralelo con el rival (solapado a lo largo, separado de lado)? */
+ function thirdAbreast(w, car, a) {
+  const L = w.track.L;
+  for (const o of others(w)) {
+   if (o === car || o === a || pitGhost(w, o) || o.gone || o.s == null) continue;
+   let d = ((o.s - a.s) % L + L) % L;
+   d > L / 2 && (d -= L);
+   if (Math.abs(d) < 8.5 && Math.abs(o.lat - a.lat) > 1.2 && Math.abs(o.lat - a.lat) < 9.5) return !0
+  }
+  return !1
+ }
+
+ /* el coche más cercano por delante en MI carril (a menos de 2,6 m de lado), sin contar al rival con el que peleo */
+ function laneAhead(w, car, skip, dmax) {
+  const L = w.track.L;
+  let best = null, bd = dmax;
+  for (const o of others(w)) {
+   if (o === car || o === skip || pitGhost(w, o) || o.gone || o.s == null || Math.abs(o.lat - car.lat) >= 2.6) continue;
+   let d = ((o.s - car.s) % L + L) % L;
+   d > L / 2 && (d -= L);
+   d > 2 && d < bd && (bd = d, best = o)
+  }
+  return best && (car.laD = bd), best
+ }
+
  /* ¿hay otro coche en el carril al que se quiere salir (desde 7 m por detrás hasta 30 m por delante)? */
  function laneBusy(w, car, tl, a) {
   const L = w.track.L;
@@ -2050,7 +2085,47 @@
    q = e + 2
   }
   tr.bz = Z, tr.bzN = new Int16Array(N), tr.bzD = new Float32Array(N);
+  /* Rectas del trazado: tramos seguidos donde el radio pasa de 250 m o la curva pide menos de 1,5 g a la velocidad de
+     paso (estos coches sostienen más de 4: se va a fondo sin pensarlo), tolerando quiebros de menos de 30 m. Para cada
+     nodo, lo que mide su recta (stT) y lo que le queda (stL); 0 fuera de ellas */
+  {
+   const fl = new Uint8Array(N), gap = Math.round(30 / ds);
+   for (let i = 0; i < N; i++) { const kj = Math.abs(tr.k[i]); fl[i] = kj < 1 / 250 || kj * v[i] * v[i] < 15 ? 1 : 0 }
+   for (let i = 0; i < N; i++) if (!fl[i] && fl[(i - 1 + N) % N]) { let q = 0; for (; q < gap && !fl[(i + q) % N];) q++; if (q < gap) for (let j = 0; j < q; j++) fl[(i + j) % N] = 2 }
+   tr.stT = new Float32Array(N), tr.stL = new Float32Array(N);
+   let i0 = 0;
+   for (; i0 < N && fl[i0];) i0++;
+   if (i0 < N) for (let q = i0; q < i0 + N;) {
+    if (!fl[q % N]) { q++; continue }
+    let e = q;
+    for (; e < i0 + N && fl[e % N];) e++;
+    for (let j = q; j < e; j++) tr.stT[j % N] = (e - q) * ds, tr.stL[j % N] = (e - j) * ds;
+    q = e
+   }
+  }
   if (!Z.length) return;
+  /* metros de aceleración que llevan a cada frenada (desde el vértice anterior) */
+  /* (si el vértice anterior cae más allá del inicio de esta frenada —dos frenadas encadenadas—, no hay aceleración) */
+  {
+   let tot = 0;
+   for (let z = 0; z < Z.length; z++) {
+    const r = ((Z[z].i0 - Z[(z - 1 + Z.length) % Z.length].ia) % N + N) % N * ds;
+    Z[z].run = Z.length > 1 && r > .6 * tr.L ? 0 : r;
+    /* la recta que acaba en la frenada: hacia atrás mientras el radio pase de 250 m o la curva pida menos de 1,5 g (estos coches
+       sostienen más de 4: se hace a fondo sin pensarlo), sin salirse de esa aceleración */
+    /* (una curva rápida se empieza a frenar ya girando: esos primeros metros de giro, hasta 200, no cuentan) */
+    /* (y un tramo curvo de menos de 30 m entre medias —un quiebro del eje— tampoco) */
+    let bad = 0, lastF = -1, firstF = -1;
+    const lim = Math.round(Z[z].run / ds), flat = q => { const j = ((Z[z].i0 - 1 - q) % N + N) % N, kj = Math.abs(tr.k[j]); return kj < 1 / 250 || kj * v[j] * v[j] < 15 };
+    for (let q = 0; q < lim; q++) {
+     if (flat(q)) bad = 0, lastF = q, firstF < 0 && (firstF = q);
+     else if (++bad * ds > (firstF < 0 || q * ds < 200 ? 200 : 30)) break
+    }
+    Z[z].str = lastF >= 0 ? (lastF - firstF + 1) * ds : 0, Z[z].strE = Math.max(0, firstF) * ds, Z[z].str >= 300 && Z[z].vIn > 69 && (tot += Z[z].str)
+   }
+   /* recorte («superclipping»): unos 4 s por vuelta, repartidos entre los finales de las rectas según lo que miden */
+   for (let z = 0; z < Z.length; z++) Z[z].tClip = tot > 0 && Z[z].str >= 300 && Z[z].vIn > 69 ? 4 * Z[z].str / tot : 0
+  }
   /* para cada nodo: la zona en la que está (del inicio de la frenada a su vértice) o la siguiente */
   for (let z = 0; z < Z.length; z++) {
    const Zc = Z[z],
@@ -2106,6 +2181,14 @@
       (Suzuka mide 9,7 m y ahí se adelanta) solo por debajo de 8,8 m */
    nar = HW < (tr.street ? 5.6 : 3.95),
    LS = laneSep(HW);
+  /* Velocidad con la que puede acercarse al de delante: la que es capaz de quitarse en el hueco que queda con la frenada de
+     la que dispone AHORA (casi ninguna si va girando al límite, o en mojado) por encima de la que ya lleva el de delante */
+  const followCap = (a, av, fwd) => {
+   const g0F = (calm ? 6.5 + .12 * Math.min(u, 50) : straight ? 5 + .06 * u : 6.8 + .05 * u) * (1 + .25 * clamp(car.wetL || 0, 0, 1)),
+    aAvF = brakeCap((car.muEst || 1.4) * CAR.muScale * .9, .5 * RHO * CAR.cla * (car.setup ? car.setup.cl : 1) * (car.perf ? car.perf.cl : 1) / (CAR.mass + (car.fuel || 0)), u * u, Math.abs(car.ayS || 0), car.setup && car.setup.bias || .59) * CAR.brkM + .5 * RHO * CAR.cda * (car.setup ? car.setup.cd : 1) / (CAR.mass + (car.fuel || 0)) * u * u,
+    aRelF = clamp(aAvF - Math.max(0, -(a.axF || 0)), 1, 6);
+   return av + (fwd > g0F ? Math.min((fwd - g0F) * .6, Math.sqrt(2 * aRelF * (fwd - g0F))) : (fwd - g0F) * .6)
+  };
   car.mgnAdj = 0, car.along = 0, car.aLd = 0, neut && car.atkSide && (car.atkEnd = "bandera", car.atkSide = 0, car.atkTgt = null);
   if (car.calm = calm, calm && (car.atkSide = 0, car.atkTgt = null), car.atkSide && car.atkTgt && car.atkTgt !== a) {
    /* el rival ya no figura delante: o vamos rueda con rueda o ya lo hemos pasado; se mantiene el lado y se pelea la frenada */
@@ -2117,7 +2200,14 @@
     const lxA = HW - 1.2,
      tl = clamp(o.lat + (LS - .2) * car.atkSide, -lxA, lxA),
      limI = car.atkSide === insB && Zn && dB < 250 ? Math.min(lim, Math.max(1.5, 1 / Math.max(1e-4, Math.abs(tr.k[Zn.ia])) - 10.5)) : lxA;
-    Math.abs(o.lat + (LS - .2) * car.atkSide) > lim + .6 || nar && !straight && f2 > -3 ? (AS.lost++, car.atkEnd = "sinSitio", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 2) : (latT = clamp(tl, -limI, limI), car.along = 1, AS.along++, car.atkSide === ins && f2 < 5 && (car.mgnAdj = .03, heavy && dB < 30 && (car.diveT = tNow)), o.underAtk = car, o.underAtkT = tNow)
+    Math.abs(o.lat + (LS - .2) * car.atkSide) > lim + .6 || nar && !straight && f2 > -3 ? (AS.lost++, car.atkEnd = "sinSitio", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 2) : (latT = clamp(tl, -limI, limI), car.along = 1, AS.along++, car.atkSide === ins && f2 < 5 && (car.mgnAdj = .03, heavy && dB < 30 && (car.diveT = tNow)), o.underAtk = car, o.underAtkT = tNow);
+    /* rueda con rueda con el rival y un tercer coche delante en mi carril: a ese se le sigue como a cualquiera, y no se apura
+       la frenada (antes no se le miraba: el que peleaba la frenada por dentro se llevaba por delante al que ya frenaba
+       diez metros más allá — Shanghái, horquilla, tres coches fuera) */
+    if (car.atkSide && a && a !== o && !a.inPit && car.aheadD < 70 && Math.abs(a.lat - car.lat) < 2.6) {
+     const avA = alongV(tr, a);
+     vCap = Math.min(vCap, followCap(a, avA, car.aheadD)), car.aLd = a.axF || 0, car.diveT = null, car.mgnAdj = 0
+    }
    }
   } else if (a && !hurt(a) && car.aheadD < 80 && alongV(tr, a) > Math.min(9, .35 * tr.vref[a.idx != null ? a.idx : car.idx])) {
    const av = alongV(tr, a),
@@ -2140,7 +2230,9 @@
        Monza y 4 en la curva 3 de Melbourne) */
     const lxA = HW - 1.2,
      tl = clamp(a.lat + LS * car.atkSide, -lxA, lxA),
-     edge = Math.abs(a.lat + LS * car.atkSide) > lim + .4,
+     /* (si todavía va lejos y el rival se está apartando de ese lado siguiendo su trazada, el carril se abrirá: no cuenta) */
+     aLatF = clamp(a.lat + lerpN(tr.rl, (a.s + av * clamp((fwd - 4) / Math.max(2, vrel), .5, 4)) / tr.ds, N) - lerpN(tr.rl, a.s / tr.ds, N), -(HW - 1), HW - 1),
+     edge = Math.abs(a.lat + LS * car.atkSide) > lim + .4 && !(fwd > 9 + Math.max(0, vrel) && Math.abs(aLatF + LS * car.atkSide) < lim - .3),
      inside = car.atkSide === insB,
      /* por dentro no se pega al borde más de lo que el coche puede girar: en el vértice que viene, su carril no baja de
         10,5 m de radio (pegado al interior de la primera chicane de Monza quedaban 9 m: no se puede trazar) */
@@ -2150,30 +2242,53 @@
      /* a la frenada se llega con hueco o no se llega: desde más atrás de su alcance, vuelve a rueda */
      noReach = dB < Math.max(22, u * .3) && fwd > (inside && heavy ? reach : 5.8);
     if (narrow) AS.lost++, car.atkEnd = "estrecha", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 2.5;
+    else if (fwd > 4.5 && tB < 2.2 && heavy && thirdAbreast(w, car, a)) AS.lost++, car.atkEnd = "tres", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 2.5;
     else if (edge) {
      /* le cierra la puerta: cambia al otro lado (una vez) si hay sitio */
      const t2 = clamp(a.lat - LS * car.atkSide, -lxA, lxA);
      Math.abs(a.lat - LS * car.atkSide) <= lim && !car.swUsed && straight && dB > 60 && fwd > 12 + Math.abs(t2 - car.lat) * (2.5 + .5 * Math.max(0, vrel)) && !laneBusy(w, car, t2, a) ? (car.atkSide = -car.atkSide, car.swUsed = 1, latT = t2, AS.sw++) : (AS.edge++, car.atkEnd = "borde", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 2.5)
-    } else tNow - car.atkT > 7 + 5 * agg && fwd > 6 ? (AS.time++, car.atkEnd = "tiempo", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 3.5) : noReach ? (AS.brake++, car.atkEnd = "frenada", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 1.2, /* amago fallido: con el mismo rival no vuelve a tirarse desde lejos en unos segundos (70 amagos por carrera era un vaivén continuo) */ car.feint = a, car.feintT = tNow + 9 - 4 * agg) : (latT = clamp(tl, -limI, limI), /* por dentro, con la frenada fuerte encima y a su alcance: se tira (frena más tarde) */ inside && heavy && dB < 70 && fwd < reach + 1.5 && Math.abs(a.lat - car.lat) > 2.5 && (car.diveT = tNow, car.mgnAdj = .02 + .025 * agg), fwd < 7 && Math.abs(a.lat - car.lat) > 2.5 && (inside && (car.mgnAdj = .02 + .025 * agg), a.underAtk = car, a.underAtkT = tNow))
+    } else tNow - car.atkT > 7 + 5 * agg && fwd > 6 ? (AS.time++, car.atkEnd = "tiempo", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 3.5) : noReach ? (AS.brake++, car.atkEnd = "frenada", car.atkSide = 0, car.atkTgt = null, car.atkCool = tNow + 1.2, /* amago fallido: con el mismo rival no vuelve a tirarse desde lejos en unos segundos (70 amagos por carrera era un vaivén continuo) */ car.feint = a, car.feintT = tNow + 9 - 4 * agg) : (latT = clamp(tl, -limI, limI), /* por dentro, con la frenada fuerte encima y a su alcance: se tira (frena más tarde) */ inside && heavy && dB < 70 && fwd < reach + 1.5 && Math.abs(a.lat - car.lat) > 2.5 && (car.diveT = tNow, car.mgnAdj = .02 + .025 * agg), fwd < 7 && Math.abs(a.lat - car.lat) > 2.5 && (inside && (car.mgnAdj = .02 + .025 * agg), a.underAtk = car, a.underAtkT = tNow));
+    /* otro coche más adelante en el carril por el que ataca: se le sigue (y no se apura la frenada) */
+    if (car.atkSide && Math.abs(a.lat - car.lat) > 2.2) {
+     const q = laneAhead(w, car, a, 75);
+     q && (vCap = Math.min(vCap, followCap(q, alongV(tr, q), car.laD)), car.diveT = null, car.mgnAdj = 0)
+    }
    } else if (!calm && !neut && atk > .2 && tNow > (car.atkCool || 0) && fwd < 60) {
     /* dos maneras de pasar: llegar a su altura antes de frenar (rebufo, ayuda eléctrica o mejor salida de la curva) o
        llegar lo bastante cerca a una frenada fuerte y frenar más tarde por dentro */
     /* Reserva: el que va a rueda en una recta levanta el pie para no comerse al de delante; esa aceleración que se guarda
        (sobre todo la potencia extra del modo adelantamiento: unos 3 m/s de ventaja a final de recta) la tendrá en cuanto
        salga de detrás. Sin contarla, el que ya iba pegado no veía nunca ventaja y no atacaba */
-    const held = (car.resS || 0) > .08 && u > 55,
+    /* (la salida anticipada por velocidad de llegada se calibró para las diferencias de batería de 2026: 20-40 km/h. Con
+       el reglamento 2014-2025 todos los que van a menos de un segundo llevan DRS, y salir en cuanto se llega 5 km/h más
+       rápido daba 6 adelantamientos por vuelta en Monza y posiciones que iban y volvían en cada recta; no salir nunca,
+       como hasta ahora, daba 0,5 y ninguno en recta. Con DRS se sale solo si se llega lanzado de verdad, a más de 27 km/h
+       de diferencia: 1,4 por vuelta en Monza y 1,7 en Sakhir en carreras cortas con el pelotón junto, la mitad en recta
+       y la mitad en frenada, que es el orden de lo que se ve en las carreras reales con DRS) */
+    const E26 = CAR.reg === "2026",
+     held = (car.resS || 0) > .08 && u > 55,
      advP = held ? Math.max(adv, car.mom ? 3 : .9) : adv,
      gBp = held ? fwd - advP * Math.min(tB, 6) * .7 : gB,
      canPass = advP > .8 && gBp < 2,
      canDive = heavy && advP > .25 && gBp < reach && !(car.feint === a && tNow < car.feintT),
      /* se sale del rebufo lo más tarde posible: cuando se le echa encima o cuando ya no queda recta para completar la maniobra */
      /* (con el modo adelantamiento la ventaja no depende del rebufo: puede salir antes y ganar los metros por potencia) */
-     near = fwd < 8.5 + Math.max(0, adv) * .9 || (canPass ? tB < 1.2 + 3.2 * clamp((fwd - 6) / 8, 0, 1) : tB < (held && car.mom ? 3.6 : 1.5)) && fwd < reach + 5;
-    if ((canPass || canDive) && near && (!nar || canPass && advP > 2.2) && (straight || Math.abs(tr.k[car.idx]) < 1 / 120)) {
+     /* (y si llega lanzado —ráfaga eléctrica, DRS, rebufo largo—, sale antes de que el tope de seguimiento le quite esa
+        velocidad: a 22 m con 6 m/s de diferencia, a 30 m con 11. Antes esperaba a 13 m: para entonces ya había levantado
+        el pie cuatro segundos detrás del otro y salía sin ventaja ninguna) */
+     near = fwd < 8.5 + Math.max(0, adv) * .9 || canPass && vrel > (E26 ? 1.5 : 7.5) && adv > (E26 ? 1.5 : 6) && fwd < 5 + .06 * u + vrel / .6 + 3 || (canPass ? tB < 1.2 + 3.2 * clamp((fwd - 6) / 8, 0, 1) : tB < (held && car.mom ? 3.6 : 1.5)) && fwd < reach + 5;
+    /* a la frenada se llega de dos en dos: si el rival ya va en paralelo con otro y la curva está cerca, no se hace el
+       tercero (cuatro coches en fondo en la horquilla de Austin: toque seguro) */
+    if ((canPass || canDive) && near && (!nar || canPass && advP > 2.2) && (straight || Math.abs(tr.k[car.idx]) < 1 / 120) && !(tB < 4.5 && thirdAbreast(w, car, a))) {
      const lxA = HW - 1.2,
       tgt = sd => clamp(a.lat + LS * sd, -lxA, lxA),
       /* sitio: el carril entero dentro de la pista */
-      room = sd => Math.abs(a.lat + LS * sd) < lim,
+      /* (y también donde estará el rival cuando llegue a su altura: sigue su trazada, que en una recta cruza la pista de un
+         lado al otro. Antes se miraba solo dónde iba en ese instante: el atacante salía por el lado hacia el que el otro
+         se estaba yendo, se quedaba sin carril a los dos segundos y tenía que frenar detrás — la mitad de los ataques
+         de Melbourne acababan así) */
+      aLatF = clamp(a.lat + lerpN(tr.rl, (a.s + av * clamp((fwd - 4) / Math.max(2, vrel), .5, 4)) / tr.ds, N) - lerpN(tr.rl, a.s / tr.ds, N), -(HW - 1), HW - 1),
+      room = sd => Math.abs(a.lat + LS * sd) < lim && Math.abs(aLatF + LS * sd) < lim + .3 || fwd > 12 + Math.max(0, vrel) && Math.abs(aLatF + LS * sd) < lim - .3,
       /* si ya va claramente a un lado del rival, ese es su lado: cruzarse por detrás a otro carril con el rival a diez
          metros y cerrándose era un toque seguro (Silverstone, a 200 km/h) */
       dLa = car.lat - a.lat,
@@ -2196,10 +2311,7 @@
       la que dispone AHORA (casi ninguna si va girando al límite, o en mojado) por encima de la que ya lleva el de delante.
       Antes era solo proporcional al hueco (0,6 m/s por metro): en una curva larga en apoyo (el caracol de Shanghái) el de
       atrás llegaba 25 km/h más rápido, pedía 9 m/s² de frenada, tenía 5 y le daba por detrás; en lluvia, lo mismo */
-   const g0F = (calm ? 6.5 + .12 * Math.min(u, 50) : straight ? 5 + .06 * u : 6.8 + .05 * u) * (1 + .25 * clamp(car.wetL || 0, 0, 1)),
-    aAvF = brakeCap((car.muEst || 1.4) * CAR.muScale * .9, .5 * RHO * CAR.cla * (car.setup ? car.setup.cl : 1) * (car.perf ? car.perf.cl : 1) / (CAR.mass + (car.fuel || 0)), u * u, Math.abs(car.ayS || 0), car.setup && car.setup.bias || .59) * CAR.brkM + .5 * RHO * CAR.cda * (car.setup ? car.setup.cd : 1) / (CAR.mass + (car.fuel || 0)) * u * u,
-    aRelF = clamp(aAvF - Math.max(0, -(a.axF || 0)), 1, 6);
-   car.atkSide || (fwd < 30 && (car.aLd = a.axF || 0), vCap = av + (fwd > g0F ? Math.min((fwd - g0F) * .6, Math.sqrt(2 * aRelF * (fwd - g0F))) : (fwd - g0F) * .6), /* a rueda en recta: el mismo desvío respecto a la trazada que lleva el de delante (si va por la trazada, por la trazada).
+   car.atkSide || (fwd < 30 && (car.aLd = a.axF || 0), vCap = followCap(a, av, fwd), /* a rueda en recta: el mismo desvío respecto a la trazada que lleva el de delante (si va por la trazada, por la trazada).
        Solo de cerca, con los dos en recta y antes de la frenada. Antes se copiaba su posición lateral tal cual, hasta a
        70 m: con él ya girando hacia el vértice, el que le seguía se iba al interior en plena recta (y se cruzaba con el
        que le atacaba por dentro) */
@@ -2237,7 +2349,7 @@
    /* con una rueda pinchada o sin potencia: pegado a un lado de la pista (el que le pilla más cerca) hasta el garaje, sin
       defender ni atacar */
    hurt(car) ? (latT = (car.wSide || (car.wSide = car.lat >= 0 ? 1 : -1)) * (HW - 1.6), car.defLat = null, car.atkSide = 0, car.atkTgt = null) : car.wSide = 0, car.justPit && tr.pit && ((car.s - (tr.pit.inS + tr
-    .pit.len)) % tr.L + tr.L) % tr.L < 150 && (latT = Math.sign(tr.pit.entryLat || -1) * (HW - 1.25)), /* (en los primeros metros cada uno sigue recto por su fila de la parrilla: por debajo de 70 km/h no se cierra hacia la
+    .pit.len)) % tr.L + tr.L) % tr.L < 150 && (latT = Math.sign(tr.pit.entryLat || -1) * insideRoom(tr, car.idx, Math.sign(tr.pit.entryLat || -1), HW - 1.25, 70)), /* (en los primeros metros cada uno sigue recto por su fila de la parrilla: por debajo de 70 km/h no se cierra hacia la
        trazada; antes las dos filas se juntaban en el centro nada más arrancar y se tocaban) */
    calm ? (car.lane == null && (car.lane = car.lat), car.lane += (rlL -
     car.lane) * .0035 * clamp((u - 20) / 25, 0, 1), latT = car.lane) : car.lane = null;
@@ -2644,14 +2756,25 @@
   /* el despliegue lo decide la centralita con su mapa de energía en los dos reglamentos (el piloto empuja con el botón) */
   const ersReq = ecu2026(w, c, u0, dt) && (CAR.reg === "2026" || c.dLeft > 0);
   ersReq && !noErs && c.batt > .003 && c.dLeft > 0 && thr >
-   .5 && w.vsc <= 0 && !(w.sc && w.sc.on) && (Pk = CAR.pK * thr * kTaper(u0, c.mom), c.ersOn = Pk > 0);
+   .5 && w.vsc <= 0 && !(w.sc && w.sc.on) && (Pk = CAR.pK * thr * kTaper(u0, c.mom), CAR.reg === "2026" && w.started && Math.abs(tr.k[c.idx]) > 1 / 160 && (Pk = Math.min(Pk, 25e4)), c.ersOn = Pk > 0);
   c.sys && (Pice *= c.sys.pMul, Pk *= c.sys.kMul), c.pKW = Pk;
   /* 2026: recorte («superclipping») — sin despliegue y por encima de ~250 km/h, la centralita desvía parte del térmico
      al MGU-K para cargar la batería cuando está por debajo de su objetivo; el coche pierde velocidad al final de recta */
   c.clip = 0;
   if (CAR.reg === "2026" && !noErs && !c.ersOn && thr > .9 && c.hLeft > 0 && w.vsc <= 0) {
    const M = c.mgr && c.mgr.ers, top = M === "harv" ? .98 : .9;
-   (M === "harv" ? u0 > 40 : u0 * 3.6 > 265 && c.batt < (c.socT != null ? c.socT : .5) - .06) && c.batt < top && (c.clip = Math.min(25e4, Pice * .62) * clamp((top - c.batt) * 6, .3, 1), Pice -= c.clip)
+   /* Dónde se recorta: al final de las rectas, justo antes de frenar, que es donde menos tiempo cuesta la velocidad que se
+      pierde (el coche ya iba a frenar) y más rinde luego esa energía a la salida de la curva. Cuánto: lo que falte para
+      el objetivo de carga, hasta unos 4 s por vuelta en total (con los 350 kW acordados antes de Miami 2026; hasta entonces
+      eran 250). Antes se recortaba en cuanto se pasaba de 265 km/h con la batería baja, aunque fuese al principio de la
+      recta: el coche se quedaba clavado a 265 toda la recta de Monza */
+   let clipOn = !1;
+   if (M === "harv") clipOn = u0 > 40;
+   else if (!c.eTac && tr.bz && tr.bz.length && u0 > 62) {
+    const Zc = tr.bz[tr.bzN[c.idx]], dBc = tr.bzD[c.idx];
+    clipOn = dBc > 0 && Zc.tClip > 0 && dBc / u0 < Zc.tClip * clamp(((c.socT != null ? c.socT : .5) + .02 - c.batt) / .08, 0, 1)
+   }
+   clipOn && c.batt < top && (c.clip = Math.min(35e4, Pice * .85), Pice -= c.clip)
   }
   /* 2026: a gas parcial el térmico trabaja más de lo que pide el piloto y el MGU-K se queda la diferencia */
   c.partH = 0;
@@ -2854,12 +2977,47 @@
      margen que favorece las velocidades bajas (cada julio vale más cuanto más despacio vas: a = P / (m·v)) */
   const M = c.mgr && c.mgr.ers, kmh = u0 * 3.6, q = !w.started, L = w.track.L,
    lapF = clamp((c.prog || 0) / L - Math.floor(Math.max(0, c.prog || 0) / L), 0, 1),
-   tgt = q ? .97 - .95 * lapF : .5 - .15 * ((c.attack != null ? c.attack : .5) - .5),
+   tac = q || M ? c.eTac = 0 : eTactic(w, c, u0),
+   base = .5 - .15 * ((c.attack != null ? c.attack : .5) - .5) + (c.eSave ? .2 : 0);
+  /* Después de una ráfaga la batería no se repone de golpe: el objetivo de carga baja con ella y vuelve a su sitio a
+     razón de un 16 % de la batería (0,64 MJ) por vuelta. Mientras tanto el coche sigue desplegando en las salidas de
+     curva, pero no tiene con qué atacar ni defenderse: de ahí el vaivén de posiciones de 2026 */
+  if (q || c.socR == null) c.socR = base;
+  else if (tac) c.socR = Math.min(c.socR, c.batt + .02);
+  else { const r = .16 * dt * Math.max(20, w.track.ideal ? L / w.track.ideal : 60) / L; c.socR = c.socR < base ? Math.min(base, c.socR + r) : Math.max(base, c.socR - 3 * r) }
+  const tgt = q ? .97 - .95 * lapF : c.socR,
    bias = (c.ers && c.player ? .06 : 0) + (c.mom ? .1 : 0),
    thr = tgt - .04 + .07 * (kmh - 200) / 150 - bias;
   c.socT = tgt, c.vDep = clamp(200 + (c.batt - tgt + .04 + bias) / .07 * 150, 80, 360);
   let want = c.batt > thr;
-  return q && (c.prog || 0) < 0 && (want = !1), M === "harv" && (want = !1), M === "dep" && (want = !0), c.batt < .02 && (want = !1), want
+  return tac && (want = c.batt > .03), q && (c.prog || 0) < 0 && (want = !1), M === "harv" && (want = !1), M === "dep" && (want = !0), c.batt < .02 && (want = !1), want
+ }
+
+ /* Táctica de energía en carrera (2026). La electricidad solo sirve para adelantar si se gasta donde se adelanta: en las
+    aceleraciones largas que acaban en una frenada fuerte. Ahí, con el de delante a tiro, el piloto pide toda la potencia
+    («boost») hasta la frenada o hasta vaciar la batería; y el que va delante, si le queda carga, responde. Cuánto se
+    arriesga cada uno (desde qué distancia ataca, con cuánta batería, hasta dónde la vacía para defenderse) depende de su
+    carácter. Devuelve 0 (plan normal), 1 (ráfaga de ataque) o 2 (ráfaga de defensa) */
+ function eTactic(w, c, u0) {
+  if (CAR.reg !== "2026" || w.mode !== "race" || !w.started || c.player && !c.auto || c.inPit || c.retired || c.finished) return c.eTac = 0;
+  const tr = w.track, Z = tr.bz;
+  if (!Z || !Z.length || c.idx == null || !tr.stT) return c.eTac = 0;
+  /* dónde: en una recta de más de 380 m (acabe o no en una frenada fuerte) */
+  const dB = tr.stL ? tr.stL[c.idx] : 0, z = (c.idx + Math.round(dB / tr.ds)) % tr.N,
+   place = !!tr.stT && tr.stT[c.idx] >= 380 && dB > 30;
+  if (!place || c.underYellow || w.vsc > 0 || w.sc && w.sc.on || w.chequered || hurt(c) || w.wetLine > .45 || c.fail && c.fail.ers) return c.eZ = -1, c.eTac = 0;
+  const sy = c.sty, agg = sy ? sy.agg : .5, dfn = sy ? sy.def : .5, uu = Math.max(u0, 20),
+   ok = o => o && !o.inPit && !o.retired && !hurt(o) && !o.blue && Math.abs(o.lat) < hwAt(tr, o.idx) + 1,
+   a = ok(c.ahead) ? c.ahead : null, b = ok(c.behind) ? c.behind : null,
+   tgA = a ? c.aheadD / uu : 9, tgB = b ? c.behindD / uu : 9;
+  /* ataque: se mantiene hasta la frenada mientras quede batería y el rival siga a tiro */
+  if (c.eTac === 1 && c.eZ === z) return c.batt > .04 && (tgA < 1.5 || c.atkSide || c.along) ? 1 : (c.eZ = -1, c.eTac = 0);
+  if (a && lapOf(w, c) >= 1 && dB > 220 && c.thr > .8 && tgA < .5 + .45 * agg && c.batt > .56 - .3 * agg && (c.mom || agg > .7)) return c.eZ = z, c.eBurst = (c.eBurst || 0) + 1, c.eTac = 1;
+  /* defensa: con el de detrás encima y atacando; el duro vacía la batería casi entera, el blando se guarda un tercio */
+  const flo = .4 - .28 * dfn;
+  if (c.eTac === 2 && c.eZ === z) return c.batt > flo - .06 && tgB < 1.2 ? 2 : (c.eZ = -1, c.eTac = 0);
+  if (b && lapOf(w, c) >= 1 && dB > 160 && c.thr > .8 && tgB < .35 + .4 * dfn && (b.eTac === 1 || b.atkSide) && c.batt > flo) return c.eZ = z, c.eDef = (c.eDef || 0) + 1, c.eTac = 2;
+  return c.eTac = 0
  }
 
  function kTaper(u, mom) {
@@ -4564,7 +4722,9 @@
        ins,
        how,
        fresh,
-       drs: CAR.reg === "2026" ? !!c.mom : c.drs
+       drs: CAR.reg === "2026" ? !!c.mom : c.drs,
+       burst: c.eTac === 1,
+       dry: CAR.reg === "2026" && (o.batt < .07 || o.clip > 0) && c.batt > o.batt + .1
       }
      }
     }
@@ -4585,13 +4745,16 @@
     ins = q.ins,
     how = q.how,
     fresh = q.fresh;
-   w.ovT[key] = w.t, c.overtakes++, evt(w, c.code + " adelanta a " + o.code + " por el P" + pos + (how === "error" ? " aprovechando su error" : how === "frenada" ? (ins ? " por dentro en la frenada" : " por fuera en la frenada") : how === "recta" ? " en plena recta" : how === "salida" ? " a la salida de la curva" : ins ? " por dentro" : " por fuera") + (CAR.reg === "2026" ? q.drs ? ", con el modo adelantamiento" : "" : q.drs ? ", con DRS" : "") + (fresh ? " (gomas mucho más frescas)" : ""), "pass", c, {
+   (w.ovBack || (w.ovBack = {}))[c.id + "-" + o.id] = w.t;
+   w.ovT[key] = w.t, c.overtakes++, evt(w, c.code + " adelanta a " + o.code + " por el P" + pos + (how === "error" ? " aprovechando su error" : how === "frenada" ? (ins ? " por dentro en la frenada" : " por fuera en la frenada") : how === "recta" ? " en plena recta" : how === "salida" ? " a la salida de la curva" : ins ? " por dentro" : " por fuera") + (CAR.reg === "2026" ? q.burst ? ", vaciando la batería" : q.dry ? ": " + o.code + " se había quedado sin batería" : q.drs ? ", con el modo adelantamiento" : "" : q.drs ? ", con DRS" : "") + (fresh ? " (gomas mucho más frescas)" : "") + (w.ovBack && w.ovBack[o.id + "-" + c.id] && w.t - w.ovBack[o.id + "-" + c.id] < 150 ? ". Le devuelve el adelantamiento" : ""), "pass", c, {
     other: o,
     pos,
     drs: q.drs,
     inside: ins,
     how,
-    fresh
+    fresh,
+    burst: !!q.burst,
+    dry: !!q.dry
    });
    const ms = Math.floor(c.s / w.track.L * w.track.nms) % w.track.nms;
    w.penalties && (w.yellow[ms] || w.sc && w.sc.on) && o.u > 28 && !o.spinning && !o.fail && Math.abs(o.lat) < hwAt(w.track, o.idx) + 1 && w.rngW() < .8 && (c.pen += 5, evt(w,
@@ -4619,6 +4782,16 @@
   const toStop = c.plan && c.plan.stops.length ? Math.max(0, c.plan.stops[0][0] - lapsDone - 1) : left;
   toStop * (c.wearRate > 0 ? c.wearRate * COMP[t.c].wear : .03 * w.wearMul) > life - wear + .05 && toStop > 1 && (push -= .12), c.underYellow && (push -= .15), c.push = clamp(push,
    .1, .95), c.attack = clamp(.45 + (c.drv.craft - 80) / 40 + (gapA < 1 ? .15 : 0), .25, .95);
+  /* Energía (2026): el paciente no malgasta la batería a medias. Con un rival a tiro (a menos de 1,6 s) y sin carga
+     bastante para su ataque, guarda una vuelta o dos —despliega menos y recorta más al final de las rectas— y ataca con
+     la batería llena. El agresivo no espera: tira con lo que tenga. Con la pista mojada o bajo coche de seguridad no
+     hay ataque con batería (eTactic no actúa), así que tampoco tiene sentido guardarla */
+  if (CAR.reg === "2026" && w.started && !c.player) {
+   const ag = c.sty ? c.sty.agg : .5, need = .56 - .3 * ag,
+    was = c.eSave;
+   c.eSave = ag < .6 && gapA < 1.6 && !c.eTac && !c.underYellow && !(w.wetLine > .45) && !(w.vsc > 0) && !(w.sc && w.sc.on) && left >= 1 && c.batt < need + (was ? .16 : .04) ? 1 : 0;
+   c.eSave && !was && (c.eSaveN = (c.eSaveN || 0) + 1, c.mgr && ahead && radio(w, c, "Guarda batería esta vuelta: atacamos a " + ahead.code + " con ella llena"))
+  } else c.eSave = 0;
   const M = c.mgr;
   M && (M.pace === "atk" ? c.push = clamp(c.push + .13, .1, .98) : M.pace === "cons" && (c.push = clamp(c.push - .17, .05, .95)), M.hold && ahead && ahead.team === c.team && (c
    .attack = .02), M.pace === "atk" && (c.attack = clamp(c.attack + .1, 0, .98)));
@@ -20597,7 +20770,7 @@ void main(){
     if (!o) break;
     const loc = where(w, c),
      how = d.how === "error" ? pickW(["aprovechando el error de " + who(w, o), "en cuanto " + who(w, o) + " ha fallado"]) : d.how === "frenada" ? d.inside ? pickW(["apurando la frenada por dentro", "tirándose por dentro en la frenada", "frenando más tarde, por el interior"]) : pickW(["por fuera en plena frenada", "aguantando la frenada por el exterior"]) : d.how === "recta" ? pickW(["en plena recta", "antes de llegar a la frenada", "con mucha más velocidad punta"]) : d.how === "salida" ? pickW(["con mejor tracción a la salida", "cruzando la trazada a la salida de la curva", "saliendo mucho mejor de la curva"]) : d.inside ? pickW(["por dentro", "por el interior", "tirándose por dentro"]) : pickW(["por fuera", "por el exterior", "aguantando por fuera"]),
-     drs = d.drs ? pickW(S.CAR.reg === "2026" ? [" con el modo adelantamiento", " con los 350 kilovatios del modo adelantamiento", ""] : [" con el DRS abierto", " con el alerón abierto, ayudado por el rebufo", ""]) : "";
+     drs = d.burst ? pickW([" vaciando la batería", " con toda la batería", " gastando hasta el último julio"]) : d.dry ? pickW([": " + who(w, o) + " iba sin batería", " — a " + who(w, o) + " no le quedaba batería para defenderse"]) : d.drs ? pickW(S.CAR.reg === "2026" ? [" con el modo adelantamiento", " con los 350 kilovatios del modo adelantamiento", ""] : [" con el DRS abierto", " con el alerón abierto, ayudado por el rebufo", ""]) : "";
     if (p === 1) {
      hypeUp(.9), say(pickW(["¡¡" + who(w, c, 1) + "... " + how.toUpperCase() + "... SÍ, SÍ, SÍ!! ¡¡NUEVO LÍDER DEL GRAN PREMIO!!", "¡¡ADELANTAMIENTO POR EL LIDERATO " + loc
       .toUpperCase() + "!! ¡¡" + who(w, c, 1) + " SUPERA A " + who(w, o, 1) + "!!", "¡¡LO HA HECHO!! ¡¡" + who(w, c, 1) + " SE PONE PRIMERO!! " + how[0].toUpperCase() + how
@@ -22369,7 +22542,7 @@ Con SOLO estos datos del momento actual, di en voz alta 2 o 3 frases cortas (má
    }, (_, i) => '<i style="background:' + (i < rpmN ? i < 8 ? "#2fd16c" : i < 11 ? "#ff3b3b" : "#b45cff" : "") + '"></i>').join("") + "</div>",
    pills = [];
   train || (S.CAR.reg === "2026" ? pills.push('<span class="pill ' + (c.drs ? "on" : "") + '">RECTA</span>', '<span class="pill ' + (c.mom ? "warn" : "") + '">ADELANT.</span>', '<span class="pill ' + (c.clip ? "warn" : "") + '">RECORTE</span>') : pills.push('<span class="pill ' + (c.drs ? "on" : c.drsOk ? "warn" : "") + '">DRS</span>')), pills.push('<span class="pill ' + (c.ersOn ? "ers" : "") + '">ERS</span>'),
-   c.slip > .05 && pills.push('<span class="pill on">Rebufo</span>'), c.dirty > .04 && pills.push('<span class="pill warn">Aire sucio</span>'), (c.lockF || c.lockR) && pills.push(
+   c.eTac === 1 ? pills.push('<span class="pill warn">Ataca con batería</span>') : c.eTac === 2 ? pills.push('<span class="pill warn">Defiende con batería</span>') : c.eSave && pills.push('<span class="pill on">Guarda batería</span>'), c.slip > .05 && pills.push('<span class="pill on">Rebufo</span>'), c.dirty > .04 && pills.push('<span class="pill warn">Aire sucio</span>'), (c.lockF || c.lockR) && pills.push(
     '<span class="pill bad">Bloqueo</span>'), c.spinR && pills.push('<span class="pill bad">Patina</span>'), c.load > 1.02 && pills.push(
     '<span class="pill warn">Al límite</span>'), c.reflex && pills.push('<span class="pill warn">Reflejo</span>'), c.surf === 2 && pills.push(
     '<span class="pill bad">Fuera de pista</span>'), c.underYellow && pills.push('<span class="pill warn">Amarilla</span>'), c.blue && pills.push(
@@ -24523,7 +24696,7 @@ registerProcessor('engine-proc',EngineProc);`;
    const ok = V.filter(v => v.sim && v.err != null && v.key !== "Monaco"),
     mean = ok.reduce((a, v) => a + Math.abs(v.err), 0) / Math.max(1, ok.length);
    el.innerHTML =
-    "<p><b>Reglamento 2026</b> (por defecto, elegible en la carrera): motor térmico de ~400 kW y MGU-K de 350 kW que se recorta de 290 a 355 km/h, sin MGU-H; hasta 8,5 MJ recuperados por vuelta (frenada, recorte en recta y gas parcial) con 4 MJ de ventana de batería; la centralita despliega por debajo de una velocidad umbral que se ajusta sola para que la energía cuadre. Aerodinámica activa: en las rectas todos abren los alerones delantero y trasero (modo recta); a menos de 1 s del de delante en el punto de detección se gana el modo adelantamiento (350 kW hasta 337 km/h y 0,5 MJ más). Calibrado para que la vuelta rápida sea un 3–6 % más lenta que en 2025, como en las primeras carreras de 2026.</p>" +
+    "<p><b>Reglamento 2026</b> (por defecto, elegible en la carrera): motor térmico de ~400 kW y MGU-K de 350 kW que se recorta de 290 a 355 km/h, sin MGU-H; hasta 8,5 MJ recuperados por vuelta (frenada, recorte en recta y gas parcial) con 4 MJ de ventana de batería; la centralita despliega por debajo de una velocidad umbral que se ajusta sola para que la energía cuadre. Aerodinámica activa: en las rectas todos abren los alerones delantero y trasero (modo recta); a menos de 1 s del de delante en el punto de detección se gana el modo adelantamiento (350 kW hasta 337 km/h y 0,5 MJ más). En el simulador, la vuelta rápida sale entre un 1 % y un 6 % más lenta que con el reglamento anterior según el circuito (un 2,6 % de media en los 17). Lleva los ajustes acordados antes del GP de Miami de 2026 (comunicado de la F1): recorte de hasta 350 kW (antes 250) y despliegue limitado a 250 kW fuera de las zonas de aceleración; el recorte se hace al final de las rectas, unos 4 s por vuelta. No se modela el límite de +150 kW del botón de potencia ni los límites de recarga reducidos de algunos circuitos.</p><p><b>Batería y adelantamientos (2026)</b>: la electricidad solo sirve para adelantar si se gasta donde se adelanta. En una recta de más de 380 m con el rival a tiro, el piloto vacía la batería hasta la frenada y llega 20–40 km/h más rápido; el de delante responde si le queda carga. Después la batería se repone a razón de un 16 % por vuelta, y mientras tanto ese coche no puede atacar ni defenderse: de ahí que las posiciones vayan y vuelvan, como en las carreras reales de 2026 (120 adelantamientos en Australia frente a 45 en 2025). Cada piloto lo juega a su manera: el agresivo tira con un tercio de batería y desde más lejos, el paciente guarda una vuelta y ataca con ella llena, y el duro al defender la vacía casi entera para no ceder el puesto. Esos umbrales son rasgos de diseño de pilotos de ficción, no datos reales; la física de la batería es la del reglamento.</p>" +
     "<p><b>Correspondencia con datos reales</b>: cada circuito trae la telemetría de su pole real (velocidad, marcha, gas y freno). La trazada se calcula a curvatura mínima (método K1999) dentro del ancho real de cada punto de la pista, partiendo de la trazada real de la telemetría; los codos de los tramos reconstruidos se alisan donde la curvatura sería imposible para la velocidad real medida, y en la carrera la gráfica de velocidad compara cada vuelta con la real curva a curva. La IA sigue la trazada con un control predictivo (anticipa la curvatura, corrige el error lateral y de rumbo, frena con la deceleración que pide el perfil de velocidad) al límite de su agarre, con un margen según el talento de cada piloto; con coches cerca decide la táctica —seguir, atacar, defender, esquivar un coche parado— y la red neuronal de cada piloto matiza por dónde pasa (±0,35 m) y cuánto aprieta (±1,2 % de agarre). Cada piloto tiene además un estilo propio (punto de frenada, uso del piano, agresividad al atacar, dureza al defender, finura con el volante y el gas, aguante bajo presión): son rasgos de diseño de pilotos de ficción, no datos reales, pero cada uno cambia de verdad su conducción. Un adelantamiento solo se intenta con ventaja real de velocidad (medida contra la traza del coche de delante) y sitio. Fuera de la trazada cada coche va por un carril paralelo a los bordes de la pista, con el giro y la velocidad que ese carril permite (más lento por dentro), y vuelve a la trazada donde esta cruza su carril; en paralelo se guardan entre 3,3 y 4,3 m entre centros según el ancho real de ese tramo y, ya en la curva, cede el que va por fuera salvo que lleve medio coche de ventaja. Un coche con una rueda pinchada se aparta a un lado y los demás le pasan por el otro. En el modo Entrenar, y con los pilotos que entrenes tú, la red lleva el volante y los pedales directamente.</p><p><b>Neumáticos</b>: ventanas de trabajo publicadas por Pirelli (C2 110–135 °C, C3 105–135 °C, C4 90–120 °C); mantas a 70 °C; presiones de salida y de marcha de las notas FIA-Pirelli del GP de Gran Bretaña 2023 (26,5/23,0 psi y ≥ 28,5/25,0 psi). El neumático se calienta por deslizamiento, frenos e histéresis de rodadura y se enfría con el aire y el asfalto; el graining aparece al deslizar por debajo de la ventana y se limpia dentro de ella. La duración se calibró con las tandas del GP de Baréin 2024 (primeras paradas entre las vueltas 9 y 17, tanda más larga con blando 21 vueltas y con duro 30).</p><p><b>Estrategia</b>: cada muro resuelve por programación dinámica el plan más rápido hasta la bandera con un modelo de tiempo por vuelta hecho con la sensibilidad al agarre del propio circuito, el desgaste que mide en su coche y la pérdida real en la calle de boxes; lo recalcula cada vuelta y con coche de seguridad.</p>" +
     "<p>Los 17 circuitos son reales: línea central del <b>TUM racetrack-database</b> (Universidad Técnica de Múnich; OpenStreetMap + imágenes de satélite, licencia LGPL-3.0), alineada por ICP con la <b>telemetría oficial de posición de la F1 de 2024</b> (vía FastF1 / TracingInsights). De esa telemetría salen la elevación, la trazada de la vuelta de referencia, las zonas DRS, la numeración de curvas, la temperatura, la presión y la humedad (densidad del aire).</p><p><b>Ancho de pista</b>: el real, punto a punto (TUM racetrack-database, medido cada 20 m y suavizado): de 7,8 a 20 m según el tramo; hasta ahora era un valor constante por circuito, entre un 25 y un 60 % mayor que el real. <b>Peralte</b>: Zandvoort lleva el de su reforma de 2020 (Hugenholtz progresivo, de 4,5° por dentro a 19° por fuera, y la última curva de 15° a 18°) y allí la trazada pasa por arriba, como en la realidad; el coche nota el peralte del punto exacto por el que pasa.</p><p>La física del coche se calibró con esas mismas vueltas: potencia en rueda y resistencia por circuito ajustadas a las aceleraciones en recta, curva de potencia según el caudal de combustible del reglamento, sensibilidad a la carga del neumático, elipse de fricción y eficiencia aerodinámica ajustadas para reproducir las vueltas reales. Error medio del modelo dinámico: <b>" +
     mean.toFixed(1).replace(".", ",") +
@@ -24543,6 +24716,15 @@ registerProcessor('engine-proc',EngineProc);`;
   }).catch(() => {}), (() => {
    const vs = store.get("pn3-view");
    setView(app.view), softGL && (store.set("pn3-view", vs || "3d"), app.view === "2d" && perfNote(!0))
+  })(), (() => {
+   /* enlace directo a un circuito: ?circuito=Monza (la clave del circuito, sin distinguir mayúsculas ni acentos) */
+   try {
+    const q = new URLSearchParams(location.search).get("circuito");
+    if (!q) return;
+    const n = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ""),
+     i = REAL.findIndex(t => n(t.key) === n(q));
+    i >= 0 && ($("rTrack").value = String(i))
+   } catch {}
   })(), setMode("race"), requestAnimationFrame(frame), window.addEventListener("resize", () => {
    chartDirty = !0
   })
