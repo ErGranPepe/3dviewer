@@ -466,6 +466,19 @@
      band = 2 * l - w * Math.max(0, 2 * l - 2.6);
     tr.bank[i] < 0 ? HI[i] = -l + band : LO[i] = l - band
    }
+  /* Circuitos urbanos con chicanes de vallas temporales que la cartografía no recoge (Mónaco: la del puerto y las dos de la
+     Piscina se montan sobre el muelle). El eje está ajustado a las calles y la trazada de curvatura mínima, con todo el ancho
+     de la calle, pasaba casi recta: 140 km/h en la chicane del puerto (real 71) y 208 en la segunda de la Piscina (real 131).
+     Donde no hay vallas en los datos, el pasillo sigue la trazada que hicieron los coches reales (telemetría de 2024), con un
+     margen que absorbe el ruido de la posición (4 muestras por segundo) */
+  const BAND = { Monaco: 1.2 }[tr.key];
+  if (BAND && tr.real && tr.rlReal) {
+   LO || (LO = new Float32Array(N), HI = new Float32Array(N));
+   for (let i = 0; i < N; i++) {
+    const l = limAt(i), c = clamp(tr.rlReal[i], -l, l);
+    LO[i] = Math.max(-l, c - BAND), HI[i] = Math.min(l, c + BAND)
+   }
+  }
   const loAt = i => LO ? LO[i] : -limAt(i),
    hiAt = i => HI ? HI[i] : limAt(i);
   for (let i = 0; i < N; i++) NX[i] = -Math.sin(tr.hd[i]), NY[i] = Math.cos(tr.hd[i]);
@@ -6890,7 +6903,11 @@ void main(){
    xc = (a0 + a1) / 2;
   GM.position.set(cx + ax[0] * xc, gmin - .3, cy + ax[1] * xc), GM.rotation.y = Math.atan2(ax[1], ax[0]) * -1;
   const zl = new THREE.Vector3(0, 0, 1).applyEuler(GM.rotation);
-  return zl.x * bx[0] + zl.z * bx[1] < 0 && (GM.rotation.y += Math.PI, GM.scale.set(-1, 1, 1)), group.add(GM), !0
+  /* si la grada se refleja (escala −1) para mirar a la pista, la banda de anuncios se reflejaría con ella y el rótulo se leería en
+     espejo: esas gradas llevan la misma textura volteada (repeat.x negativo) */
+  return zl.x * bx[0] + zl.z * bx[1] < 0 && (GM.rotation.y += Math.PI, GM.scale.set(-1, 1, 1), GM.traverse(o => {
+   o.isMesh && o.material === M2.fas && (o.material = M2.fasR || (M2.fasR = (m => (m.map = M2.fas.map.clone(), m.map.repeat.x *= -1, m.map.needsUpdate = !0, m))(M2.fas.clone())))
+  })), group.add(GM), !0
  }
 
  function buildRealBowl(group, P, h) {
@@ -11298,6 +11315,13 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
       i1: b - 3,
       uvLen: CF.blk * 2
      }), m);
+    /* las dos bandas comparten textura y la u avanza en el sentido de la marcha a los dos lados: vista desde la pista, la del lado
+       negativo salía en espejo (comprobado con tools/tests/txtmirror.py en Austin, México e Interlagos); ahí la u va al revés */
+    if (sd < 0) {
+     const uv = gm.geometry.attributes.uv;
+     for (let q = 0; q < uv.count; q++) uv.setX(q, -uv.getX(q));
+     uv.needsUpdate = !0
+    }
     gm.receiveShadow = !0, group.add(gm)
    }
   }
@@ -11386,12 +11410,13 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
    T.colorSpace = THREE.sRGBEncoding, T.anisotropy = 4;
    const draw = (codes, lap) => {
      const g = cv.getContext("2d");
-     g.fillStyle = "#0d0e10", g.fillRect(0, 0, 256, 512), g.font = "bold 40px Arial, sans-serif", g.textBaseline = "middle", g.fillStyle = "#f2f2f2", g.textAlign = "left", g.fillText("LAP", 16, 30), g.fillStyle = "#ff9a1f", g.textAlign = "right", g.fillText(String(lap || 0), 240, 30);
+     /* dibujada en espejo: el lienzo 3D se enseña reflejado por CSS (scaleX(-1)) y esta textura no pasa por canvasTex */
+     g.setTransform(-1, 0, 0, 1, 256, 0), g.fillStyle = "#0d0e10", g.fillRect(0, 0, 256, 512), g.font = "bold 40px Arial, sans-serif", g.textBaseline = "middle", g.fillStyle = "#f2f2f2", g.textAlign = "left", g.fillText("LAP", 16, 30), g.fillStyle = "#ff9a1f", g.textAlign = "right", g.fillText(String(lap || 0), 240, 30);
      for (let k = 0; k < 10; k++) {
       const y = 72 + k * 43;
       g.fillStyle = "#f2f2f2", g.textAlign = "right", g.font = "bold 34px Arial, sans-serif", g.fillText(String(k + 1), 62, y), g.fillStyle = "#1c1d20", g.fillRect(78, y - 18, 160, 36), g.fillStyle = "#ff9a1f", g.textAlign = "center", g.font = "bold 30px monospace", g.fillText(codes[k] || "---", 158, y + 1)
      }
-     T.needsUpdate = !0
+     g.setTransform(1, 0, 0, 1, 0, 0), T.needsUpdate = !0
     },
     sT = 55,
     lat = psd * (EDGE + 3.4),
@@ -24440,7 +24465,7 @@ registerProcessor('engine-proc',EngineProc);`;
  function showTitle(w) {
   const tr = w.track,
    pole = w.cars[0];
-  $("titlecard").innerHTML = "<div><small>FÓRMULA NEURONAL · GRAN PREMIO</small><h3>" + esc(tr.name) + "</h3><p>" + (tr.place ? esc(tr.place) + " · " : "") + fmt(tr.L / 1e3, 3) +
+  $("titlecard").innerHTML = "<div><small>FÓRMULA NEURONAL · GRAN PREMIO</small><h2>" + esc(tr.name) + "</h2><p>" + (tr.place ? esc(tr.place) + " · " : "") + fmt(tr.L / 1e3, 3) +
    " km · " + w.laps + " vueltas · desnivel " + Math.round(tr.zr) + " m<br>" + ({
     seco: "Seco",
     variable: "Inestable",
@@ -24710,7 +24735,7 @@ registerProcessor('engine-proc',EngineProc);`;
       S.fmtLap(v.real) + '</td><td style="text-align:right" class="' + cl + '">' + (e > 0 ? "+" : "") + e.toFixed(1).replace(".", ",") + ' %</td><td style="text-align:right">' +
       Math.round(v.vmax) + "/" + Math.round(v.rvmax) + "</td></tr>"
     }).join("") +
-    '</tbody></table><p class="note">Motor gráfico: Three.js r180 (MIT) con oclusión ambiental N8AO (ISC), mapa de tonos ACES, iluminación por imagen con cielos HDR fotografiados de Poly Haven (CC0, vía pmndrs/assets y el repositorio de three.js) y texturas de asfalto, grava, hierba, carbono y árboles generadas por código para este simulador.</p><p class="note">Limitaciones honestas: Mónaco sale un 7 % más rápido que su pole real (su línea central está demasiado suavizada en las chicanes y no tiene anchos medidos; no entra en la media); Albert Park y Yas Marina tienen tramos reconstruidos con la telemetría tras sus cambios de trazado; los anchos proceden de una base de datos de 2020 y pueden no recoger reformas posteriores; solo Zandvoort tiene peralte modelado; el simulador frena antes y más fuerte al principio de la frenada que un piloto real (en las frenadas va de media unos 18 km/h por debajo de la telemetría); el entorno (árboles, gradas, relieve fuera de la pista) es aproximado.</p>'
+    '</tbody></table><p class="note">Motor gráfico: Three.js r180 (MIT) con oclusión ambiental N8AO (ISC), mapa de tonos ACES, iluminación por imagen con cielos HDR fotografiados de Poly Haven (CC0, vía pmndrs/assets y el repositorio de three.js) y texturas de asfalto, grava, hierba, carbono y árboles generadas por código para este simulador.</p><p class="note">Limitaciones honestas: Mónaco no tiene anchos medidos y su eje sale de la telemetría suavizada, que se comía las chicanes de vallas temporales del puerto y de la Piscina; ahí la trazada se ciñe a la de los coches reales (±1,2 m) y esas vallas todavía no se dibujan; Albert Park y Yas Marina tienen tramos reconstruidos con la telemetría tras sus cambios de trazado; los anchos proceden de una base de datos de 2020 y pueden no recoger reformas posteriores; solo Zandvoort tiene peralte modelado; el simulador frena antes y más fuerte al principio de la frenada que un piloto real (en las frenadas va de media unos 18 km/h por debajo de la telemetría); el entorno (árboles, gradas, relieve fuera de la pista) es aproximado.</p>'
   }(), window.claude && window.claude.use && window.claude.use("sample").then(sm => {
    sm && (app.sample = sm, buildCamCtl())
   }).catch(() => {}), (() => {

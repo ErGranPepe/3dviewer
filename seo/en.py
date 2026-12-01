@@ -14,7 +14,7 @@ BASE = gen.BASE
 URL = BASE + '/en/'
 TITLE = 'Free online racing simulator with AI drivers — Parrilla Neuronal'
 DESC = 'Free open-wheel racing simulator in your browser: 17 real circuits in 3D, 20 AI drivers, pit-wall strategy, rain and the 2026 rules. No download.'
-ok = [gen.VALID[c['key']] for c in gen.DATA if c['key'] != 'Monaco']
+ok = [gen.VALID[c['key']] for c in gen.DATA]
 MEAN = sum(abs(v['err']) for v in ok) / len(ok)
 
 FAQ = [
@@ -40,8 +40,8 @@ H = ['<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta n
      '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">\n' % (e(TITLE), e(DESC), URL),
      '<meta property="og:image" content="%s/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n' % BASE,
      '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s/og.jpg">\n' % (e(TITLE), e(DESC), BASE),
-     '<link rel="icon" href="../icon.svg" type="image/svg+xml">\n<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">\n'
+     '<link rel="icon" href="../icon.svg" type="image/svg+xml">\n'
+     '<link rel="preload" href="../fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../fonts/fonts.css?v=1">\n'
      '<link rel="stylesheet" href="../circuitos/c.css?v=%s">\n' % gen.CSSV,
      '<style>.tr{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:22px;align-items:center;margin:22px 0}.tr video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:8px;background:#000}'
      '.note{font-size:14px;color:#8b97a4}details{border-bottom:1px solid #262d35;padding:10px 0;max-width:72ch}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0}'

@@ -37,14 +37,14 @@ class Params {
         const row = el("div", { class: "prow" + (d.adv ? " adv" : ""), title: d.help || "" });
         const lab = el("label", { text: d.label });
         if (d.opts) {
-          const s = el("select", {});
+          const s = el("select", { "aria-label": d.label });
           for (const [val, txt] of d.opts) s.appendChild(el("option", { value: val, text: txt }));
           s.value = d.v, s.addEventListener("change", () => { this.v[d.id] = isNaN(+s.value) ? s.value : +s.value, this.changed(d.id) });
           row.append(lab, s), this.inputs[d.id] = { s }
         } else {
           const sc = d.scale || 1,
-            r = el("input", { type: "range", min: d.min, max: d.max, step: d.step || (d.max - d.min) / 200 }),
-            n = el("input", { type: "number", min: d.min, max: d.max, step: d.step || "any" }),
+            r = el("input", { type: "range", min: d.min, max: d.max, step: d.step || (d.max - d.min) / 200, "aria-label": d.label }),
+            n = el("input", { type: "number", min: d.min, max: d.max, step: d.step || "any", "aria-label": d.label + (d.unit ? " (" + d.unit + ")" : "") }),
             u = el("span", { class: "unit", text: d.unit || "" });
           r.value = n.value = +(d.v * sc).toPrecision(6);
           const set = x => { x = clamp(+x, d.min, d.max); if (!isFinite(x)) return; r.value = n.value = +x.toPrecision(6), this.v[d.id] = x / sc, this.changed(d.id) };

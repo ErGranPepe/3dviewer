@@ -28,11 +28,11 @@ defs.forEach((def, i) => {
     cs.push({ key: def.key, real: RV[j], sim: sm });
   }
 });
-const bins = [[0, 90], [90, 130], [130, 170], [170, 210], [210, 250], [250, 400]], use = cs.filter(c => c.key !== 'Monaco');
+const bins = [[0, 90], [90, 130], [130, 170], [170, 210], [210, 250], [250, 400]], use = cs;  /* Mónaco ya entra: su trazada sigue la real donde faltan las vallas temporales (antes −7 %) */
 const C = { regs: '2025', fecha: new Date().toISOString().slice(0, 10), curvas: use.length, circuitos: new Set(use.map(c => c.key)).size,
   tramos: bins.map(([a, b]) => { const g = use.filter(c => c.real >= a && c.real < b); return { de: a, a: b, n: g.length, err: g.length ? +(g.reduce((q, c) => q + (c.sim / c.real - 1), 0) / g.length * 100).toFixed(1) : null, abs: g.length ? +(g.reduce((q, c) => q + Math.abs(c.sim / c.real - 1), 0) / g.length * 100).toFixed(1) : null } }) };
 fs.writeFileSync('../out/valid.json', JSON.stringify({ VALID: V, VALIDC: C }));
-const ok = V.filter(v => v.err != null && v.key !== 'Monaco');
+const ok = V.filter(v => v.err != null);
 console.log(V.map(v => v.key.padEnd(11) + ' sim ' + v.sim + ' real ' + v.real + ' err ' + (v.err == null ? '-' : (v.err > 0 ? '+' : '') + v.err.toFixed(2)) + ' %  punta ' + v.vmax + '/' + v.rvmax + '  rms ' + v.rms + '  lat ' + v.lat + ' g  frenada ' + v.dec + ' g').join('\n'));
-console.log('media |err| (16 sin Mónaco)', (ok.reduce((q, v) => q + Math.abs(v.err), 0) / ok.length).toFixed(2), '% · sesgo', (ok.reduce((q, v) => q + v.err, 0) / ok.length).toFixed(2), '%');
+console.log('media |err| (' + ok.length + ' circuitos)', (ok.reduce((q, v) => q + Math.abs(v.err), 0) / ok.length).toFixed(2), '% · sesgo', (ok.reduce((q, v) => q + v.err, 0) / ok.length).toFixed(2), '%');
 console.log(JSON.stringify(C));

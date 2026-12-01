@@ -19,7 +19,7 @@ BASE = 'https://ergranpepe.github.io/3dviewer'
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/pages'
 TODAY = datetime.date.today().isoformat()
-CSSV = '3'
+CSSV = '4'
 
 DATA = json.load(open(os.path.join(HERE, 'circdata.json'), encoding='utf-8'))
 VALID = {v['key']: v for v in json.load(open('/home/claude/tools/out/valid.json', encoding='utf-8'))['VALID']}
@@ -86,6 +86,24 @@ PAIS = {'BH': 'Baréin', 'AU': 'Australia', 'JP': 'Japón', 'CN': 'China', 'CA':
         'AE': 'Emiratos Árabes Unidos', 'MC': 'Mónaco'}
 
 esc = html.escape
+
+
+MASC = ('Circuito', 'Circuit ', 'Autódromo', 'Hungaroring', 'Red Bull Ring')
+
+
+def de(name):
+    """«del Circuito de Monza», «del Hungaroring», «de Albert Park»"""
+    return ('del ' if name.startswith(MASC) else 'de ') + name
+
+
+def en_(name):
+    """«en el Circuito de Monza», «en Albert Park»"""
+    return ('en el ' if name.startswith(MASC) else 'en ') + name
+
+
+def art(name):
+    """«El Circuito de Monza», «Albert Park» (para empezar una frase)"""
+    return ('El ' if name.startswith(MASC) else '') + name
 
 
 def n1(x):
@@ -214,7 +232,7 @@ def map_svg(c, W=None, H=None, pad=64, stroke=9, labels=True, font=16, meta=True
     n = len(P)
     R = c['real']
     M = len(R)
-    out = ['<svg class="map" viewBox="0 0 %d %d" style="min-width:%dpx;max-width:%dpx" role="img" aria-label="Mapa de %s con la velocidad real en cada punto">' % (W, H, round(W * .62), round(W * 760 / max(H, 760)), esc(META[c['key']]['tname']))]
+    out = ['<svg class="map" viewBox="0 0 %d %d" style="min-width:%dpx;max-width:%dpx" role="img" aria-label="Mapa %s con la velocidad real en cada punto">' % (W, H, round(W * .62), round(W * 760 / max(H, 760)), esc(de(META[c['key']]['tname'])))]
     # zonas de DRS (halo), borde oscuro y tramos coloreados por la velocidad real
     for a, b in c.get('drs') or []:
         i0, i1 = int(a * n), int(math.ceil(b * n))
@@ -296,7 +314,7 @@ def chart_svg(c):
     top = math.ceil(max(max(R), max(S), c.get('vmaxReal') or 0) / 50) * 50
     X = lambda f: ml + f * (W - ml - mr)
     Y = lambda v: H - mb - v / top * (H - mt - mb)
-    o = ['<svg viewBox="0 0 %d %d" role="img" aria-label="Velocidad a lo largo de la vuelta en %s: telemetría real frente al simulador" font-family="Barlow,system-ui,sans-serif">' % (W, H, esc(META[c['key']]['tname']))]
+    o = ['<svg viewBox="0 0 %d %d" role="img" aria-label="Velocidad a lo largo de la vuelta %s: telemetría real frente al simulador" font-family="Barlow,system-ui,sans-serif">' % (W, H, esc(en_(META[c['key']]['tname'])))]
     for v in range(0, top + 1, 50):
         o.append('<path d="M%d %.1fH%d" stroke="%s" stroke-width="1"/>' % (ml, Y(v), W - mr, '#2c343d' if v % 100 == 0 else '#1b2128'))
         if v % 100 == 0:
@@ -336,10 +354,9 @@ def head(title, desc, url, img, ld, depth='../'):
             '<meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n'
             '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">\n'
             '<link rel="icon" href="%sicon.svg" type="image/svg+xml">\n'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">\n'
+            '<link rel="preload" href="%sfonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="%sfonts/fonts.css?v=1">\n'
             '<link rel="stylesheet" href="%scircuitos/c.css?v=%s">\n<script type="application/ld+json">%s</script>\n</head>\n') % (
-        esc(title), esc(desc), url, esc(title), esc(desc), url, img, esc(title), esc(desc), img, depth, depth, CSSV, json.dumps(ld, ensure_ascii=False))
+        esc(title), esc(desc), url, esc(title), esc(desc), url, img, esc(title), esc(desc), img, depth, depth, depth, depth, CSSV, json.dumps(ld, ensure_ascii=False))
 
 
 def top(play='../', here=''):
@@ -424,12 +441,14 @@ def page(c, order):
     H.append('<h2>Velocidad a lo largo de la vuelta: real frente a simulador</h2>\n')
     H.append('<p>La línea blanca es la telemetría real; la naranja, la vuelta lanzada del simulador con el reglamento de 2014-2025, que es el de los coches de esa telemetría. Arriba, los números de curva.</p>\n')
     H.append('<figure class="fig"><div class="scroll">%s</div><div class="legend"><span><i class="key" style="background:#e9eef3"></i>Real (2024)</span><span><i class="key" style="background:#ff6b1a"></i>Simulador</span><span>Distancia desde la línea de meta</span></div></figure>\n' % chart_svg(c))
-    if c['key'] == 'Monaco':
-        H.append('<p>Mónaco es el circuito donde el simulador más se aleja de la realidad: su vuelta sale en %s, un %s %% más rápida que la real (%s). El eje de la pista está reconstruido a partir de la trazada de la telemetría, que es un %s %% más corta que el circuito oficial, y el modelo no recoge bien lo que cuesta rozar los muros. Está en la lista de cosas por corregir.</p>\n' % (
-            lap(v['sim']), n1(abs(err)), lap(v['real']), n1(abs(dlen))))
+    if abs(err) > 4:
+        H.append('<p>Este es uno de los circuitos donde el simulador más se aleja de la realidad: su vuelta sale en %s, un %s %% %s que la real (%s). Está en la lista de cosas por corregir.</p>\n' % (
+            lap(v['sim']), n1(abs(err)), slower, lap(v['real'])))
     else:
         H.append('<p>La vuelta del simulador sale en <b>%s</b>, un %s %% %s que la real (%s), con %d km/h de punta frente a %d. En las %d curvas numeradas, la velocidad mínima del simulador se separa de la real %s km/h de media (un %s %%).</p>\n' % (
             lap(v['sim']), n1(abs(err)), slower, lap(v['real']), round(v['vmax']), round(v['rvmax']), ncur, n1(mad), n1(madp)))
+    if c['key'] == 'Monaco':
+        H.append('<p>En Mónaco el eje de la pista sale de la telemetría y está suavizado, y en las chicanes del puerto y de la Piscina, que se montan con vallas temporales sobre el muelle, el suavizado se comía el zigzag. Por eso aquí la trazada del simulador se ciñe a la que hicieron los coches reales, con un margen de 1,2 m a cada lado. Sin ese ajuste la vuelta salía un 7 %% más rápida, con la chicane del puerto a 140 km/h en vez de a 71. Las vallas de esas chicanes todavía no se dibujan en 3D.</p>\n')
     # tabla
     H.append('<h2>Curva a curva</h2>\n<p>Velocidad mínima (en km/h) y marcha más corta a menos de 70 m del punto oficial de cada curva, en la vuelta real y en la del simulador.</p>\n<div class="scroll"><table>\n<thead><tr><th>Curva</th><th>Distancia desde meta</th><th>Marcha</th><th>Real</th><th>Simulador</th><th>Diferencia</th></tr></thead>\n<tbody>\n')
     for k in cs:
@@ -444,7 +463,11 @@ def page(c, order):
     H.append('<p>%s; de esa telemetría salen también el desnivel, la numeración de las curvas, las zonas de DRS y la vuelta de referencia. La longitud del modelo es de %s km, un %s %% %s que la oficial. Los muros y las escapatorias siguen, donde existen, las barreras cartografiadas en OpenStreetMap.</p>\n' % (
         src, km(sim_len), n1(abs(dlen)), 'más corta' if dlen < 0 else 'más larga'))
     H.append('<p>En carrera corren veinte pilotos de inteligencia artificial, cada uno con su red neuronal y su estilo, con estrategia de neumáticos, paradas, coche de seguridad y lluvia. Puedes verla como en la tele, dirigir un equipo desde el muro o ponerte al volante.</p>\n')
-    H.append('<div class="cta"><p>%s está en el simulador, en 3D y con <a href="../reglamento-2026">el reglamento de 2026</a> o el de 2014-2025. Es gratis y no hay que instalar nada.</p><a class="btn" href="%s">Correr en %s</a></div>\n' % (esc(m['tname']), play, esc(m['short'])))
+    H.append('<div class="cta"><p>%s está en el simulador, en 3D y con <a href="../reglamento-2026">el reglamento de 2026</a> o el de 2014-2025. Es gratis y no hay que instalar nada.</p><a class="btn" href="%s">Correr en %s</a></div>\n' % (esc(art(m['tname'])), play, esc(m['short'])))
+    # imagen para compartir, visible: Google Imágenes indexa las imágenes que están en la página
+    H.append('<h2>Para compartir</h2>\n<p>La imagen que sale al pegar el enlace de esta página en redes o en mensajería: el mapa con la velocidad real y las cifras de %s.</p>\n'
+             '<figure class="fig"><img src="img/%s.jpg" alt="Mapa %s con la velocidad real en cada tramo: %s km, %d curvas y %d km/h de punta" width="1200" height="630" loading="lazy" decoding="async"></figure>\n' % (
+                 esc(m['short']), m['slug'], esc(de(m['tname'])), km(m['oficial'] * 1000), ncur, vmax))
     # navegación
     i = order.index(c['key'])
     pv, nx = META[order[i - 1]], META[order[(i + 1) % len(order)]]
@@ -468,9 +491,9 @@ def hub(order):
         {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': META[k]['tname'], 'url': '%s/circuitos/%s' % (BASE, META[k]['slug'])} for i, k in enumerate(order)]}]}
     H = [head(title, desc, url, img, ld), '<body>\n<div class="wrap">\n' + top('../', 'hub')]
     H.append('<main>\n<p class="crumbs"><a href="../">Parrilla Neuronal</a> › Circuitos</p>\n<h1>Los 17 circuitos reales del simulador</h1>\n')
-    ok = [VALID[k] for k in order if k != 'Monaco']
+    ok = [VALID[k] for k in order]
     mean = sum(abs(v['err']) for v in ok) / len(ok)
-    H.append('<p class="sub">Cada circuito está construido con datos públicos —planta, anchura, desnivel y la telemetría de una vuelta real de 2024— y comprobado contra esa vuelta: de media, el simulador se separa un %s %% del tiempo real (sin contar Mónaco, donde todavía se aleja un 7 %%). Elige uno para ver su mapa de velocidades y la comparación curva a curva.</p>\n' % n1(mean))
+    H.append('<p class="sub">Cada circuito está construido con datos públicos —planta, anchura, desnivel y la telemetría de una vuelta real de 2024— y comprobado contra esa vuelta: de media, el simulador se separa un %s %% del tiempo real. Elige uno para ver su mapa de velocidades y la comparación curva a curva.</p>\n' % n1(mean))
     H.append('<ul class="grid">\n')
     for k in order:
         c, m = by[k], META[k]
@@ -519,6 +542,7 @@ p.sub{font-size:17px;color:#d3dae1}
 .tile small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3;margin-top:2px}
 .fig{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin:12px 0}
 .fig svg{display:block;width:100%;height:auto}
+.fig img{display:block;width:100%;height:auto;border-radius:6px}
 .scroll{overflow-x:auto}
 .fig .scroll svg{min-width:680px}
 .fig .scroll svg.map{margin:0 auto}
@@ -554,13 +578,12 @@ def notfound(order):
     by = {c['key']: c for c in DATA}
     return ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Página no encontrada | Parrilla Neuronal</title>\n'
             '<meta name="robots" content="noindex">\n<meta name="theme-color" content="#0c0f12">\n<link rel="icon" href="%s/icon.svg" type="image/svg+xml">\n'
-            '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">\n'
+            '<link rel="stylesheet" href="%s/fonts/fonts.css?v=1">\n'
             '<link rel="stylesheet" href="%s/circuitos/c.css?v=%s">\n</head>\n<body>\n<div class="wrap">\n'
             '<header class="top"><a class="brand" href="%s/">Parrilla <span>Neuronal</span></a><nav aria-label="Secciones"><a href="%s/circuitos/">Circuitos</a><a class="btn sm" href="%s/">Jugar gratis</a></nav></header>\n'
             '<main>\n<h1>Esta página se ha salido de la pista</h1>\n<p class="sub">La dirección no existe o ha cambiado. El simulador y los circuitos siguen donde estaban.</p>\n'
             '<p><a class="btn" href="%s/">Ir al simulador</a></p>\n<h2>Los 17 circuitos</h2>\n<ul class="grid">\n%s</ul>\n</main>\n</div>\n</body>\n</html>\n') % (
-        BASE, BASE, CSSV, BASE, BASE, BASE, BASE,
+        BASE, BASE, BASE, CSSV, BASE, BASE, BASE, BASE,
         ''.join('<li><a href="%s/circuitos/%s"><b>%s</b><small>%s</small></a></li>\n' % (BASE, META[k]['slug'], esc(META[k]['short']), esc(by[k]['place'])) for k in order))
 
 

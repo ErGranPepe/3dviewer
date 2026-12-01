@@ -491,7 +491,7 @@ LAB.susp = (() => {
         const R = sol.R;
         const sr = aux.sR || 0, K = model.K;
         $("sus3dInfo").innerHTML = `<b>Rueda derecha</b> recorrido ${(sr * 1e3).toFixed(1)} mm · caída ${(at(K, K.CAM, sr) / DEG).toFixed(2)}° · convergencia ${(at(K, K.TOE, sr) / DEG * 60).toFixed(1)}′ · avance ${(at(K, K.CAS, sr) / DEG).toFixed(2)}° · centro de balanceo ${(at(K, K.RC, sr) * 1e3).toFixed(0)} mm · carga ${(Fz / 1e3).toFixed(2)} kN<br><span>Barras: azul tracción, rojo compresión · flechas en la huella: verde vertical, azul lateral, naranja longitudinal · movimiento dibujado ×${$("susEx").value}, valores reales · arrastra para girar, botón derecho para desplazar</span>`;
-        if (frame % 30 === 0) { const rows = LAB.susp3d.checks(live.loads, prm.v); $("susChecks").innerHTML = "<h4>Comprobación de montaje</h4>" + rows.map(([s, t, d]) => `<div class="ck ${s}"><b>${t}</b><span>${d}</span></div>`).join("") }
+        if (frame % 30 === 0) { const rows = LAB.susp3d.checks(live.loads, prm.v); $("susChecks").innerHTML = "<h3>Comprobación de montaje</h3>" + rows.map(([s, t, d]) => `<div class="ck ${s}"><b>${t}</b><span>${d}</span></div>`).join("") }
         if (live.loads) {
           const tie = live.loads[5].f, rackF = Math.abs(tie) * Math.abs(LAB.kin3d.util.nrm(LAB.kin3d.util.sub(R.TI, R.TO))[1]), tq = rackF * .0075 * .3;
           ro.set("frack", rackF / 1e3, 2), ro.set("tqsw", tq, 1);
