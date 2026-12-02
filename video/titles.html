@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rótulos del tráiler</title>
+<style>
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 800; src: url("brand/f/playfair-display-latin-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url("brand/f/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("brand/f/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
+:root { --cream: #f2ede4; --ink: #0b0b0f; --orange: #ff5a1f; --teal: #7ae2cf; --grey: #8d919c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+body { font-family: Inter, sans-serif; color: var(--cream); -webkit-font-smoothing: antialiased; }
+#root { position: absolute; inset: 0; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+/* velo para que el texto se lea sobre cualquier toma */
+.scrim { position: absolute; left: 0; right: 0; top: 0; height: 900px; background: linear-gradient(180deg, rgba(5,5,8,.78) 0%, rgba(5,5,8,.55) 38%, rgba(5,5,8,0) 100%); }
+.scrim.low { top: auto; bottom: 0; height: 760px; background: linear-gradient(0deg, rgba(5,5,8,.72) 0%, rgba(5,5,8,0) 100%); }
+/* mosca de la marca, fija arriba a la izquierda */
+#bug { position: absolute; left: 72px; top: 178px; display: flex; align-items: center; gap: 14px; opacity: 0; }
+#bug svg { width: 46px; height: 46px; }
+#bug b { font-size: 36px; font-weight: 800; letter-spacing: -0.04em; }
+#bug span { font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 500; color: #c9ccd4; margin-left: 4px; letter-spacing: .02em; }
+/* titulares */
+.h { position: absolute; left: 72px; right: 120px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.045em; line-height: .94; text-shadow: 0 6px 40px rgba(0,0,0,.55); }
+.h .ln { display: block; opacity: 0; transform-origin: 0% 60%; white-space: nowrap; }
+.h em { font-family: "Playfair Display", serif; font-style: italic; font-weight: 800; text-transform: none; letter-spacing: -0.02em; color: var(--orange); }
+.h .o { color: var(--orange); }
+.kick { position: absolute; left: 76px; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 34px; letter-spacing: .06em; color: var(--orange); opacity: 0; text-transform: uppercase; }
+.sub { position: absolute; left: 76px; right: 140px; font-size: 46px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.14; opacity: 0; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+/* tarjeta final */
+#end-ground { position: absolute; inset: 0; background: var(--ink); }
+#end-mark { position: absolute; left: 390px; top: 380px; width: 300px; height: 300px; }
+#end-word { position: absolute; left: 0; right: 0; top: 730px; text-align: center; font-size: 150px; font-weight: 800; letter-spacing: -0.055em; line-height: 1; }
+#end-word .ch { display: inline-block; opacity: 0; }
+#end-handle { position: absolute; left: 0; right: 0; top: 916px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 50px; font-weight: 500; color: var(--teal); opacity: 0; }
+#end-cta { position: absolute; left: 150px; right: 150px; top: 1090px; height: 150px; border-radius: 75px; background: var(--orange); color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 58px; font-weight: 900; letter-spacing: -0.035em; text-transform: uppercase; opacity: 0; }
+#end-cta svg { width: 58px; height: 58px; }
+#end-sub { position: absolute; left: 0; right: 0; top: 1280px; text-align: center; font-size: 44px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; }
+#end-sub b { font-weight: 800; }
+#end-cred { position: absolute; left: 90px; right: 90px; top: 1410px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 500; line-height: 1.5; color: #6d717c; opacity: 0; }
+/* título del juego */
+#ttl-name { position: absolute; left: 72px; right: 72px; top: 560px; font-size: 168px; font-weight: 900; letter-spacing: -0.055em; line-height: .88; text-transform: uppercase; text-shadow: 0 8px 60px rgba(0,0,0,.6); }
+#ttl-name .ln { display: block; opacity: 0; transform-origin: 0% 60%; }
+#ttl-rule { position: absolute; left: 76px; top: 900px; width: 0; height: 10px; background: var(--orange); border-radius: 5px; }
+#ttl-sub { position: absolute; left: 76px; right: 120px; top: 950px; font-size: 54px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.12; opacity: 0; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+#ttl-sub em { font-style: normal; color: var(--orange); }
+.dim { position: absolute; inset: 0; background: rgba(5,5,8,.45); }
+/* escenas de interfaz: fondo de la marca con una ventana (transparente) por la que asoma la pantalla real del juego */
+#ui-hole { position: absolute; left: 90px; top: 548px; width: 900px; height: 1600px; border-radius: 46px; box-shadow: 0 0 0 3000px var(--ink); }
+#ui-edge { position: absolute; left: 90px; top: 548px; width: 900px; height: 1600px; border-radius: 46px; border: 3px solid rgba(242,237,228,.22); box-shadow: 0 0 90px rgba(255,90,31,.16), inset 0 0 0 1px rgba(0,0,0,.6); }
+#ui-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: linear-gradient(0deg, rgba(11,11,15,.96) 0%, rgba(11,11,15,0) 100%); }
+#tap { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 7px solid var(--cream); background: rgba(242,237,228,.18); opacity: 0; }
+.sc.ui .kick { top: 258px !important; }
+.sc.ui .h { top: 306px !important; }
+</style>
+</head>
+<body>
+<div id="root">
+  <!-- velos -->
+  <div class="layer" id="L-scrim"><div class="scrim"></div></div>
+  <div class="layer" id="L-dim"><div class="dim"></div></div>
+  <div class="layer" id="L-ui"><div id="ui-hole"></div><div id="ui-edge"></div><div id="ui-fade"></div><div id="tap"></div></div>
+
+  <!-- titulares por escena: data-s = escena, cada .ln entra en su instante (data-t, segundos) -->
+  <div class="layer sc" data-s="hook">
+    <div class="h" style="top:330px;font-size:150px"><span class="ln" data-t="0.10">20 pilotos.</span></div>
+    <div class="h" style="top:500px;font-size:112px;line-height:1.02"><span class="ln" data-t="1.00">Ninguno es</span><span class="ln" data-t="1.12" style="font-size:150px"><em>humano.</em></span></div>
+  </div>
+  <div class="layer sc ui" data-s="cerebro">
+    <div class="kick" data-t="0.12">En directo · 1.568 conexiones</div>
+    <div class="h" style="font-size:98px"><span class="ln" data-t="0.2">Cada piloto,</span><span class="ln" data-t="0.45">su <span class="o">red neuronal</span></span></div>
+  </div>
+  <div class="layer sc" data-s="circuitos">
+    <div class="h" style="top:330px;font-size:150px"><span class="ln" data-t="0.15"><span class="o">17</span> circuitos</span><span class="ln" data-t="0.45">reales</span></div>
+  </div>
+  <div class="layer sc" data-s="pelea">
+    <div class="h" style="top:330px;font-size:118px"><span class="ln" data-t="0.15">Atacan.</span><span class="ln" data-t="0.9">Se defienden.</span><span class="ln" data-t="1.7"><em>Rueda a rueda.</em></span></div>
+  </div>
+  <div class="layer sc" data-s="lluvia">
+    <div class="h" style="top:330px;font-size:150px"><span class="ln" data-t="0.15">Con lluvia</span></div>
+    <div class="sub" style="top:500px" data-t="0.5">Y cambia la carrera</div>
+  </div>
+  <div class="layer sc ui" data-s="muro">
+    <div class="kick" data-t="0.12">Tú das las órdenes</div>
+    <div class="h" style="font-size:98px"><span class="ln" data-t="0.2">Estrategia</span><span class="ln" data-t="0.45">desde el <span class="o">muro</span></span></div>
+  </div>
+  <div class="layer sc ui" data-s="fisica">
+    <div class="kick" data-t="0.12">Telemetría de cada coche</div>
+    <div class="h" style="font-size:86px"><span class="ln" data-t="0.2">Física contrastada</span><span class="ln" data-t="0.45">con <span class="o">vueltas reales</span></span></div>
+  </div>
+  <div class="layer sc" data-s="titulo">
+    <div id="ttl-name"><span class="ln" data-t="0.12">Parrilla</span><span class="ln" data-t="0.34">Neuronal</span></div>
+    <div id="ttl-rule"></div>
+    <div id="ttl-sub">Simulador de carreras con IA.<br><em>Gratis,</em> en tu navegador.</div>
+  </div>
+
+  <!-- tarjeta final de la marca -->
+  <div class="layer" id="L-end">
+    <div id="end-ground"></div>
+    <svg id="end-mark" viewBox="0 0 100 100"><circle id="end-ring" cx="50" cy="50" r="42" fill="none" stroke="#f2ede4" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/><circle id="end-dot" cx="64" cy="37" r="11" fill="#ff5a1f"/></svg>
+    <div id="end-word"><span class="ch">L</span><span class="ch">a</span><span class="ch">t</span><span class="ch">e</span><span class="ch">n</span><span class="ch">t</span><span class="ch">e</span><span class="ch">.</span><span class="ch">a</span><span class="ch">i</span></div>
+    <div id="end-handle">@latente.ai</div>
+    <div id="end-cta"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>Enlace en la bio</div>
+    <div id="end-sub">Juega gratis a <b>Parrilla Neuronal</b></div>
+    <div id="end-cred">Imágenes reales del simulador.<br>Coche: «F1 2026 concept» de Qvist_designs (CC BY 4.0), adaptado.</div>
+  </div>
+
+  <div id="bug"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#f2ede4" stroke-width="8"/><circle cx="64" cy="37" r="11" fill="#ff5a1f"/></svg><b>Latente.ai</b></div>
+</div>
+<script>
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const eOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 4), eIn = t => Math.pow(clamp(t, 0, 1), 3), eBack = t => { t = clamp(t, 0, 1); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2) };
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+/* Estado de los rótulos de la escena `s` en el instante t (s) de una escena que dura D. Todo sale de t: sin animaciones en marcha. */
+window.draw = (s, t, D, opt) => {
+  opt = opt || {};
+  if (opt.tOff) t += opt.tOff;
+  if (opt.tDur) D = opt.tDur;
+  const out = clamp((D - t) / .16, 0, 1);            // salida: los últimos 0,16 s
+  $$('.layer').forEach(l => l.style.opacity = 0);
+  const bug = $('#bug');
+  bug.style.opacity = s === 'end' || opt.nobug ? 0 : 1;
+  if (s === 'end') return drawEnd(t, D);
+  const L = $('.sc[data-s="' + s + '"]');
+  if (!L) return;
+  const ui = L.classList.contains('ui');
+  $('#L-scrim').style.opacity = opt.noscrim || ui ? 0 : 1;
+  $('#L-ui').style.opacity = ui ? 1 : 0;
+  const tp = $('#tap');
+  if (ui && opt.tap) { const p = (t - opt.tap.t) / .5; tp.style.left = opt.tap.x + 'px'; tp.style.top = opt.tap.y + 'px'; tp.style.opacity = p > 0 && p < 1 ? (1 - p) * .9 : 0; tp.style.transform = 'scale(' + lerp(.45, 1.5, eOut(p)) + ')' } else tp.style.opacity = 0;
+  if (s === 'titulo') $('#L-dim').style.opacity = eOut(t / .3);
+  L.style.opacity = 1;
+  L.querySelectorAll('.ln').forEach(el => {
+    const p = (t - +el.dataset.t) / .22, k = eOut(p);
+    el.style.opacity = clamp(p * 3, 0, 1) * out;
+    el.style.transform = 'translateY(' + lerp(46, 0, k) + 'px) scale(' + lerp(1.12, 1, k) + ')';
+  });
+  L.querySelectorAll('.kick, .sub').forEach(el => {
+    const p = (t - +el.dataset.t) / .3, k = eOut(p);
+    el.style.opacity = clamp(p * 2, 0, 1) * out;
+    el.style.transform = 'translateY(' + lerp(26, 0, k) + 'px)';
+  });
+  if (s === 'titulo') {
+    $('#ttl-rule').style.width = lerp(0, 420, eOut((t - .5) / .4)) + 'px';
+    const p = (t - .7) / .35; $('#ttl-sub').style.opacity = clamp(p * 2, 0, 1); $('#ttl-sub').style.transform = 'translateY(' + lerp(30, 0, eOut(p)) + 'px)';
+  }
+};
+function drawEnd(t, D) {
+  $('#L-end').style.opacity = 1;
+  // el anillo se dibuja, el punto cae dentro, sale el nombre letra a letra, el @, y luego la llamada
+  $('#end-ring').setAttribute('stroke-dashoffset', lerp(263.9, 0, eOut((t - .1) / .6)));
+  const d = (t - .55) / .32, dot = $('#end-dot');
+  dot.setAttribute('cy', lerp(-30, 37, eBack(d))); dot.setAttribute('opacity', clamp(d * 4, 0, 1));
+  $$('#end-word .ch').forEach((c, i) => { const p = (t - .8 - i * .035) / .22; c.style.opacity = clamp(p * 2, 0, 1); c.style.transform = 'translateY(' + lerp(40, 0, eOut(p)) + 'px)' });
+  const h = (t - 1.25) / .3; $('#end-handle').style.opacity = clamp(h * 2, 0, 1); $('#end-handle').style.transform = 'translateY(' + lerp(20, 0, eOut(h)) + 'px)';
+  const c = (t - 1.6) / .35, cta = $('#end-cta'); cta.style.opacity = clamp(c * 3, 0, 1); cta.style.transform = 'scale(' + lerp(.86, 1, eBack(c)) + ')';
+  const pulse = t > 2.2 ? 1 + .018 * Math.sin((t - 2.2) * Math.PI * 2 / 1.0) : 1; if (c >= 1) cta.style.transform = 'scale(' + pulse + ')';
+  const s2 = (t - 1.95) / .3; $('#end-sub').style.opacity = clamp(s2 * 2, 0, 1); $('#end-sub').style.transform = 'translateY(' + lerp(20, 0, eOut(s2)) + 'px)';
+  $('#end-cred').style.opacity = clamp((t - 2.4) / .4, 0, 1);
+}
+</script>
+</body>
+</html>

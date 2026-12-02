@@ -1,0 +1,29 @@
+{
+ "track": 10,
+ "weather": "lluvia",
+ "regs": "2026",
+ "laps": "8",
+ "quality": "high",
+ "w": 1080,
+ "h": 1920,
+ "px": 0.75,
+ "shots": [
+  {
+   "name": "spa_start",
+   "skip": 14,
+   "until": "w.goT!=null&&w.lightsT>=w.goT-0.45",
+   "cam": "chase",
+   "car": 17,
+   "dur": 3.4,
+   "warm": 3
+  },
+  {
+   "name": "spa_onb",
+   "skip": 5,
+   "cam": "onboard",
+   "car": 8,
+   "dur": 2.4,
+   "warm": 6
+  }
+ ]
+}

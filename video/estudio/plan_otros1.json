@@ -1,0 +1,37 @@
+{
+ "track": 4,
+ "weather": "seco",
+ "regs": "2026",
+ "laps": "8",
+ "quality": "high",
+ "w": 1080,
+ "h": 1920,
+ "px": 0.75,
+ "shots": [
+  {
+   "name": "mc_chase",
+   "skip": 30,
+   "until": "w.started&&w.t>(w.raceT0||0)+11",
+   "cam": "chase",
+   "car": 1,
+   "dur": 1.5,
+   "warm": 6
+  },
+  {
+   "name": "mc_heli",
+   "skip": 9,
+   "cam": "heli",
+   "car": 0,
+   "dur": 1.5,
+   "warm": 6
+  },
+  {
+   "name": "mc_tv",
+   "skip": 8,
+   "cam": "tv",
+   "car": 0,
+   "dur": 1.5,
+   "warm": 8
+  }
+ ]
+}

@@ -106,6 +106,11 @@ Cambios hechos aquí (`carbuild1.py`, `carbuild2.py`, `carbuild3.py`, en ese ord
 El casco, el volante y el interior del habitáculo son propios.
 R
 # páginas para buscadores: generadores de las páginas de circuitos, la de inglés, la del reglamento 2026, el sitemap y las imágenes para compartir
+# rodaje de vídeos (sin las tomas): reloj virtual, caza de adelantamientos, montaje, rótulos y música sintetizada
+mkdir -p $F/video && cp /home/claude/trailer/*.py /home/claude/trailer/*.html /home/claude/trailer/edl*.json /home/claude/trailer/hunt.json /home/claude/trailer/work/cortes*.json $F/video/ 2>/dev/null || true
+# banco de fachadas procedurales (calle de prueba con las mismas luces del juego) y planes de fotos fijas del estudio
+mkdir -p $F/fachadas && cp /home/claude/tools/fxlab/fx_block.js /home/claude/tools/fxlab/lab.html /home/claude/tools/fxlab/shoot.py /home/claude/tools/fxlab/patch_app.py /home/claude/tools/fxlab/patch2.py $F/fachadas/ 2>/dev/null || true
+mkdir -p $F/video/estudio && cp /home/claude/trailer/st_*.json /home/claude/trailer/plan_*.json $F/video/estudio/ 2>/dev/null || true
 mkdir -p $F/seo && cp /home/claude/seo/*.py /home/claude/seo/LEEME.md /home/claude/seo/circdata.json /home/claude/seo/circdata26.json /home/claude/seo/pages.json $F/seo/ 2>/dev/null || true
 cat > $F/README.md <<'R'
 # Parrilla Neuronal: código fuente

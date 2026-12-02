@@ -1,0 +1,14 @@
+{"track": 4, "quality": "high", "w": 1280, "h": 720, "skip": 3,
+ "views": [
+  {"name": "tvhigh", "f": 0.06, "ahead": 90, "lat": 14, "h": 16, "lat2": 0, "h2": 2, "fov": 34},
+  {"name": "casino", "f": 0.20, "ahead": 50, "h": 1.1, "h2": 3, "fov": 72},
+  {"name": "beau", "f": 0.10, "ahead": 60, "h": 1.1, "h2": 3, "fov": 72},
+  {"name": "facL", "f": 0.12, "ahead": 25, "h": 2.0, "lat2": 28, "h2": 11, "fov": 60},
+  {"name": "seaL", "f": 0.62, "ahead": 30, "h": 6, "lat2": 300, "h2": 6, "fov": 60},
+  {"name": "seaR", "f": 0.62, "ahead": 30, "h": 6, "lat2": -300, "h2": 6, "fov": 60},
+  {"name": "tabac", "f": 0.68, "ahead": 60, "h": 1.1, "h2": 2, "fov": 72},
+  {"name": "piscine", "f": 0.74, "ahead": 40, "h": 8, "lat2": 0, "h2": 1, "fov": 50},
+  {"name": "heli", "f": 0.22, "ahead": 1, "lat": 70, "h": 95, "lat2": 0, "h2": 0, "fov": 45},
+  {"name": "rascasse", "f": 0.86, "ahead": 50, "h": 1.1, "h2": 2, "fov": 72},
+  {"name": "mirabeau", "f": 0.28, "ahead": 50, "h": 1.1, "h2": 2, "fov": 72}
+ ]}

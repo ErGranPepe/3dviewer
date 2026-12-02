@@ -1,0 +1,38 @@
+{
+ "track": 12,
+ "weather": "seco",
+ "regs": "2026",
+ "laps": "8",
+ "quality": "high",
+ "w": 1080,
+ "h": 1920,
+ "px": 0.75,
+ "shots": [
+  {
+   "name": "mz_fight1",
+   "skip": 500,
+   "until": "(()=>{if(!w.started||w.t<(w.raceT0||0)+25)return false;const L=w.track.L;for(const c of w.cars){const o=c.atkTgt;if(!c.atkSide||!o||c.inPit||o.inPit||c.retired||c.u<42)continue;let d=((o.s-c.s)%L+L)%L;d>L/2&&(d-=L);if(d>-2&&d<10&&Math.abs(c.lat-o.lat)>1.5){window.__pick=c.code;return true}}return false})()",
+   "cam": "chase",
+   "car": "__pick",
+   "dur": 3.6,
+   "warm": 3
+  },
+  {
+   "name": "mz_fight2",
+   "skip": 400,
+   "until": "(()=>{if(!w.started||w.t<(w.raceT0||0)+25)return false;const L=w.track.L;for(const c of w.cars){const o=c.atkTgt;if(!c.atkSide||!o||c.inPit||o.inPit||c.retired||c.u<42)continue;let d=((o.s-c.s)%L+L)%L;d>L/2&&(d-=L);if(d>-2&&d<10&&Math.abs(c.lat-o.lat)>1.5){window.__pick=c.code;return true}}return false})()",
+   "cam": "tv",
+   "car": "__pick",
+   "dur": 3.0,
+   "warm": 4
+  },
+  {
+   "name": "mz_hero",
+   "skip": 6,
+   "cam": "tv",
+   "car": 0,
+   "dur": 2.8,
+   "warm": 8
+  }
+ ]
+}

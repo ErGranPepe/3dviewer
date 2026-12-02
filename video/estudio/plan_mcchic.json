@@ -1,0 +1,7 @@
+{"track": 4, "weather": "seco", "regs": "2026", "laps": "8", "quality": "high", "w": 960, "h": 540, "px": 1,
+ "shots": [
+  {"name": "mc_chic_tv", "skip": 300, "until": "w.started&&w.order[0].laps>=1&&w.order[0].s>1985&&w.order[0].s<2040", "cam": "tv", "car": 0, "warm": 3},
+  {"name": "mc_chic_onb", "skip": 0.05, "cam": "onboard", "car": 0, "warm": 2},
+  {"name": "mc_chic_heli", "skip": 0.6, "cam": "heli", "car": 0, "warm": 3}
+ ]
+}

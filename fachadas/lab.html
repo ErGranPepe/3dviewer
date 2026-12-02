@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fxlab</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script src="three.js"></script>
+<script src="fx_block.js"></script>
+</head><body>
+<script>
+/* Calle de prueba para las fachadas procedurales: mismas luces, exposición, tono y HDRI que el juego. */
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 1280), H = +(Q.get('h') || 720);
+const TOD = Q.get('tod') || 'day', LITE = Q.get('lite') === '1';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = TOD === 'night' ? 1.12 : TOD === 'dusk' ? 1 : 1.1;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, W / H, .25, 9000);
+const day = TOD === 'day';
+scene.background = new THREE.Color(TOD === 'night' ? '#060a16' : TOD === 'dusk' ? '#c98a66' : '#9fc0e0');
+scene.fog = new THREE.Fog(TOD === 'night' ? '#070a12' : '#c9d8e6', TOD === 'night' ? 260 : 700, TOD === 'night' ? 1700 : 4200);
+const hemi = new THREE.HemisphereLight(0xCFE4FF, 0x4A6A3A, (TOD === 'night' ? .4 : TOD === 'dusk' ? .55 : .62) * Math.PI * .75 * .45);
+scene.add(hemi);
+const SUNV = TOD === 'dusk' ? [-260, 120, -80] : [-215, 195, -170];
+const sun = new THREE.DirectionalLight(TOD === 'dusk' ? 0xffb178 : 0xfff1da, (TOD === 'night' ? .0 : TOD === 'dusk' ? 1.25 : 1.85) * Math.PI);
+sun.position.set(SUNV[0], SUNV[1], SUNV[2]); sun.target.position.set(0, 0, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 10, far: 900 }); sun.shadow.bias = -4e-4;
+scene.add(sun, sun.target);
+fxU().uFxSun.value.set(SUNV[0], SUNV[1], SUNV[2]).normalize();
+fxU().uFxNight.value = TOD === 'night' ? 1 : TOD === 'dusk' ? .45 : 0;
+if (Q.get('int')) fxU().uFxInt.value = +Q.get('int');
+if (Q.get('litk')) fxU().uFxLit.value = +Q.get('litk');
+/* suelo: asfalto y aceras */
+const gnd = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: 0x3a3b3d, roughness: .95 }));
+gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; scene.add(gnd);
+for (const z of [-11, 11]) { const s = new THREE.Mesh(new THREE.BoxGeometry(600, .15, 4), new THREE.MeshStandardMaterial({ color: 0x8d8a84, roughness: .9 })); s.position.set(100, .075, z); s.receiveShadow = true; scene.add(s) }
+/* edificios */
+const FX = { p: [], n: [], u: [], c: [], a: [], s: [] };
+const C = new THREE.Color();
+function quad(T, a, c, ya, yb, col, u0, u1, v0, v1, A, S, inward) {
+ const dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy);
+ let nx = dy / L, ny = -dx / L; inward && (nx = -nx, ny = -ny);
+ const P = inward ? [c, a] : [a, c];
+ T.p.push(P[0][0], ya, P[0][1], P[1][0], ya, P[1][1], P[1][0], yb, P[1][1], P[0][0], ya, P[0][1], P[1][0], yb, P[1][1], P[0][0], yb, P[0][1]);
+ for (let k = 0; k < 6; k++) T.n.push(nx, 0, ny), T.c.push(col.r, col.g, col.b), T.a.push(A[0], A[1], A[2], A[3]), T.s.push(S[0], S[1]);
+ T.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1)
+}
+const RF = [];
+let seedN = 1234;
+function bld(x0, x1, zf, D, h, sty, hex, flags, face) {
+ // planta CCW vista desde arriba: la fachada principal mira a la calle
+ const P = face > 0 ? [[x1, zf], [x0, zf], [x0, zf - D], [x1, zf - D]] : [[x0, zf], [x1, zf], [x1, zf + D], [x0, zf + D]];
+ const par = .9, nfl = Math.max(1, Math.round((h - par) / 3.1)), fh = sty === 9 ? Math.max(4.5, h - par) : (h - par) / nfl, topW = h - par - .15;
+ const col = C.set(hex).clone().multiplyScalar(.62);
+ if (sty === 5) col.setRGB(.9, .92, .95);
+ const seed = (seedN = (seedN * 1103515245 + 12345) % 2147483648) % 65536;
+ let per = 0;
+ for (let q = 0; q < 4; q++) {
+  const a = P[q], c = P[(q + 1) % 4], L = Math.hypot(c[0] - a[0], c[1] - a[1]);
+  const fl = (q === 0 ? flags : flags & ~1);
+  quad(FX, a, c, -.4, h, col, per, per + L, -.4, h, [sty + 16 * fl, seed, fh, topW], [per, per + L]);
+  per += L;
+ }
+ RF.push([P, h]);
+}
+const S = Q.get('set') || 'med';
+const SETS = {
+ med: [[0, 18, 26, 0, '#efe0c0', 1 | 2], [18.6, 36, 22, 1, '#e9dcc3', 1 | 2 | 4], [36.6, 52, 30, 0, '#e3a58c', 1 | 2 | 8], [52.6, 70, 19, 2, '#f0d890', 1 | 2], [70.6, 92, 34, 3, '#f2f0ea', 1], [92.6, 110, 24, 1, '#ead1c4', 2 | 4], [110.6, 140, 45, 5, '#ffffff', 0], [140.6, 160, 28, 0, '#d9a86a', 1 | 2 | 8]],
+ north: [[0, 18, 12, 6, '#a5543e', 0], [18.6, 34, 9.5, 8, '#f3efe7', 0], [34.6, 56, 22, 7, '#d8d4cc', 1], [56.6, 80, 16, 4, '#c9c6c0', 1], [80.6, 100, 11, 9, '#b4bec8', 0], [100.6, 126, 40, 5, '#ffffff', 0], [126.6, 146, 14, 6, '#8e4a34', 1]],
+ misc: [[0, 20, 18, 10, '#e8dcc4', 0], [20.6, 40, 24, 11, '#dfe2e4', 1 | 2], [40.6, 60, 16, 2, '#f0e2c2', 1], [60.6, 80, 28, 3, '#efe6d6', 1], [80.6, 100, 20, 6, '#9b5038', 0]]
+};
+const L1 = SETS[S];
+for (const b of L1) bld(b[0], b[1], -13, 14, b[2], b[3], b[4], b[5], 1);
+const L2 = SETS[Q.get('set2') || 'north'];
+for (const b of L2) bld(b[0] - 6, b[1] - 6, 13, 14, b[2], b[3], b[4], b[5], -1);
+{
+ const g = new THREE.BufferGeometry();
+ g.setAttribute('position', new THREE.Float32BufferAttribute(FX.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(FX.n, 3));
+ g.setAttribute('uv', new THREE.Float32BufferAttribute(FX.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(FX.c, 3));
+ g.setAttribute('aFxA', new THREE.Float32BufferAttribute(FX.a, 4)); g.setAttribute('aFxS', new THREE.Float32BufferAttribute(FX.s, 2));
+ g.deleteAttribute('normal'); g.computeVertexNormals();
+ const m = new THREE.Mesh(g, fxMat(LITE)); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+ const rp = [];
+ for (const [P, h] of RF) { rp.push(P[0][0], h, P[0][1], P[2][0], h, P[2][1], P[1][0], h, P[1][1], P[0][0], h, P[0][1], P[3][0], h, P[3][1], P[2][0], h, P[2][1]) }
+ const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.computeVertexNormals();
+ const rm = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x8d8f91, roughness: .9, side: THREE.DoubleSide })); rm.receiveShadow = true; scene.add(rm);
+}
+/* balcones 3D de prueba sobre las balconeras (mismo hash que el sombreador) */
+const VIEWS = {
+ street: [[-30, 1.1, 2], [60, 7, -9], 72],
+ street2: [[150, 1.1, -2], [80, 7, 9], 72],
+ close: [[22, 5, 1], [30, 8, -13], 55],
+ close2: [[40, 2.2, 4], [46, 3, -13], 60],
+ tv: [[60, 10, 140], [60, 12, -13], 13],
+ tvfar: [[40, 14, 420], [70, 14, -13], 9],
+ heli: [[-70, 75, 70], [40, 5, -10], 42],
+ grazing: [[-10, 1.2, -6.5], [120, 10, -13], 60]
+};
+if (Q.get('probe')) { const sp = new THREE.Mesh(new THREE.SphereGeometry(2.5, 48, 24), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .02 })); sp.position.set(43, 2.5, -3); scene.add(sp); const sp2 = new THREE.Mesh(new THREE.SphereGeometry(2.5, 48, 24), new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0, roughness: .03 })); sp2.position.set(47, 2.5, -3); scene.add(sp2) }
+const vw = VIEWS[Q.get('view') || 'street'];
+camera.position.set(...vw[0]); camera.lookAt(...vw[1]); camera.fov = vw[2]; camera.aspect = W / H; camera.updateProjectionMatrix();
+window.__ready = false;
+function go() { renderer.render(scene, camera); window.__ready = true }
+if (TOD !== 'night' && THREE.EXRLoader) {
+ const env = TOD === 'dusk' ? 'dusk' : 'city';
+ new THREE.EXRLoader().setDataType(THREE.FloatType).load('t/' + ({ city: 'env_city.8a7c5833ef.exr', dusk: 'env_dusk.cdbe68202c.exr' })[env], tex => {
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromEquirectangular(tex).texture;
+  scene.environmentIntensity = env === 'city' ? .44 : .56;
+  scene.environmentRotation && scene.environmentRotation.set(0, env === 'city' ? 1.579 : 3.466, 0);
+  hemi.intensity = (TOD === 'dusk' ? .55 : .62) * Math.PI * .75 * .45;
+  go();
+ }, undefined, e => { console.error('EXR ' + e); hemi.intensity = .62 * Math.PI * .75; go() });
+} else { hemi.intensity = (TOD === 'night' ? .4 : .62) * Math.PI * .75; go() }
+</script>
+</body></html>

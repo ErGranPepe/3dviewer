@@ -1,0 +1,5 @@
+{"track": 0, "weather": "seco", "regs": "2026", "laps": "8", "quality": "medium", "w": 960, "h": 540, "px": 1,
+ "shots": [
+  {"name": "fix_start", "skip": 12, "until": "w.goT!=null&&w.lightsT>=w.goT-0.5", "cam": "chase", "car": 5, "warm": 4}
+ ]
+}

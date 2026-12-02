@@ -1,0 +1,12 @@
+{"track": 0, "weather": "seco", "regs": "2026", "laps": "8", "quality": "high", "w": 1080, "h": 1920, "px": 0.5,
+ "shots": [
+  {"name": "q_start", "skip": 12, "until": "w.goT!=null&&w.lightsT>=w.goT-0.5", "cam": "chase", "car": 5, "dur": 1, "warm": 4},
+  {"name": "q_start2", "skip": 1.2, "cam": "chase", "car": 5, "dur": 1, "warm": 2},
+  {"name": "q_hook", "skip": 7, "cam": "onboard", "car": 7, "dur": 1, "warm": 8},
+  {"name": "q_fight_chase", "skip": 300, "until": "(()=>{const c=w.cars.find(c=>c.atkSide&&c.ahead&&c.aheadD<13&&c.u>60&&!c.inPit&&Math.abs(c.lat-c.ahead.lat)>2.2);return c?(window.__pick=c.code,true):false})()", "cam": "chase", "car": "__pick", "dur": 1, "warm": 6},
+  {"name": "q_fight_tv", "skip": 0.3, "cam": "tv", "car": "__pick", "dur": 1, "warm": 6},
+  {"name": "q_fight_heli", "skip": 0.3, "cam": "heli", "car": "__pick", "dur": 1, "warm": 6},
+  {"name": "q_hero_tv", "skip": 6, "cam": "tv", "car": 0, "dur": 1, "warm": 8},
+  {"name": "q_low", "skip": 2, "cam": "low", "car": 0, "dur": 1, "warm": 8},
+  {"name": "q_nose", "skip": 4, "cam": "nose", "car": 1, "dur": 1, "warm": 8}
+ ]}

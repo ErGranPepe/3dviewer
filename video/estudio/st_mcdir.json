@@ -1,0 +1,5 @@
+{"track": 4, "quality": "high", "w": 1280, "h": 720, "skip": 1,
+ "views": [
+  {"name": "dirSea", "keep": 1, "js": "(() => { const A = R3D.__hlandA; if (!A) return 'sin datos'; let k = A.land.indexOf(0); if (k < 0) k = A.land.indexOf(Math.min(...A.land)); const th = 2 * Math.PI * (1 - k * A.st / A.w); R3D.__camW([A.cx, 60, A.cz, A.cx + Math.sin(th) * 1000, 40, A.cz + Math.cos(th) * 1000, 60]); return {k, th, n: A.land.length, land: A.land.map(v => Math.round(v * 9)).join('')} })()"},
+  {"name": "dirLand", "keep": 1, "js": "(() => { const A = R3D.__hlandA; let k = A.land.indexOf(1); const th = 2 * Math.PI * (1 - k * A.st / A.w); R3D.__camW([A.cx, 60, A.cz, A.cx + Math.sin(th) * 1000, 40, A.cz + Math.cos(th) * 1000, 60]); return {k, th} })()"}
+ ]}

@@ -1,0 +1,10 @@
+{"track": 4, "quality": "high", "w": 1280, "h": 720, "skip": 1,
+ "views": [
+  {"name": "sv_start", "f": 0.02, "ahead": 60, "h": 2.5, "h2": 2.5, "fov": 50.6, "js": "[R3D.__fit, R3D.__crowdIn, R3D.__fx]"},
+  {"name": "sv_beau", "f": 0.10, "ahead": 60, "h": 2.5, "h2": 2.5, "fov": 50.6},
+  {"name": "sv_casino", "f": 0.22, "ahead": 60, "h": 2.5, "h2": 2.5, "fov": 50.6},
+  {"name": "sv_port", "f": 0.62, "ahead": 60, "h": 2.5, "h2": 2.5, "fov": 50.6},
+  {"name": "sv_piscine", "f": 0.72, "ahead": 60, "h": 2.5, "h2": 2.5, "fov": 50.6},
+  {"name": "tvhigh", "f": 0.06, "ahead": 90, "lat": 14, "h": 16, "lat2": 0, "h2": 2, "fov": 34},
+  {"name": "heli", "f": 0.22, "ahead": 1, "lat": 70, "h": 95, "lat2": 0, "h2": 0, "fov": 45}
+ ]}

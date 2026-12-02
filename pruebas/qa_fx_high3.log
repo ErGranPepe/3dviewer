@@ -1,0 +1,48 @@
+ok   00 Sakhir | 2534 | - | Onboard (T-cam) 91s 
+ok   01 Melbourne | 70142 | - | Onboard (T-cam) 96s 
+ok   02 Suzuka | 16003 | - | Onboard (T-cam) 89s 
+ok   03 Shanghai | 9324 | - | Onboard (T-cam) 89s 
+ok   04 Monaco | 38236 | 0.51 | Onboard (T-cam) 91s 
+ok   05 Montreal | 19125 | 0.51 | Onboard (T-cam) 92s 
+ok   06 Catalunya | 12871 | 0.51 | Onboard (T-cam) 86s 
+ok   07 Spielberg | 3375 | 0.51 | Onboard (T-cam) 86s 
+ok   08 Silverstone | 5408 | 0.51 | Onboard (T-cam) 87s 
+ok   09 Budapest | 12540 | 0.51 | Onboard (T-cam) 97s 
+ok   10 Spa | 5070 | 0.51 | Onboard (T-cam) 95s 
+ok   11 Zandvoort | 30653 | 0.51 | Onboard (T-cam) 85s 
+Traceback (most recent call last):
+  File "/home/claude/tools/tests/qa_fx.py", line 38, in <module>
+    asyncio.run(run())
+    ~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/claude/tools/tests/qa_fx.py", line 26, in run
+    if await pg.evaluate('!!(window.__app&&__app.w&&__app.phase==="run")'): ok = True; break
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/async_api/_generated.py", line 9421, in evaluate
+    await self._impl_obj.evaluate(
+        expression=expression, arg=mapping.to_impl(arg)
+    )
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 478, in evaluate
+    return await self._main_frame.evaluate(expression, arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 346, in evaluate
+    await self._channel.send(
+    ...<6 lines>...
+    )
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.evaluate: Target crashed 

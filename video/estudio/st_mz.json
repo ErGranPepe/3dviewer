@@ -1,0 +1,9 @@
+{"track": 12, "quality": "high", "w": 1280, "h": 720, "skip": 3,
+ "views": [
+  {"name": "low1", "cam": "low", "car": 0, "skip": 70, "warm": 8},
+  {"name": "tv1", "cam": "tv", "car": 0, "skip": 8, "warm": 8},
+  {"name": "heli1", "cam": "heli", "car": 0, "skip": 6, "warm": 10},
+  {"name": "low2", "cam": "low", "car": 2, "skip": 9, "warm": 8},
+  {"name": "tv2", "cam": "tv", "car": 3, "skip": 11, "warm": 8},
+  {"name": "onb1", "cam": "onboard", "car": 1, "skip": 5, "warm": 6}
+ ]}

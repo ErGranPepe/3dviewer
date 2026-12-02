@@ -1,0 +1,6 @@
+[
+ {"id": "cerebro", "src": "work/ph_brain.mp4", "ui": true, "dur": 3.0, "titles": "cerebro", "pv": 1.6},
+ {"id": "muro", "src": "work/ph_wall.mp4", "ui": true, "dur": 3.0, "titles": "muro", "pv": 1.45, "opt": {"tap": {"x": 316, "y": 1385, "t": 1.25}}},
+ {"id": "fisica", "src": "work/ph_tele.mp4", "ui": true, "dur": 3.0, "titles": "fisica", "pv": 1.6},
+ {"id": "hook", "dur": 2.0, "titles": "hook", "pv": 1.7}
+]

@@ -1,0 +1,29 @@
+{
+ "track": 11,
+ "weather": "seco",
+ "regs": "2026",
+ "laps": "8",
+ "quality": "high",
+ "w": 1080,
+ "h": 1920,
+ "px": 0.75,
+ "shots": [
+  {
+   "name": "zan_bank",
+   "skip": 60,
+   "until": "w.started&&w.order[0].s>700&&w.order[0].s<760&&w.t>(w.raceT0||0)+6",
+   "cam": "chase",
+   "car": 0,
+   "dur": 1.8,
+   "warm": 3
+  },
+  {
+   "name": "zan_tv",
+   "skip": 14,
+   "cam": "tv",
+   "car": 2,
+   "dur": 1.6,
+   "warm": 8
+  }
+ ]
+}

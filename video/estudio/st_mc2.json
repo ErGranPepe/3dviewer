@@ -1,0 +1,12 @@
+{"track": 4, "quality": "high", "w": 1280, "h": 720, "skip": 3,
+ "views": [
+  {"name": "casino", "f": 0.20, "ahead": 50, "h": 1.1, "h2": 3, "fov": 72},
+  {"name": "facL", "f": 0.12, "ahead": 25, "h": 2.0, "lat2": 28, "h2": 11, "fov": 60},
+  {"name": "tvhigh", "f": 0.06, "ahead": 90, "lat": 14, "h": 16, "lat2": 0, "h2": 2, "fov": 34},
+  {"name": "facR", "f": 0.16, "ahead": 25, "h": 2.0, "lat2": -28, "h2": 11, "fov": 60},
+  {"name": "port", "f": 0.60, "ahead": 60, "h": 1.1, "h2": 2, "fov": 72},
+  {"name": "heli", "f": 0.22, "ahead": 1, "lat": 70, "h": 95, "lat2": 0, "h2": 0, "fov": 45},
+  {"name": "tv7", "cam": "tv", "car": 0, "skip": 27, "warm": 8, "ray": [[0.15, 0.12], [0.5, 0.75], [0.2, 0.6]]},
+  {"name": "helicam", "cam": "heli", "car": 0, "skip": 4, "warm": 10},
+  {"name": "helicam2", "cam": "heli", "car": 3, "skip": 9, "warm": 10}
+ ]}

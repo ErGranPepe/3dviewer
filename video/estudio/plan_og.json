@@ -1,0 +1,12 @@
+{
+ "track": 12, "weather": "seco", "regs": "2026", "laps": "8", "quality": "high", "w": 1600, "h": 840, "px": 1,
+ "shots": [
+  {"name": "og_start", "skip": 60, "until": "w.started&&w.t>(w.raceT0||0)+4.5", "cam": "tv", "car": 3, "warm": 6},
+  {"name": "og_start_low", "skip": 1.2, "cam": "low", "car": 6, "warm": 5},
+  {"name": "og_t1_heli", "skip": 3, "cam": "heli", "car": 4, "warm": 6},
+  {"name": "og_fight_tv", "skip": 500, "until": "(()=>{if(!w.started||w.t<(w.raceT0||0)+25)return false;const L=w.track.L;for(const c of w.cars){const o=c.atkTgt;if(!c.atkSide||!o||c.inPit||o.inPit||c.retired||c.u<42)continue;let d=((o.s-c.s)%L+L)%L;d>L/2&&(d-=L);if(d>-2&&d<10&&Math.abs(c.lat-o.lat)>1.5){window.__pick=c.code;return true}}return false})()", "cam": "tv", "car": "__pick", "warm": 4},
+  {"name": "og_fight_chase", "skip": 0.6, "cam": "chase", "car": "__pick", "warm": 4},
+  {"name": "og_fight_low", "skip": 0.5, "cam": "low", "car": "__pick", "warm": 4},
+  {"name": "og_fight_nose", "skip": 0.4, "cam": "nose", "car": "__pick", "warm": 4}
+ ]
+}

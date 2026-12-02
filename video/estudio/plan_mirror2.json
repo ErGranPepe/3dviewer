@@ -1,0 +1,7 @@
+{"track": 12, "weather": "seco", "regs": "2026", "laps": "8", "quality": "medium", "w": 960, "h": 540, "px": 1,
+ "shots": [
+  {"name": "mir_rt_a", "skip": 120, "until": "w.started&&w.order[0].s>770&&w.order[0].s<1000", "cam": "onboard", "car": 0, "warm": 3},
+  {"name": "mir_rt_b", "skip": 0.9, "cam": "onboard", "car": 0, "warm": 2},
+  {"name": "mir_rt_c", "skip": 0.7, "cam": "onboard", "car": 0, "warm": 2}
+ ]
+}

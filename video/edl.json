@@ -1,0 +1,126 @@
+[
+ {
+  "id": "hook",
+  "src": "scenes/mz_start.mp4",
+  "ss": 1.3,
+  "dur": 2.0,
+  "titles": "hook",
+  "pv": 1.7
+ },
+ {
+  "id": "cerebro",
+  "src": "scenes/ui_cerebro.mp4",
+  "ss": 0.2,
+  "ui": true,
+  "dur": 3.0,
+  "titles": "cerebro",
+  "pv": 1.6
+ },
+ {
+  "id": "pelea1",
+  "src": "scenes/mz_fight1.mp4",
+  "ss": 2.0,
+  "dur": 1.5,
+  "titles": "pelea",
+  "opt": {
+   "tOff": 0.0,
+   "tDur": 4.0
+  },
+  "pv": 1.2
+ },
+ {
+  "id": "pelea2",
+  "src": "scenes/mz_fight2.mp4",
+  "ss": 0.0,
+  "dur": 2.5,
+  "titles": "pelea",
+  "opt": {
+   "tOff": 1.5,
+   "tDur": 4.0
+  },
+  "pv": 1.0
+ },
+ {
+  "id": "circ1",
+  "src": "scenes/mc_tv.mp4",
+  "ss": 0.0,
+  "dur": 1.0,
+  "titles": "circuitos",
+  "opt": {
+   "tOff": 0.0,
+   "tDur": 3.0
+  },
+  "pv": 0.8
+ },
+ {
+  "id": "circ2",
+  "src": "scenes/zan_tv.mp4",
+  "ss": 0.55,
+  "dur": 1.0,
+  "titles": "circuitos",
+  "opt": {
+   "tOff": 1.0,
+   "tDur": 3.0
+  },
+  "pv": 0.5
+ },
+ {
+  "id": "circ3",
+  "src": "scenes/mz_pack.mp4",
+  "ss": 0.1,
+  "dur": 1.0,
+  "titles": "circuitos",
+  "opt": {
+   "tOff": 2.0,
+   "tDur": 3.0
+  },
+  "pv": 0.5
+ },
+ {
+  "id": "lluvia",
+  "src": "scenes/spa_onb.mp4",
+  "ss": 0.3,
+  "dur": 2.0,
+  "titles": "lluvia",
+  "pv": 1.2
+ },
+ {
+  "id": "muro",
+  "src": "scenes/ui_muro.mp4",
+  "ss": 0.2,
+  "ui": true,
+  "dur": 3.0,
+  "titles": "muro",
+  "pv": 1.5,
+  "opt": {
+   "tap": {
+    "x": 394,
+    "y": 1662,
+    "t": 1.04
+   }
+  }
+ },
+ {
+  "id": "fisica",
+  "src": "scenes/ui_tele.mp4",
+  "ss": 0.2,
+  "ui": true,
+  "dur": 3.0,
+  "titles": "fisica",
+  "pv": 1.6
+ },
+ {
+  "id": "titulo",
+  "src": "scenes/mz_hero.mp4",
+  "ss": 0.2,
+  "dur": 2.5,
+  "titles": "titulo",
+  "pv": 2.0
+ },
+ {
+  "id": "end",
+  "dur": 4.5,
+  "titles": "end",
+  "pv": 4.0
+ }
+]
