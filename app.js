@@ -7321,6 +7321,10 @@ void main(){
   },
   uFxLit: {
    value: 1.4
+  },
+  /* 1 en Mónaco: persianas claras (blancas, crema, verde agua) en vez de las de madera marrón */
+  uFxMC: {
+   value: 0
   }
  });
  /* estilos: A = (ancho de vano, ancho de ventana, alto, antepecho) B = (fondo del hueco, marco, arco, carpintería)
@@ -7359,7 +7363,7 @@ const vec4 FXA[FXN]=vec4[FXN](${v(0)});
 const vec4 FXB[FXN]=vec4[FXN](${v(4)});
 const vec4 FXC[FXN]=vec4[FXN](${v(8)});
 const vec4 FXF[FXN]=vec4[FXN](${v(12)});
-uniform vec3 uFxSun;uniform float uFxNight;uniform float uFxInt;uniform float uFxLit;
+uniform vec3 uFxSun;uniform float uFxNight;uniform float uFxInt;uniform float uFxLit;uniform float uFxMC;
 flat varying vec4 vFxA;flat varying vec2 vFxS;varying vec2 vFxP;varying vec3 vFxN;varying vec3 vFxW;
 ` + FX_NOISE + `
 /* estanterías de tienda: baldas cada 42 cm con género de colores apagados */
@@ -7580,7 +7584,8 @@ vec3 fxBt=cross(fxT,fxNw);
  int shType=sht;
  if(sht==1&&fract(seed*.0071)<.12)shType=0;
  vec3 shC=fxLin(.31,.42,.34);
- {float k=fract(seed*.00913);shC=k<.3?fxLin(.3,.43,.34):k<.45?fxLin(.23,.33,.27):k<.6?fxLin(.44,.32,.22):k<.72?fxLin(.4,.47,.53):k<.86?fxLin(.88,.86,.81):fxLin(.5,.53,.38);}
+ {float k=fract(seed*.00913);shC=k<.3?fxLin(.3,.43,.34):k<.45?fxLin(.23,.33,.27):k<.6?fxLin(.44,.32,.22):k<.72?fxLin(.4,.47,.53):k<.86?fxLin(.88,.86,.81):fxLin(.5,.53,.38);
+  if(uFxMC>.5)shC=k<.35?fxLin(.9,.88,.83):k<.55?fxLin(.83,.8,.72):k<.72?fxLin(.62,.72,.64):k<.86?fxLin(.66,.74,.8):fxLin(.45,.55,.47);}
  bool shOpen=shType==1&&hasWin&&shSt<.62;
  if(shOpen&&abs(l.x)>hx&&abs(l.x)<hx*2.&&l.y>y0w&&l.y<y1w){
   float sl=fxSlat(l.y,.06,pw.y);
@@ -8080,7 +8085,7 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
   } catch {}
   const rnd = S.rng(tr.seed * 91 + 3),
    /* fachadas procedurales en cuanto hay edificios (R3D.__noFx = true vuelve a las texturas de antes, para comparar) */
-   FXON = !R.__noFx,
+   FXON = !R.__noFx && (fxU().uFxMC.value = tr.key === "Monaco" ? 1 : 0, !0),
    facTex = (kind, lit) => canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = lit ? "#000" : "#ffffff", g.fillRect(0, 0, w, h);
     for (let fy = 0; fy < 4; fy++)
@@ -8537,7 +8542,7 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
     for (const [x, y] of Q) bb.push(Math.round(x * 10), Math.round(y * 10));
     return bb.ex = b.ex, bb.mcL = b.mcL, bb.fit = 1, [Math.min(...Q.map(([x, y]) => trackNear(x, y).d)), bb]
    };
-  R.__fit = [0, 0];
+  R.__fit = [0, 0], R.__mcKeep = 0;
   /* monumentos de Mónaco (centro de la huella en coordenadas locales, superficie, altura, estilo de fachada y color): se
      reconocen por la huella original, antes de encajarla en la acera */
   const MCLM = tr.key === "Monaco" ? [
@@ -8619,9 +8624,12 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
      continue
     }
    }
+   /* los monumentos (Casino, Hôtel de Paris, Café de Paris, Palacio) no se descartan nunca: el Casino de Montecarlo no se
+      construía porque su huella no cabía entera tras la acera de la plaza, y quedaban la cúpula y las torres flotando en el aire */
+   if (b.mcL && bad) bad = !1, (R.__mcKeep = (R.__mcKeep || 0) + 1);
    if (!bad && tr.street && b[2] < 3 && near < WALL + 14) {
     const r = fitStreet(b);
-    r ? (list.push(r), r[1].fit && R.__fit[0]++) : R.__fit[1]++;
+    r ? (list.push(r), r[1].fit && R.__fit[0]++) : b.mcL ? (list.push([near, b]), R.__mcKeep = (R.__mcKeep || 0) + 1) : R.__fit[1]++;
     continue
    }
    bad || near < (b[2] >= 3 ? WALL - 6 : tr.street ? WALL + 1.2 : WALL + 5) || list.push([near, b])
@@ -8814,9 +8822,14 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
   const fxMute = hex => {
     const c = new THREE.Color(hex),
      hsl = {};
-    return c.getHSL(hsl), c.setHSL(hsl.h, Math.min(hsl.s, .32) * (hsl.l > .5 ? 1 : .8), clamp(hsl.l, .5, .86)), c.lerp(new THREE.Color("#e6dac4"), .42).multiplyScalar(.7)
+    /* en Montecarlo casi todo es enfoscado claro (foto de la avenida de las Spélugues: un «brown» de OSM salía como un bloque de ladrillo
+       oscuro que allí no existe): más luz y más mezcla con el crema */
+    const mc = tr.key === "Monaco";
+    return c.getHSL(hsl), c.setHSL(hsl.h, Math.min(hsl.s, mc ? .26 : .32) * (hsl.l > .5 ? 1 : .8), clamp(hsl.l, mc ? .64 : .5, .86)), c.lerp(new THREE.Color("#e6dac4"), mc ? .55 : .42).multiplyScalar(.7)
    },
-   SHC = ["#efece6", "#d9d2c4", "#c9c3b8", "#8a8f94", "#5e6a5e", "#7b5a43", "#e6e0d2", "#b7b1a5"],
+   /* persianas: en Montecarlo (fotos de la horquilla, Spélugues y el puerto) son blancas, crema, gris claro o verde agua; las de madera
+      marrón son de la Italia del interior, no de aquí */
+   SHC = tr.key === "Monaco" ? ["#efece6", "#e6e0d2", "#d9d2c4", "#c9c3b8", "#a9bba9", "#b4c4cf", "#eae4d8"] : ["#efece6", "#d9d2c4", "#c9c3b8", "#8a8f94", "#5e6a5e", "#7b5a43", "#e6e0d2", "#b7b1a5"],
    /* estilo de fachada: 0 mediterráneo, 1 piedra clásica, 2 arcos, 3 moderno, 4 oficinas, 5 muro cortina, 6 ladrillo, 7 paneles,
       8 casa del norte, 9 nave, 10 desierto, 11 Asia (ver FX_STY) */
    KEYF = tr.key,
@@ -8832,7 +8845,9 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
     }
     const u = rnd();
     if (desert) return h > 40 ? u < .6 ? 5 : 4 : 10;
-    if (h > 48) return KEYF === "Monaco" ? u < .35 ? 5 : u < .72 ? 3 : 0 : u < .5 ? 5 : u < .75 ? 4 : 3;
+    /* Montecarlo (fotos de la horquilla, de Spélugues y del puerto): las torres son de hormigón claro con balcones corridos
+       (crema, salmón, blanco); el muro cortina de vidrio oscuro es la excepción (la torre Odéon, en lo alto) */
+    if (h > 48) return KEYF === "Monaco" ? h > 110 && u < .5 ? 5 : u < .6 ? 0 : 3 : u < .5 ? 5 : u < .75 ? 4 : 3;
     if (KEYF === "Monaco") return kd === 0 ? u < .5 ? 0 : u < .75 ? 2 : 1 : h > 30 ? u < .45 ? 3 : u < .7 ? 0 : u < .82 ? 1 : 4 : u < .42 ? 0 : u < .76 ? 1 : u < .86 ? 2 : 3;
     if (KEYF === "Monza") return kd === 0 ? u < .55 ? 2 : 0 : u < .3 ? 2 : u < .55 ? 0 : u < .75 ? 3 : u < .88 ? 7 : 4;
     if (KEYF === "Catalunya") return kd === 0 ? u < .6 ? 0 : 2 : u < .35 ? 0 : u < .65 ? 3 : u < .85 ? 7 : 4;
@@ -8846,7 +8861,7 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
    FXP = {
     med: ["#ece0c6", "#e6d0ae", "#e6c6b2", "#ecdcb4", "#d9b298", "#f1eee6", "#ecd2bc", "#e6cbc2", "#e3cfae", "#efe6d2"],
     /* Montecarlo (fotos de la calle): crema, beis, ocre claro, salmón y rosa pálido, todo apagado */
-    mc: ["#e8dcc6", "#e3d2b4", "#dfc7a3", "#e6c9b0", "#e9d6c4", "#d9bd9c", "#efe6d6", "#e2cdb8", "#d6b89a", "#eee9df", "#e0c2a6", "#cdb79c", "#e8c9b8", "#d9c3a8"],
+    mc: ["#e8dcc6", "#e3d2b4", "#dfc7a3", "#e6c9b0", "#e9d6c4", "#d9bd9c", "#efe6d6", "#e2cdb8", "#d6b89a", "#eee9df", "#e0c2a6", "#cdb79c", "#e8c9b8", "#d9c3a8", "#e2b6a6", "#dba796", "#e8c2b4", "#f0ece4"],
     stone: ["#e6dcc8", "#dccfb6", "#efe6d6", "#d8c8a8", "#e9e1d2"],
     north: ["#f3efe7", "#e4e0d8", "#d9d6cf", "#efe9dc", "#cfc9bc", "#e8e4dc"],
     brick: ["#9b5038", "#8a432f", "#a85c40", "#7d3d2b", "#b46a4c", "#c9a36a", "#8e5a3e"],
@@ -10250,7 +10265,17 @@ gl_FragColor.a*=smoothstep(58.0,95.0,distance(vWp.xz,uFoc.xz));`)
     if (WD && !hasSat && (tr.street || dist[k] > S.WALL + 10)) {
      let lc = wdLu(x, y);
      tr.street && (lc === 0 || lc === 1 || lc === 4 || dist[k] < S.WALL + 30 && lc !== 10) && (lc = 9), urb[k] = (lc === 10 ? 1 : lc === 9 ? .9 : lc ===
-      5 ? .7 : lc === 4 ? tr.key === "SaoPaulo" || tr.key === "MexicoCity" ? .85 : .45 : 0) * (tr.street ? 1 : sstep((dist[k] - S.WALL - 10) / 25)), pav[k] = lc === 10 ? 0 : 1
+      5 ? .7 : lc === 4 ? tr.key === "SaoPaulo" || tr.key === "MexicoCity" ? .85 : .45 : 0) * (tr.street ? 1 : sstep((dist[k] - S.WALL - 10) / 25)), pav[k] = lc === 10 ? 0 : 1;
+     /* circuito urbano: la ladera empinada que no ocupa ningún edificio no es acera gris sino jardín (fotos de la horquilla del
+        Fairmont y de Santa Devota: arbustos, pinos y palmeras entre muros); antes se veía una rampa de hormigón */
+     if (tr.street && urb[k] > 0 && r > 0 && c > 0 && r < ny - 1 && c < nx - 1) {
+      const sl = Math.hypot(hs[k + 1] - hs[k - 1], hs[k + nx] - hs[k - nx]) / (2 * step);
+      if (sl > .36) {
+       const v = sstep((sl - .36) / .24),
+        F = GT && GT.f || [.3, .4, .22];
+       urb[k] *= 1 - v, col[k * 3] += (F[0] * 1.25 - col[k * 3]) * v * .85, col[k * 3 + 1] += (F[1] * 1.25 - col[k * 3 + 1]) * v * .85, col[k * 3 + 2] += (F[2] * 1.2 - col[k * 3 + 2]) * v * .85
+      }
+     }
     }
     r < ny - 1 && c < nx - 1 && idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1)
    }
@@ -11135,7 +11160,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
       .restore()
     }
    }, [1, 1]), TEX.people.anisotropy = 4);
-   const cnt = quality === "ultra" ? 12e3 : quality === "med" ? 3500 : 7e3,
+   /* en un circuito urbano la acera detrás de la valla está casi vacía (el público va a las tribunas y a los balcones): antes había
+      una muchedumbre de cinco filas en cada acera de Mónaco */
+   const cnt = Math.round((quality === "ultra" ? 12e3 : quality === "med" ? 3500 : 7e3) * (tr.street ? .22 : 1)),
     geo2 = new THREE.PlaneGeometry(.62, 1.78);
    geo2.translate(0, .89, 0);
    const nrm = geo2.attributes.normal;
@@ -11182,7 +11209,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
      cs = rr() < .5 ? 1 : -1;
     if (ka[ci] < 1 / 260 && rr() < .72 || cs === PSD() && pitSkip(ci)) continue;
     const len = Math.round((40 + rr() * 100) / ds),
-     rows = 2 + (rr() * 4 | 0);
+     rows = tr.street ? 1 + (rr() * 2 | 0) : 2 + (rr() * 4 | 0);
     for (let q = 0; q < len && n < cnt; q++) {
      const i = (ci + q) % N;
      if (reachAt(i, cs) < WALL + 8 || cs === PSD() && pitSkip(i) || (tr.tunnel || []).some(([a2, b2]) => i * ds > a2 - 15 && i * ds < b2 + 15)) continue;
@@ -11688,6 +11715,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
     if (d < WALL + 12 || d > 920 || bldAt(x, y)) continue;
     const fm = forestMask(x, y, d),
      u = rr();
+    /* circuito urbano: las laderas sin edificar son jardines (pinos, cipreses, palmeras y matorral entre los muros) */
+    if (tr.street && d < 340) {
+     const sl = Math.hypot(terrainH(x + 2, y) - terrainH(x - 2, y), terrainH(x, y + 2) - terrainH(x, y - 2)) / 4;
+     if (sl > .4) {
+      u < .62 && near.push([x, y, d]), rr() < .45 && bush.push([x + (rr() - .5) * 4, y + (rr() - .5) * 4, d]);
+      continue
+     }
+    }
     fm > .3 ? d < 170 ? near.push([x, y, d]) : d < 430 ? u < .5 && mid.push([x, y, d]) : u < .24 && far.push([x, y, d]) : d > WALL + V.near && u < .012 * V.lone && !(WD && [5, 6,
      9, 10
     ].includes(wdLu(x, y))) && (d < 430 ? mid : far).push([x, y, d]), d < 420 && u > .9 && (fm > .05 && fm < .5 || rr() < .06 * V.lone) && bush.push([x, y, d])
@@ -11727,6 +11762,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
   for (const p of bl) inClear(p[0], p[1]) || wet(p[0], p[1]) || (by.tree_bush || (by.tree_bush = [])).push(p);
   /* árboles puestos a mano por el decorado (palmeras en los alcorques de la acera) */
   for (const [x, y, kind] of R.__forceTrees || []) (by[kind] || (by[kind] = [])).push([x, y, terrainD(x, y)]);
+
   const M2 = new THREE.Matrix4,
    Q = new THREE.Quaternion,
    Sv = new THREE.Vector3,
@@ -14253,7 +14289,26 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
    if (MC) {
     const pa = pt((i0 + i1) >> 1, 45, 0),
      pb = pt((i0 + i1) >> 1, -45, 0);
-    seaT = terrainH(pa[0], pa[2]) < terrainH(pb[0], pb[2]) ? 1 : -1, cm.color.set("#8a867e"), cm.roughness = .95, cm.emissive = new THREE.Color(.2, .19, .17)
+    seaT = terrainH(pa[0], pa[2]) < terrainH(pb[0], pb[2]) ? 1 : -1, cm.color.set("#8a867e"), cm.roughness = .95, cm.emissive = new THREE.Color(.2, .19, .17);
+    /* foto del interior (2009): techo de hormigón claro bañado por la luz cálida de las dos filas de focos, nada de gris frío */
+    const cmC = cm.clone();
+    cmC.color.set("#b3a796"), cmC.emissive = new THREE.Color(.5, .38, .24), roof.material = cmC;
+    /* charco de luz cálida sobre el asfalto: suma un tono ámbar al firme dentro del túnel */
+    const pool = new THREE.Mesh(ribbon({
+     latA: W2 - .3,
+     latB: -(W2 - .3),
+     y: .035,
+     i0: i0 + 2,
+     i1: i1 - 2,
+     sub: 2,
+     uvLen: 8
+    }), new THREE.MeshBasicMaterial({
+     color: new THREE.Color(.2, .115, .04),
+     blending: THREE.AdditiveBlending,
+     transparent: !0,
+     depthWrite: !1
+    }));
+    pool.renderOrder = 2, group.add(pool)
    }
    const top = new THREE.Mesh(ribbon({
     latA: -(W2 + 1),
@@ -14284,7 +14339,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       roughness: .35,
       metalness: .05,
       side: THREE.DoubleSide,
-      emissive: new THREE.Color(.36, .34, .3),
+      emissive: new THREE.Color(.58, .46, .32),
       emissiveMap: TEX.tunTile
      }),
      wall = ribbon({
@@ -14395,11 +14450,11 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
    const lm = new THREE.MeshBasicMaterial({
      color: new THREE.Color(2.4, 2.15, 1.7)
     }),
-    lg = new THREE.BoxGeometry(1.4, .08, .35),
+    lg = new THREE.BoxGeometry(MC ? 2.4 : 1.4, .1, .42),
     list = [];
    for (let i = i0; i <= i1; i++)
     for (const l of MC ? [-(W2 - .9), W2 - .9] : [-2.2, 2.2]) list.push(pt(i, l, H2 - .05).concat([tr.hd[(i % N + N) % N]]));
-   MC && lm.color.set(3, 2.35, 1.45);
+   MC && lm.color.set(3.4, 2.5, 1.35);
    const im = new THREE.InstancedMesh(lg, lm, list.length),
     Mx = new THREE.Matrix4,
     Q = new THREE.Quaternion,
@@ -14420,6 +14475,9 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
     group.add(fr)
    }
    const hotel0 = group.children.length;
+   /* el hotel solo cubre la primera parte del túnel (unos 165 m desde la boca del Portier); el resto va bajo el centro de congresos
+      y la salida, bajo otro edificio más bajo: antes la fachada escalonada seguía los 400 m y tapaba el puerto en la salida */
+   const iH = Math.min(i1 + 6, i0 + Math.round(165 / tr.ds));
    if (tr.key === "Monaco") try {
     /* el túnel de Mónaco pasa por debajo de un gran hotel: fachada blanca de terrazas corridas con barandilla de vidrio sobre la boca del túnel */
     let sea = 1;
@@ -14435,7 +14493,8 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       const y = f * 128;
       g.fillStyle = "#2f3842", g.fillRect(0, y + 34, w, 62);
       for (let x = 0; x < w; x += 64) g.fillStyle = "rgba(255,255,255,.07)", g.fillRect(x + 6, y + 40, 24, 54), g.fillStyle = "#cfc5b1", g.fillRect(x, y + 34, 6, 62);
-      for (let x = 0; x < w; x += 16) g.fillStyle = (x / 16 | 0) % 2 ? "#b8302e" : "#f1ece4", g.fillRect(x, y + 22, 16, 14);
+      g.fillStyle = "#cbc1ad", g.fillRect(0, y + 24, w, 10);
+      for (let x = 0; x < w; x += 64) (x * 7 + f * 3) % 5 < 2 && (g.fillStyle = "#56703f", g.fillRect(x + 10, y + 86, 40, 10), g.fillStyle = "#3f5a30", g.fillRect(x + 16, y + 80, 12, 8));
       g.fillStyle = "rgba(0,0,0,.25)", g.fillRect(0, y + 36, w, 4);
       g.fillStyle = "#e4dccb", g.fillRect(0, y + 96, w, 22), g.fillStyle = "#bfb6a3", g.fillRect(0, y + 96, w, 2);
       g.fillStyle = "rgba(60,60,60,.55)";
@@ -14495,18 +14554,18 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       const lat = out - sea * f * 1.1,
        ya = yb + f * 3.1,
        yb2 = Math.min(yt, ya + 6.2);
-      fl1(lat, ya, yb2, i0 - 6, i1 + 6), f > 0 && group.add(new THREE.Mesh(ribbon({
+      fl1(lat, ya, yb2, i0 - 6, iH), f > 0 && group.add(new THREE.Mesh(ribbon({
        latA: lat,
        latB: lat + sea * 2.2,
        y: ya,
        i0: i0 - 6,
-       i1: i1 + 6,
+       i1: iH,
        sub: 2,
        uvLen: 10
       }), slabM))
      }
     }
-    fac(inn, i0, i1);
+    fac(inn, i0, iH);
     /* torre del hotel sobre la boca del túnel (lado Portier): bloque más alto de hormigón crema con frente liso */
     try {
      const ic = i0 + Math.round(9 / tr.ds),
@@ -14525,7 +14584,8 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       gB = new THREE.BoxGeometry(lB, hB, wB),
       uvB = gB.attributes.uv;
      for (let q = 0; q < uvB.count; q++) uvB.setXY(q, uvB.getX(q) * 2, uvB.getY(q) * hB / 12.4);
-     const tw = new THREE.Mesh(gB, [cream, cream, cream, cream, side, side]);
+     /* la cara que da a la boca del túnel también lleva sus plantas de habitaciones (foto de la entrada desde el Portier) */
+     const tw = new THREE.Mesh(gB, [side, side, cream, cream, side, side]);
      tw.position.set(pc[0], pc[1] + yb + hB / 2, pc[2]), tw.rotation.y = -tr.hd[(ic % N + N) % N], tw.castShadow = tw.receiveShadow = !0, group.add(tw)
     } catch (e) {}
     const roofM = Mat("#b9b5ad", {
@@ -14536,7 +14596,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       latB: out - sea * (floors - 1) * 1.1,
       y: yt,
       i0: i0 - 6,
-      i1: i1 + 6,
+      i1: iH,
       sub: 2,
       uvLen: 20
      }), roofM);
@@ -14545,7 +14605,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
     const colG = new THREE.BoxGeometry(1.1, yb + 7, 1.1);
     colG.translate(0, (yb + 7) / 2 - 7, 0);
     const cols = [];
-    for (let i = i0 - 6; i <= i1 + 6; i += Math.max(1, Math.round(7 / tr.ds))) cols.push(pt(i, out - sea * .4, 0));
+    for (let i = i0 - 6; i <= iH; i += Math.max(1, Math.round(7 / tr.ds))) cols.push(pt(i, out - sea * .4, 0));
     const im = new THREE.InstancedMesh(colG, Mat("#d9d5cc", {
       roughness: .8
      }), cols.length),
@@ -14553,7 +14613,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
     cols.forEach((p, k) => {
      M4.makeTranslation(p[0], p[1], p[2]), im.setMatrixAt(k, M4)
     }), im.castShadow = !0, group.add(im);
-    for (const ii of [i0 - 6, i1 + 6]) {
+    for (const ii of [i0 - 6, iH]) {
      const g = ribbon({
       latA: inn,
       latB: out,
@@ -16869,17 +16929,41 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
       const q = pt(ii, sd * (Lw + e), 0);
       return bldIn(q[0], q[2])
      }),
-     ok = p0 && !bh && !tun(ii) && hF - z > 3 && terrainD(p0[0], p0[2]) > S.WALL + .4;
+     /* ni delante de la capilla de Santa Devota: allí hay una placita a nivel de la curva, no un muro */
+     ok = p0 && !bh && !tun(ii) && hF - z > 3 && terrainD(p0[0], p0[2]) > S.WALL + .4 && !(R.__devote && Math.hypot(p0[0] - R.__devote[0], p0[2] - R.__devote[2]) < 36);
     if (!ok) {
      run = null;
      continue
     }
     run || runs.push(run = []), run.push([p0, Math.min(hF + 1.05, z + 16), z - .3, pt(ii, sd * (Lw + .45), 0)])
    }
+   /* el caso contrario: la calle va por encima del terreno de al lado (ramal alto de la horquilla del Fairmont, Spélugues, Beau
+      Rivage): el borde de la acera es un muro que baja hasta el suelo de abajo, con su pretil. Antes se veía una rampa gris de
+      terreno entre los dos niveles */
+   if (tr.key === "Monaco") {
+    let drop = null;
+    for (let i = 0; i <= N; i++) {
+     const ii = i % N,
+      z = pt(ii, 0, 0)[1],
+      Lw = Math.min(streetWallL(reachAt(ii, sd)), S.WALL + 2.2);
+     let lo = 1e9;
+     for (let L = Lw + 1; L <= Lw + 7; L += 1.5) {
+      const q = pt(ii, sd * L, 0);
+      lo = Math.min(lo, terrainH(q[0], q[2]))
+     }
+     const p0 = pt(ii, sd * Lw, 0),
+      ok = lo < z - 2.6 && !tun(ii) && terrainD(p0[0], p0[2]) > S.WALL - .6 && !(R.__devote && Math.hypot(p0[0] - R.__devote[0], p0[2] - R.__devote[2]) < 36);
+     if (!ok) {
+      drop = null;
+      continue
+     }
+     drop || runs.push(drop = []), drop.drop = 1, drop.push([p0, z + .95, Math.max(lo - .8, z - 18), pt(ii, sd * (Lw - .45), 0)])
+    }
+   }
    for (const rn of runs) {
     let len = 0;
     for (let k = 1; k < rn.length; k++) len += Math.hypot(rn[k][0][0] - rn[k - 1][0][0], rn[k][0][2] - rn[k - 1][0][2]);
-    if (len < 28) continue;
+    if (len < (rn.drop ? 10 : 28)) continue;
     prev = null;
     for (const [p0, top, bot, off] of rn) {
      const base = P.length / 3;
@@ -16909,7 +16993,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
 
  /* Mónaco, a partir de fotos: isleta ajardinada en el vértice de la horquilla del Fairmont y paso de cebra a la salida */
  function buildMonacoLandmarks(group) {
-  if (tr.key !== "Monaco") return;
+  if (R.__devote = null, tr.key !== "Monaco") return;
   const N = tr.N,
    HW = S.HW;
   let ia = -1,
@@ -16953,6 +17037,159 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    lan.position.set(mx, base + 26 + 8.4 * 1.15 + 1.2, mz), group.add(lan), R.__casino = [base, mx, mz]
   } catch (e) {
    console.warn("casino", e)
+  }
+  try {
+   /* capilla de Santa Devota (foto de 2009 desde la curva): fachada crema de 1870 con frontón, puerta en arco, ventanal y
+      campanario con cupulín a la derecha, adosada a la pared del barranco de los Gaumates. No está en OSM como edificio */
+   TEX.devote || (TEX.devote = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = "#eadbb2", g.fillRect(0, 0, w, h);
+    const pil = x => (g.fillStyle = "#f3e9cc", g.fillRect(x, 60, 26, h - 60), g.fillStyle = "rgba(120,100,60,.18)", g.fillRect(x + 24, 60, 3, h - 60));
+    [24, 150, 336, 462].forEach(pil);
+    g.fillStyle = "#f6eed8", g.fillRect(0, 250, w, 18), g.fillRect(0, 40, w, 22), g.fillStyle = "rgba(90,70,40,.22)", g.fillRect(0, 268, w, 4), g.fillRect(0, 62, w, 4);
+    /* puerta central en arco con cortinas blancas, puerta lateral de madera, hornacina */
+    const arch = (x, y, ww, hh, c) => (g.fillStyle = c, g.beginPath(), g.moveTo(x, y + hh), g.lineTo(x, y + ww / 2), g.arc(x + ww / 2, y + ww / 2, ww / 2, Math.PI, 0), g.lineTo(x + ww, y + hh), g.closePath(), g.fill());
+    arch(196, 330, 120, 182, "#f4f0e6"), arch(206, 340, 100, 172, "#2a2420"), g.fillStyle = "#efeae0", g.fillRect(206, 360, 22, 152), g.fillRect(284, 360, 22, 152);
+    arch(58, 350, 64, 162, "#f4f0e6"), arch(64, 356, 52, 156, "#6b4526"), arch(392, 360, 60, 152, "#e9e4da");
+    arch(212, 110, 88, 120, "#f4f0e6"), arch(220, 118, 72, 112, "#3a3f46"), g.strokeStyle = "rgba(220,220,220,.35)", g.lineWidth = 2;
+    for (let q = 1; q < 4; q++) g.beginPath(), g.moveTo(220 + q * 18, 150), g.lineTo(220 + q * 18, 230), g.stroke();
+    g.fillStyle = "#f4f0e6", g.beginPath(), g.arc(90, 180, 26, 0, 7), g.fill(), g.beginPath(), g.arc(422, 180, 26, 0, 7), g.fill(), g.fillStyle = "#d9c79a", g.beginPath(), g.arc(90,
+     180, 17, 0, 7), g.fill(), g.beginPath(), g.arc(422, 180, 17, 0, 7), g.fill();
+    g.fillStyle = "#ffffff", g.fillRect(208, 286, 96, 40), g.fillStyle = "#7d2a2a", g.fillRect(218, 296, 76, 4), g.fillRect(218, 308, 60, 4)
+   }, [1, 1]));
+   const P0 = [-318, 4],
+    fa = Math.atan2(-302.6 - P0[0], -18.5 - P0[1]),
+    gy = terrainH(P0[0], P0[1]),
+    cream = Mat("#e6d5aa", {
+     roughness: .85
+    }),
+    white = Mat("#f2ead6", {
+     roughness: .8
+    }),
+    front = new THREE.MeshStandardMaterial({
+     map: (TEX.devote.wrapS = THREE.RepeatWrapping, TEX.devote.repeat.x = -1, TEX.devote),
+     roughness: .85
+    }),
+    C = new THREE.Group,
+    W = 12.4,
+    H1 = 11,
+    D = 17,
+    nave = new THREE.Mesh(new THREE.BoxGeometry(W, H1, D), [cream, cream, cream, cream, front, cream]);
+   nave.position.set(0, H1 / 2, -D / 2), C.add(nave);
+   /* frontón y remate con la cruz */
+   const sh = new THREE.Shape;
+   sh.moveTo(-4.6, 0), sh.lineTo(4.6, 0), sh.lineTo(0, 3.4), sh.closePath();
+   const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {
+    depth: .9,
+    bevelEnabled: !1
+   }), white);
+   ped.position.set(0, H1, -.6), C.add(ped);
+   const cor = new THREE.Mesh(new THREE.BoxGeometry(W + .6, .45, .9), white);
+   cor.position.set(0, H1 - .2, -.3), C.add(cor);
+   const cr1 = new THREE.Mesh(new THREE.BoxGeometry(.18, 1.6, .18), white),
+    cr2 = new THREE.Mesh(new THREE.BoxGeometry(.9, .18, .18), white);
+   cr1.position.set(0, H1 + 4.2, -.2), cr2.position.set(0, H1 + 4.5, -.2), C.add(cr1, cr2);
+   for (const sx of [-1, 1]) {
+    const fin = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.3, 8), white);
+    fin.position.set(sx * (W / 2 - .3), H1 + .65, -.3), C.add(fin)
+   }
+   /* campanario a la derecha, con arcos y cupulín */
+   const tw = new THREE.Mesh(new THREE.BoxGeometry(3.6, 17.5, 3.6), cream);
+   /* el mundo se dibuja en espejo (la pantalla lo vuelve a voltear): lo que en la foto queda a la derecha va en -X y la textura
+      de la fachada se pega volteada */
+   tw.position.set(-(W / 2 - 1.2), 8.75, -4.2), C.add(tw);
+   const dk = Mat("#3b3a37", {
+    roughness: .9
+   });
+   for (const [ox, oz, ry] of [
+     [0, 1.82, 0],
+     [1.82, 0, Math.PI / 2],
+     [-1.82, 0, Math.PI / 2]
+    ]) {
+    const op = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.6), dk);
+    op.position.set(-(W / 2 - 1.2) + ox, 15.2, -4.2 + oz), op.rotation.y = ry, C.add(op)
+   }
+   const dm = new THREE.Mesh(new THREE.SphereGeometry(1.9, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), white);
+   dm.position.set(-(W / 2 - 1.2), 17.5, -4.2), C.add(dm);
+   const lnt = new THREE.Mesh(new THREE.CylinderGeometry(.35, .45, 1.3, 10), white);
+   lnt.position.set(-(W / 2 - 1.2), 19.8, -4.2), C.add(lnt);
+   /* escalinata */
+   for (let q = 0; q < 4; q++) {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(W + 3 - q * .6, .17, 1.1 + (3 - q) * .45), Mat("#cfcabd", {
+     roughness: .9
+    }));
+    st.position.set(0, q * .17 + .085, 1.1 + (3 - q) * .22), C.add(st)
+   }
+   C.position.set(P0[0], gy - .3, P0[1]), C.rotation.y = fa, C.traverse(o => {
+    o.isMesh && (o.castShadow = o.receiveShadow = !0)
+   }), group.add(C), R.__devote = [P0[0], gy, P0[1]]
+  } catch (e) {
+   console.warn("Santa Devota", e)
+  }
+  try {
+   /* recta de salida (bulevar Alberto I, foto de 2009): hilera de pinos piñoneros (Pinus pinea) en la acera del lado de la ciudad,
+      entre el guardarraíl y la tribuna: tronco desnudo algo torcido y copa ancha y plana a 9-13 m. Ningún árbol del juego tenía
+      esa silueta (los pinos eran abetos que tapaban la tribuna desde el suelo) */
+   const rp = S.rng(4077),
+    P = [];
+   for (let i = 0; i < N; i += Math.max(1, Math.round(9.5 / tr.ds))) {
+    const f = i / N;
+    if (!(f > .946 || f < .045) || reachAt(i, 1) < S.WALL + 4.2) continue;
+    const p = pt(i, S.WALL + 2.4 + rp() * 1.1, 0);
+    bldIn(p[0], p[2]) || P.push([p[0], terrainH(p[0], p[2]), p[2], 8.5 + rp() * 4.5, rp() * 6.283, (rp() - .5) * .22, .85 + rp() * .35])
+   }
+   if (P.length) {
+    const tg = new THREE.CylinderGeometry(.15, .3, 1, 8, 6);
+    tg.translate(0, .5, 0);
+    {
+     const ps = tg.attributes.position;
+     for (let q = 0; q < ps.count; q++) {
+      const y = ps.getY(q);
+      ps.setX(q, ps.getX(q) + .55 * y * y)
+     }
+     tg.computeVertexNormals()
+    }
+    const parts = [],
+     rc = S.rng(911);
+    for (let k = 0; k < 11; k++) {
+     const g = new THREE.IcosahedronGeometry(1, 2),
+      a = k / 10 * 6.283 + rc() * .4,
+      r = k ? 2.1 + rc() * 1.3 : 0,
+      sx = 1.9 + rc() * .8;
+     g.scale(sx, .78 + rc() * .3, sx * (.85 + rc() * .3));
+     const ps = g.attributes.position;
+     for (let q = 0; q < ps.count; q++) {
+      const y = ps.getY(q);
+      ps.setXYZ(q, ps.getX(q) + (rc() - .5) * .35, (y < 0 ? y * .55 : y) + (rc() - .5) * .25, ps.getZ(q) + (rc() - .5) * .35)
+     }
+     g.translate(Math.cos(a) * r, (k ? -.25 : .35) + rc() * .3, Math.sin(a) * r), parts.push(g.index ? g.toNonIndexed() : g)
+    }
+    const cg = THREE.BufferGeometryUtils.mergeGeometries(parts);
+    cg.computeVertexNormals();
+    const trunkM = Mat("#6b5545", {
+      roughness: 1
+     }),
+     canM = new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      roughness: .92
+     }),
+     it = new THREE.InstancedMesh(tg, trunkM, P.length),
+     ic = new THREE.InstancedMesh(cg, canM, P.length),
+     M4 = new THREE.Matrix4,
+     Q4 = new THREE.Quaternion,
+     E4 = new THREE.Euler,
+     V4 = new THREE.Vector3,
+     S4 = new THREE.Vector3,
+     C4 = new THREE.Color;
+    P.forEach(([x, y, z, h, rot, tilt, cs], k) => {
+     Q4.setFromEuler(E4.set(tilt, rot, 0)), M4.compose(V4.set(x, y - .3, z), Q4, S4.set(1 + h * .02, h, 1 + h * .02)), it.setMatrixAt(k, M4);
+     /* la copa va donde acaba el tronco (inclinado y curvado) */
+     const top = new THREE.Vector3(.55 * (1 + h * .02), h, 0).applyQuaternion(Q4);
+     Q4.setFromEuler(E4.set(0, rot * 1.7, 0)), M4.compose(V4.set(x + top.x, y - .3 + top.y, z + top.z), Q4, S4.set(cs, .9 + (cs - 1) * .5, cs)), ic.setMatrixAt(k, M4);
+     C4.set("#3b5530").offsetHSL((rp() - .5) * .03, (rp() - .5) * .08, (rp() - .5) * .06), ic.setColorAt(k, C4)
+    }), it.castShadow = ic.castShadow = !0, it.receiveShadow = ic.receiveShadow = !0, group.add(it, ic), R.__pinea = P.length
+   }
+  } catch (e) {
+   console.warn("pinos", e)
   }
   if (ia < 0) return;
   const ins = Math.sign(tr.k[ia]) || 1,
