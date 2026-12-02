@@ -11714,7 +11714,8 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
    by = {};
   const wet = (x, y) => R.__sea && terrainH(x, y) < R.__sea[1] + .3 || WD && wdLu(x, y) === 6;
   for (const p of list) {
-   if (inClear(p[0], p[1]) || wet(p[0], p[1])) continue;
+   /* ni árboles dentro de un edificio (los de OSM de una acera a la que se ha arrimado una fachada, por ejemplo) */
+   if (inClear(p[0], p[1]) || wet(p[0], p[1]) || bldIn(p[0], p[1])) continue;
    let u = rr() * tot,
     k = V.set[0][0];
    for (const [key, w] of V.set)
@@ -14704,9 +14705,28 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
 
  function buildTrack() {
   R.__forceTrees = [], R.__rsm = null, OCC = [], FEN = [], GND = [];
-  trackGroup && (scene.remove(trackGroup), trackGroup.traverse(o => {
-   o.geometry && o.geometry.dispose()
-  })), trackGroup = new THREE.Group, scene.add(trackGroup);
+  if (trackGroup) {
+   /* al cambiar de circuito se libera todo lo del anterior: geometrías, búferes de instancias, materiales y sus texturas (antes solo
+      las geometrías: cada cambio dejaba en la GPU las texturas de lienzo y los materiales, y a la docena de circuitos el navegador se
+      quedaba sin memoria; en un móvil, mucho antes). Las texturas de la caché TEX se vuelven a subir solas si se usan otra vez; los
+      destinos de render y el mapa de entorno no se tocan */
+   scene.remove(trackGroup);
+   const mats = new Set;
+   trackGroup.traverse(o => {
+    o.geometry && o.geometry.dispose(), o.isInstancedMesh && o.dispose && o.dispose();
+    const m = o.material;
+    m && (Array.isArray(m) ? m.forEach(q => q && mats.add(q)) : mats.add(m))
+   });
+   const env = scene.environment,
+    free = t => t && t.isTexture && !t.isRenderTargetTexture && t !== env && t.dispose();
+   for (const m of mats) {
+    for (const k in m) k !== "envMap" && free(m[k]);
+    if (m.uniforms)
+     for (const u of Object.values(m.uniforms)) u && free(u.value);
+    m.dispose()
+   }
+  }
+  trackGroup = new THREE.Group, scene.add(trackGroup);
   if (root.__SRCTAG) {
    /* solo para las comprobaciones automáticas: cada objeto de la escena recuerda qué constructor lo creó */
    const add0 = trackGroup.add;
@@ -19773,8 +19793,13 @@ void main(){
  }, R.setTrack = function(t) {
   if (R.ok) {
    LT.snap = !0, WD = WDC[t.key] && WDC[t.key] !== "…" ? WDC[t.key] : null, WD || wdLoad(t), tr = t, buildTrack();
-   for (const o of cars.values()) dynGroup.remove(o.root);
-   cars.clear(), scObj && (dynGroup.remove(scObj.root), scObj = null);
+   /* los coches de la carrera anterior se quitaban de la escena pero sus geometrías seguían en la GPU (unas 400 por cambio de
+      circuito); se liberan (si alguna está compartida con la caché de modelos, se vuelve a subir sola cuando haga falta) */
+   const freeObj = r => r && r.traverse(m => {
+    m.geometry && m.geometry.dispose(), m.isInstancedMesh && m.dispose && m.dispose()
+   });
+   for (const o of cars.values()) dynGroup.remove(o.root), freeObj(o.root);
+   cars.clear(), scObj && (dynGroup.remove(scObj.root), freeObj(scObj.root), scObj = null);
    for (const p of [pSpray, pSmoke, pDust, R.pBlack]) p.list.length = 0;
    pSpark.clear(), pFire && pFire.clear();
    for (const st of REC.values()) recEnd(st);
@@ -20776,6 +20801,9 @@ void main(){
   cam.dbg = i == null ? null : [i, lat, h, j, lat2, h2, fov]
  }, R.__camW = function(a) {
   cam.dbgW = a || null
+ }, R.__mem = function() {
+  const i = renderer.info;
+  return [i.memory.geometries, i.memory.textures, i.programs ? i.programs.length : 0, performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null]
  }, R.__zc = function(c) {
   return zCar(c)
  }, R.__dbg2 = function() {

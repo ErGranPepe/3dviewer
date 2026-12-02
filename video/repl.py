@@ -6,7 +6,8 @@
   python3 repl.py reload                            → vuelve a cargar la página y el circuito (tras ./deploy.sh)
   python3 repl.py quit"""
 import asyncio, base64, json, os, subprocess, sys, time
-D = '/home/claude/trailer/repl'
+# varias sesiones a la vez (p. ej. la versión de ayer y la actual): REPL=nombre → carpeta de órdenes propia
+D = '/home/claude/trailer/repl' + ('_' + os.environ['REPL'] if os.environ.get('REPL') else '')
 OUT = '/home/claude/trailer/studio'
 os.makedirs(D, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 
@@ -34,10 +35,12 @@ async def serve(track, quality, root):
     INIT = SRC.split('INIT = r"""')[1].split('"""')[0]
     CSS = SRC.split('CSS = """')[1].split('"""')[0]
     A = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-    port = os.environ.get('PORT', '8787')
+    port = os.environ.get('PORT', '8787' if not os.environ.get('REPL') else str(8780 + sum(map(ord, os.environ['REPL'])) % 6))
     srv = subprocess.Popen(['python3', '-m', 'http.server', port], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(.8)
     errs = []
+    TRK = [int(track)]
+    VW = [1280, 720]
     async with async_playwright() as p:
         b = await p.chromium.launch(args=A)
         pg = None
@@ -45,7 +48,7 @@ async def serve(track, quality, root):
         async def load():
             nonlocal pg
             if pg: await pg.close()
-            pg = await b.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1)
+            pg = await b.new_page(viewport={'width': VW[0], 'height': VW[1]}, device_scale_factor=1)
             pg.set_default_timeout(600000)
             pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)[:400]))
             pg.on('console', lambda m: m.type in ('error', 'warning') and 'GPU stall' not in m.text and 'willReadFrequently' not in m.text and errs.append(m.type + ' ' + m.text[:600]))
@@ -54,7 +57,7 @@ async def serve(track, quality, root):
             await pg.goto('http://localhost:%s/index.html?t=%d' % (port, time.time()), wait_until='domcontentloaded')
             await pg.wait_for_selector('#rTrack', state='visible', timeout=300000)
             await pg.wait_for_timeout(1500)
-            await pg.select_option('#rTrack', index=int(track))
+            await pg.select_option('#rTrack', index=int(TRK[0]))
             await pg.evaluate("document.getElementById('rGo').click()")
             for k in range(600):
                 await pg.wait_for_timeout(1000)
@@ -80,6 +83,17 @@ async def serve(track, quality, root):
                     open(D + '/res_%s.json' % r['id'], 'w').write(json.dumps({'out': 'adiós'})); break
                 elif r['cmd'] == 'reload':
                     t0 = time.time(); await load(); out = 'recargado en %d s' % (time.time() - t0)
+                elif r['cmd'] == 'load':
+                    # otro circuito: página nueva (cambiar de circuito en la misma página va acumulando memoria)
+                    TRK[0] = int(r['arg']); t0 = time.time(); await load(); out = 'circuito %d cargado en %d s' % (TRK[0], time.time() - t0)
+                elif r['cmd'] == 'size':
+                    VW[0], VW[1] = int(r['arg']), int(r['arg2'])
+                    await pg.set_viewport_size({'width': VW[0], 'height': VW[1]})
+                    await pg.evaluate("window.dispatchEvent(new Event('resize'))")
+                    await pg.wait_for_timeout(600)
+                    await pg.evaluate("R3D.__px(1)")
+                    for k in range(2): await pg.evaluate("__vt.frame(1000/30)")
+                    out = await pg.evaluate("[document.getElementById('cv3').width, document.getElementById('cv3').height]")
                 elif r['cmd'] == 'js':
                     out = await pg.evaluate(r['arg'])
                 elif r['cmd'] == 'shot':
