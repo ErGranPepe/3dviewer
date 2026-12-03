@@ -136,6 +136,7 @@ def mix(ph, rid, s):
 def tri(sp, rid, ph, sess):
     # la vista de ANTES no cambia: si ya está hecha, se reutiliza aunque esta vez solo se haya renderizado la de AHORA
     if 'old' not in sess and os.path.exists('%s/ref_%s_old.jpg' % (OUT, rid)): sess = ['old'] + list(sess)
+    if 'new' not in sess and os.path.exists('%s/ref_%s_new.jpg' % (OUT, rid)): sess = list(sess) + ['new']
     H = 620
     def fit(im): return im.resize((round(im.width * H / im.height), H), Image.LANCZOS)
     P = [fit(ph)] + [fit(Image.open('%s/ref_%s_%s.jpg' % (OUT, rid, s)).convert('RGB')) for s in sess]

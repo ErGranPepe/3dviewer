@@ -6118,7 +6118,7 @@ void main(){
  }
  const BIOME = {
    Sakhir: "desert",
-   YasMarina: "desert",
+   YasMarina: "gulf",
    Spa: "forest",
    Spielberg: "alpine",
    Monza: "park",
@@ -6143,9 +6143,20 @@ void main(){
     trees: .06,
     types: ["palm"]
    },
+   /* Yas Marina: césped regado entre los tramos de pista, en las medianas y alrededor de las gradas (fotos de la tribuna norte y de la
+      recta), y arena clara más allá. Con el bioma de desierto todo el circuito era un arenal */
+   gulf: {
+    near: "#5f9440",
+    c: ["#cfc19c", "#ddcfae", "#c4b48f"],
+    tex: "grass",
+    amp: .18,
+    trees: .06,
+    types: ["palm"]
+   },
    dunes: {
-    near: "#6a8a46",
-    c: ["#8f9a62", "#c2a874", "#7f8c55"],
+    /* hierba de duna (barrón): gris verdosa y seca, con arena entre las matas, como en las fotos de Zandvoort; no césped verde */
+    near: "#7b8650",
+    c: ["#8e955f", "#b9a57a", "#7d8455"],
     tex: "grass",
     amp: .5,
     trees: .25,
@@ -6343,6 +6354,16 @@ void main(){
     set: [
      ["tree_palm", 3],
      ["tree_bush", 3]
+    ]
+   },
+   /* Yas: jardín regado, pero las mismas palmeras y matas del desierto (con el bioma nuevo salían bosques de frondosas) */
+   gulf: {
+    cov: -9,
+    near: 30,
+    lone: .35,
+    set: [
+     ["tree_palm", 4],
+     ["tree_bush", 2]
     ]
    },
    dunes: {
@@ -6914,15 +6935,18 @@ void main(){
      roughness: .75,
      side: THREE.DoubleSide,
      emissive: new THREE.Color(tod === "night" ? .35 : 0, tod === "night" ? .28 : 0, tod === "night" ? .15 : 0)
-    })),
+    }));
+   (R.__tentMs || (R.__tentMs = [])).includes(tm) || R.__tentMs.push(tm), R.__tentN = (R.__tentN || 0) + 1;
+   const
     rz0 = b0 - 2,
     rz1 = Math.min(b1, zB + .2),
     ry = yT + 5.5,
     mw = Math.min(14, len / Math.max(1, Math.round(len / 14)));
    for (let x = -len / 2 + mw / 2; x < len / 2; x += mw) {
-    const c = new THREE.Mesh(new THREE.ConeGeometry(mw * .72, 5, 4, 1, !0), tm);
-    c.rotation.y = Math.PI / 4, c.scale.set(1, 1, (rz1 - rz0) / mw), c.position.set(x, ry + 2.5, (rz0 + rz1) / 2), G.add(c), add(new THREE.BoxGeometry(.3, ry + 5.2 - yT, .3), M2
-     .steel, x, yT + (ry + 5.2 - yT) / 2, rz1 - .3)
+    /* velas en punta (las de Yas y Sakhir suben unos 8 m sobre su borde; con 5 m se veían como chapas planas) */
+    const c = new THREE.Mesh(new THREE.ConeGeometry(mw * .72, 8.5, 4, 1, !0), tm);
+    c.rotation.y = Math.PI / 4, c.scale.set(1, 1, (rz1 - rz0) / mw), c.position.set(x, ry + 4.25, (rz0 + rz1) / 2), G.add(c), add(new THREE.BoxGeometry(.3, ry + 8.9 - yT, .3), M2
+     .steel, x, yT + (ry + 8.9 - yT) / 2, rz1 - .3)
    }
   } else if (dep > 9 && quality !== "med") {
    const rz0 = b0 - 1.5,
@@ -8580,7 +8604,7 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
     for (const [x, y] of Q) bb.push(Math.round(x * 10), Math.round(y * 10));
     return bb.ex = b.ex, bb.mcL = b.mcL, bb.fit = 1, [Math.min(...Q.map(([x, y]) => trackNear(x, y).d)), bb]
    };
-  R.__fit = [0, 0], R.__mcKeep = 0;
+  R.__fit = [0, 0], R.__mcKeep = 0, R.__yasFacM = null;
   /* monumentos de Mónaco (centro de la huella en coordenadas locales, superficie, altura, estilo de fachada y color): se
      reconocen por la huella original, antes de encajarla en la acera */
   const MCLM = tr.key === "Monaco" ? [
@@ -9847,7 +9871,7 @@ gl_FragColor.a*=smoothstep(58.0,95.0,distance(vWp.xz,uFoc.xz));`)
    });
   waterM.side = THREE.DoubleSide, roadT.anisotropy = 8, R.__rd = [RD.p.length / 18, SW.p.length / 18, RV.p.length / 18, WD.r.length];
   const pathT = canvasTex(64, 128, (g, w, h) => {
-    const dry = biome().tex === "sand";
+    const dry = biome().tex === "sand" || biome() === BIO.gulf;
     noiseFill(g, w, h, dry ? "#b9a483" : "#8c7a62", 26);
     for (let k = 0; k < 220; k++) g.fillStyle = "rgba(" + (dry ? "210,195,165" : "120,105,85") + "," + (.2 + Math.random() * .3) + ")", g.fillRect(Math.random() * w, Math
     .random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
@@ -11078,7 +11102,19 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
    depthWrite: !0,
    fog: !0
   }));
-  m.position.set(cx, ZMN + 30, cz), m.renderOrder = -1, m.userData.backdrop = !0, group.add(m)
+  /* con ciudad en el telón (Montreal, Melbourne) la niebla de la escena, pensada para el terreno, se comía los rascacielos a 3 km
+     (en las fotos el perfil se ve nítido al otro lado del lago o del río): ahí el telón lleva la mitad de niebla, que su bruma ya va
+     pintada en la textura */
+  SKYL && (m.material.onBeforeCompile = sh => {
+   sh.fragmentShader = sh.fragmentShader.replace("#include <fog_fragment>", `#ifdef USE_FOG
+     #ifdef FOG_EXP2
+      float fogFactor=1.0-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
+     #else
+      float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);
+     #endif
+     gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor*0.45);
+    #endif`)
+  }, m.material.customProgramCacheKey = () => "hzSkyl"), m.position.set(cx, ZMN + 30, cz), m.renderOrder = -1, m.userData.backdrop = !0, group.add(m)
  }
  let grassMat = null,
   gravMask = null;
@@ -14047,16 +14083,116 @@ float e=min(min(vBc.x,vBc.y),vBc.z);float strut=1.0-smoothstep(0.02,0.06,e);gl_F
     }),
     ms = new THREE.Mesh(geo2, m);
    /* la malla de LED del hotel se enciende (azul violeta) al cambiar a noche, no solo si el circuito se construyó ya de noche */
-   if (R.__gridM = m, tr.key === "YasMarina") {
-    /* el hotel de Yas: la cáscara cubre los dos edificios, uno a cada lado de la pista, y el puente que los une por encima de ella
-       (217 m de largo por 85 de ancho, dos jorobas que bajan hasta la dársena). El polígono de OSM solo marca la mitad oeste */
-    for (const [x, y, A2, B2, H2, ry] of [[158, -262, 42, 74, 58, .04], [38, -270, 40, 64, 47, .02], [98, -266, 36, 42, 40, .03]]) {
-     const g3 = new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2);
-     g3.scale(A2, H2, B2);
-     const m3 = new THREE.Mesh(g3, m);
-     m3.rotation.y = (-ry) + RYM, m3.castShadow = !0, at(m3, x, y, 2)
+   let yasDone = !1;
+   if (R.__gridM = m, tr.key === "YasMarina" && WD && WD.b) {
+    /* el hotel de Yas: dos alas largas de doce plantas, una a cada lado de la pista y paralelas a ella, unidas por un puente que pasa
+       por encima, y la cáscara de malla que envuelve las dos alas y el puente (217 m a lo largo de la pista). OpenStreetMap trae el ala
+       este (52 m, 136 × 31 m) y la huella del puente; el ala oeste es su simétrica respecto a la pista. Antes había tres cúpulas puestas
+       de través y ningún edificio debajo */
+    let E = null,
+     bd = 1e9;
+    for (const b of WD.b) {
+     if (b[0] < 45) continue;
+     const nv = b.length - 3 >> 1;
+     let x = 0,
+      y = 0;
+     for (let q = 0; q < nv; q++) x += b[3 + q * 2] * .1, y += b[4 + q * 2] * .1;
+     const d = Math.hypot(x / nv - 159, y / nv + 261);
+     d < bd && (bd = d, E = b)
     }
-   } else ms.rotation.y = (-an) + RYM, ms.castShadow = !0, at(ms, cx, cy, 22)
+    if (E && bd < 40) {
+     const nv = E.length - 3 >> 1,
+      Q = [];
+     for (let q = 0; q < nv; q++) Q.push([E[3 + q * 2] * .1, E[4 + q * 2] * .1]);
+     let ex = 0,
+      ey = 0,
+      sxx = 0,
+      syy = 0,
+      sxy = 0;
+     for (const p of Q) ex += p[0], ey += p[1];
+     ex /= nv, ey /= nv;
+     for (const p of Q) {
+      const dx = p[0] - ex,
+       dy = p[1] - ey;
+      sxx += dx * dx, syy += dy * dy, sxy += dx * dy
+     }
+     const aa = .5 * Math.atan2(2 * sxy, sxx - syy),
+      ax = [Math.cos(aa), Math.sin(aa)];
+     let L = 0,
+      Wd = 0;
+     for (const p of Q) {
+      const u = (p[0] - ex) * ax[0] + (p[1] - ey) * ax[1],
+       v = -(p[0] - ex) * ax[1] + (p[1] - ey) * ax[0];
+      L = Math.max(L, Math.abs(u)), Wd = Math.max(Wd, Math.abs(v))
+     }
+     const tq = trackNear(ex, ey),
+      dd = Math.hypot(ex - tq[0], ey - tq[1]) || 1,
+      nx = [(ex - tq[0]) / dd, (ey - tq[1]) / dd],
+      wx = tq[0] - nx[0] * dd,
+      wy = tq[1] - nx[1] * dd,
+      th = Math.atan2(-ax[1], ax[0]),
+      thN = Math.atan2(-nx[1], nx[0]),
+      HB = 44;
+     /* fachada: doce plantas blancas con franjas de ventanas (que de noche se encienden en cálido) */
+     TEX.yasFac || (TEX.yasFac = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#eef0f1", g.fillRect(0, 0, w, h);
+      for (let f = 0; f < 12; f++) {
+       const y0 = f * h / 12;
+       g.fillStyle = "#33414d", g.fillRect(0, y0 + 6, w, h / 12 - 11);
+       for (let c = 0; c < w; c += 16) g.fillStyle = "#e6e9eb", g.fillRect(c, y0 + 6, 2, h / 12 - 11)
+      }
+     }, [1, 1]), TEX.yasFac.wrapS = TEX.yasFac.wrapT = THREE.RepeatWrapping, TEX.yasWin = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#000", g.fillRect(0, 0, w, h);
+      for (let f = 0; f < 12; f++)
+       for (let c = 0; c < w; c += 16) Math.random() < .72 && (g.fillStyle = Math.random() < .5 ? "#ffd59a" : "#ffe7c2", g.fillRect(c + 2, f * h / 12 + 7, 14, h / 12 - 13))
+     }, [1, 1]), TEX.yasWin.wrapS = TEX.yasWin.wrapT = THREE.RepeatWrapping);
+     const fM = R.__yasFacM = new THREE.MeshStandardMaterial({
+       map: TEX.yasFac,
+       roughness: .45,
+       metalness: .2,
+       emissive: tod === "night" ? "#ffcf8a" : "#000000",
+       emissiveMap: TEX.yasWin,
+       emissiveIntensity: .9
+      }),
+      roofM = Mat("#d9dde0", {
+       roughness: .7
+      });
+     for (const [cx2, cy2] of [[ex, ey], [wx, wy]]) {
+      const g = new THREE.BoxGeometry(2 * L, HB, 2 * Wd),
+       uv = g.attributes.uv;
+      /* caras largas: 2*L m de ancho; cortas: 2*Wd m. 16 px por ventana de 3 m */
+      for (let k = 0; k < uv.count; k++) {
+       const face = k / 4 | 0,
+        wdt = face < 2 ? 2 * Wd : face < 4 ? 2 * L : 2 * L;
+       uv.setX(k, uv.getX(k) * wdt / 48)
+      }
+      const b3 = new THREE.Mesh(g, [fM, fM, roofM, roofM, fM, fM]);
+      b3.rotation.y = th, b3.castShadow = !0, b3.receiveShadow = !0, at(b3, cx2, cy2, HB / 2 - .3), clearBoxes.push([cx2, cy2, aa, L + 4, Wd + 4])
+     }
+     /* el puente sobre la pista, a la altura de las plantas 6-8 */
+     const bL = 2 * dd + 2 * Wd,
+      bg = new THREE.BoxGeometry(bL, 11, 30),
+      buv = bg.attributes.uv;
+     for (let k = 0; k < buv.count; k++) buv.setX(k, buv.getX(k) * bL / 48);
+     const br = new THREE.Mesh(bg, [fM, fM, roofM, roofM, fM, fM]),
+      bu = 6;
+     br.rotation.y = thN, br.castShadow = !0, at(br, tq[0] + ax[0] * bu, tq[1] + ax[1] * bu, 30), R.__yasBridge = 1;
+     /* la cáscara: una joroba sobre cada ala, que baja hasta el suelo por fuera, y una lente sobre la pista que las une a la altura
+        del puente. La pista pasa por debajo con 26 m libres */
+     for (const [cx2, cy2] of [[ex, ey], [wx, wy]]) {
+      const g3 = new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+      g3.scale(L + 30, HB + 11, Wd + 9);
+      const m3 = new THREE.Mesh(g3, m);
+      m3.rotation.y = th, m3.castShadow = !0, at(m3, cx2, cy2, 0)
+     }
+     const g4 = new THREE.SphereGeometry(1, 64, 24);
+     g4.scale(L * .7, 9, dd + Wd * .6);
+     const m4 = new THREE.Mesh(g4, m);
+     m4.rotation.y = th, at(m4, tq[0] + ax[0] * bu, tq[1] + ax[1] * bu, 44), yasDone = !0, R.__yasHotel = [Math.round(2 * L), Math.round(dd)]
+    }
+   }
+   if (yasDone);
+   else ms.rotation.y = (-an) + RYM, ms.castShadow = !0, at(ms, cx, cy, 22)
   } else if (l.t === "sakhir_tower" && l.p) {
    const P = [];
    for (let q = 0; q < l.p.length; q += 2) P.push([l.p[q] * .1, l.p[q + 1] * .1]);
@@ -14172,6 +14308,192 @@ float e=min(min(vBc.x,vBc.y),vBc.z);float strut=1.0-smoothstep(0.02,0.06,e);gl_F
    MG.rotation.y = Math.atan2((tr.bounds.x0 + tr.bounds.x1) / 2 - X0, (tr.bounds.y0 + tr.bounds.y1) / 2 - Y0), at(MG, X0, Y0), R.__noria = 1
   } catch (e) {
    console.warn("noria", e)
+  }
+  if (K === "Silverstone" && WD && WD.b) try {
+   /* el club de la BRDC, en la recta vieja (foto): dos plantas de vidrio verdoso con la esquina curva, cantos y barandillas blancas y,
+      encima de la terraza, las cubiertas de lona blanca tensada sobre mástiles. Antes era una nave de chapa ondulada genérica */
+   let best = null,
+    bd = 1e9;
+   for (const b of WD.b) {
+    const nv = b.length - 3 >> 1;
+    if (nv < 6) continue;
+    let cx = 0,
+     cy = 0;
+    for (let q = 0; q < nv; q++) cx += b[3 + q * 2] * .1, cy += b[4 + q * 2] * .1;
+    const d = Math.hypot(cx / nv + 238, cy / nv - 636);
+    d < bd && (bd = d, best = b)
+   }
+   if (best && bd < 8) {
+    const nv = best.length - 3 >> 1,
+     P = [];
+    for (let q = 0; q < nv; q++) P.push([best[3 + q * 2] * .1, best[4 + q * 2] * .1]);
+    Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < .2 && P.pop();
+    let cx = 0,
+     cy = 0,
+     x0 = 1e9,
+     x1 = -1e9,
+     y0 = 1e9,
+     y1 = -1e9,
+     gmin = 1e9;
+    for (const [x, y] of P) cx += x, cy += y, x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y), gmin = Math.min(gmin, terrainH(x, y));
+    cx /= P.length, cy /= P.length;
+    const rr = Math.max(x1 - x0, y1 - y0) / 2,
+     wht = Mat("#f3f3f1", {
+      roughness: .55
+     }),
+     gT = new THREE.MeshStandardMaterial({
+      color: "#7fa39f",
+      roughness: .06,
+      metalness: .45,
+      envMapIntensity: 1.5
+     }),
+     /* la lona se ve blanca también por debajo (es translúcida): sin luz propia salía negra */
+     sail = new THREE.MeshStandardMaterial({
+      color: "#fbfbf8",
+      roughness: .8,
+      emissive: "#e2e2dc",
+      emissiveIntensity: .62,
+      side: THREE.DoubleSide,
+      transparent: !0,
+      opacity: .97,
+      depthWrite: !1
+     }),
+     stl = Mat("#c9ccd0", {
+      roughness: .35,
+      metalness: .7
+     }),
+     grow = k => P.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]),
+     ext = (Q, h, m, yb) => {
+      const sh = new THREE.Shape(Q.map(q => new THREE.Vector2(q[0], -q[1]))),
+       g = new THREE.ExtrudeGeometry(sh, {
+        depth: h,
+        bevelEnabled: !1,
+        curveSegments: 2
+       });
+      g.rotateX(-Math.PI / 2), g.translate(0, yb, 0);
+      const o = new THREE.Mesh(g, m);
+      return o.castShadow = quality !== "med", o.receiveShadow = !0, group.add(o), o
+     };
+    ext(P, 8.2, gT, gmin), ext(grow(1 + .9 / rr), .32, wht, gmin + 3.7), ext(grow(1 + .35 / rr), .85, wht, gmin + 3.85), ext(grow(1 + .35 / rr), 1.05, wht, gmin + 7.6),
+     ext(grow(1 + .9 / rr), .1, stl, gmin + 4.95);
+    for (const [ox, oy] of [[-.28, -.18], [.24, -.2], [0, .26]]) {
+     const px = cx + ox * (x1 - x0),
+      py = cy + oy * (y1 - y0),
+      c = new THREE.Mesh(new THREE.ConeGeometry(rr * .5, 3.4, 12, 1, !0), sail),
+      m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .14, 7.6, 6), stl);
+     c.position.set(px, gmin + 8.65 + 3.4 + 1.7, py), m.position.set(px, gmin + 8.65 + 3.8, py), group.add(c, m)
+    }
+    clearBoxes.push([cx, cy, 0, (x1 - x0) / 2 + 2, (y1 - y0) / 2 + 2]), R.__brdc = 1
+   }
+  } catch (e) {
+   console.warn("BRDC", e)
+  }
+  if (K === "Melbourne") try {
+   /* pasarela peatonal sobre la recta de salida (foto): en Albert Park el público cruza la pista por puentes de celosía provisionales,
+      con una pancarta amarilla corrida a cada lado. No había ninguno */
+   TEX.fbBan || (TEX.fbBan = canvasTex(1024, 128, (g, w, h) => {
+    g.fillStyle = "#f2c21b", g.fillRect(0, 0, w, h), g.fillStyle = "#c8202a", g.font = "bold 92px Arial Narrow, Arial, sans-serif", g.textAlign = "center", g
+     .textBaseline = "middle", g.fillText((TEX.brands || ["RÁPIDO OIL"])[3] || "RÁPIDO OIL", w / 2, h / 2 + 4)
+   }, [1, 1]));
+   for (const s0 of [176]) {
+    const W0 = S.WALL + 4.5,
+     pa = ptS(s0, -W0, 0),
+     pb = ptS(s0, W0, 0),
+     G = new THREE.Group,
+     span = Math.hypot(pb[0] - pa[0], pb[2] - pa[2]),
+     y0 = Math.max(pa[1], pb[1]),
+     stl = Mat("#9aa1a8", {
+      roughness: .45,
+      metalness: .6
+     }),
+     dk = Mat("#3d4248", {
+      roughness: .7
+     }),
+     ban = new THREE.MeshStandardMaterial({
+      map: TEX.fbBan,
+      roughness: .7
+     }),
+     bx = (w, h, d, m, x, y, z) => {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      return o.position.set(x, y, z), G.add(o), o
+     },
+     L = span + 4,
+     yd = 5.6;
+    bx(L, .35, 3.2, dk, 0, yd, 0);
+    for (const z of [-1.55, 1.55]) {
+     bx(L, .14, .14, stl, 0, yd + 2.1, z), bx(L, .14, .14, stl, 0, yd + .2, z);
+     for (let k = 0; k <= 12; k++) {
+      const x = -L / 2 + k * L / 12;
+      bx(.12, 1.9, .12, stl, x, yd + 1.15, z);
+      if (k < 12) {
+       const d = new THREE.Mesh(new THREE.BoxGeometry(.1, Math.hypot(L / 12, 1.9), .1), stl);
+       d.position.set(x + L / 24, yd + 1.15, z), d.rotation.z = (k % 2 ? 1 : -1) * Math.atan2(L / 12, 1.9), G.add(d)
+      }
+     }
+     /* pancarta de 1,7 m, por fuera de cada barandilla */
+     const pm = new THREE.Mesh(new THREE.PlaneGeometry(L - 1, 1.7), ban);
+     pm.position.set(0, yd + 1.15, z * 1.04), z < 0 && (pm.rotation.y = Math.PI), G.add(pm)
+    }
+    for (const sx of [-1, 1]) {
+     /* torres de escalera en cada extremo, fuera de las vallas */
+     bx(3.4, yd + 2.4, 4.2, Mat("#7d858d", {
+      roughness: .6,
+      metalness: .4
+     }), sx * (L / 2 + 1.5), (yd + 2.4) / 2, 0);
+     for (let q = 0; q < 4; q++) bx(.14, yd, .14, stl, sx * (L / 2 - .4), yd / 2, q < 2 ? -1.4 : 1.4).position.x += q % 2 ? .6 * sx : 0
+    }
+    G.traverse(o => {
+     o.isMesh && (o.castShadow = quality !== "med", o.receiveShadow = !0)
+    });
+    const GM = mergeGroup(G);
+    GM.position.set((pa[0] + pb[0]) / 2, y0, (pa[2] + pb[2]) / 2), GM.rotation.y = -Math.atan2(pb[2] - pa[2], pb[0] - pa[0]), group.add(GM), R.__fbridge = (R.__fbridge || 0) + 1
+   }
+  } catch (e) {
+   console.warn("pasarela", e)
+  }
+  if (K === "SaoPaulo") try {
+   /* la torre de control de Interlagos, a la cabeza del edificio de boxes junto a la línea de meta (foto de la calle de boxes): cuatro
+      plantas de oficinas blancas, cada una algo más volada que la de abajo, con su franja de ventanas oscura, sobre la base de dos
+      alturas. En el juego no estaba: el edificio de boxes seguía igual de bajo hasta el final */
+   const S0 = -8,
+    lc = garL - 7,
+    pa = ptSM(S0 - 5, lc, 0),
+    pb = ptSM(S0 + 5, lc, 0),
+    G = new THREE.Group,
+    wht = Mat("#eeece6", {
+     roughness: .75
+    }),
+    dark = new THREE.MeshStandardMaterial({
+     color: "#26303a",
+     roughness: .12,
+     metalness: .6,
+     envMapIntensity: 1.2
+    }),
+    bx = (w, h, d, m, x, y, z) => {
+     const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+     return o.position.set(x, y, z), G.add(o), o
+    };
+   bx(13, 6.8, 12, wht, 0, 3.4, 0), bx(12.6, 1.6, 12.2, dark, 0, 5.4, 0);
+   for (let f = 0; f < 4; f++) {
+    const y0 = 6.8 + f * 4.2,
+     w = 14 + f * .9,
+     d = 13 + f * .9,
+     dz = f * .45;
+    bx(w, 1.4, d, wht, 0, y0 + .7, dz), bx(w - .5, 2.5, d - .5, dark, 0, y0 + 2.65, dz), bx(w + .2, .3, d + .2, wht, 0, y0 + 4.05, dz)
+   }
+   bx(17.6, .7, 16.6, wht, 0, 24.1, 1.35), bx(6, 2.4, 5, wht, -2, 25.6, -1);
+   const mast = new THREE.Mesh(new THREE.CylinderGeometry(.08, .12, 7, 6), Mat("#b9bdc2", {
+    roughness: .4,
+    metalness: .6
+   }));
+   mast.position.set(3, 27.5, -2), G.add(mast), G.traverse(o => {
+    o.isMesh && (o.castShadow = quality !== "med", o.receiveShadow = !0)
+   });
+   const GM = mergeGroup(G);
+   GM.position.set((pa[0] + pb[0]) / 2, Math.min(pa[1], pb[1]) - .2, (pa[2] + pb[2]) / 2), GM.rotation.y = (-Math.atan2(pb[2] - pa[2], pb[0] - pa[0])) + RYM, group.add(GM),
+    R.__ilTower = 1
+  } catch (e) {
+   console.warn("torre Interlagos", e)
   }
   if (K === "MexicoCity" && WD && WD.b) try {
    /* las gradas del Foro Sol (la «sección del estadio»): en OpenStreetMap son dos polígonos en L de 16 m de alto, uno a cada lado
@@ -16480,6 +16802,66 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    i1: bB,
    uvLen: 20
   }), bldMat));
+  if (tr.key === "Silverstone") {
+   /* el «Wing» de Silverstone: una sola cubierta de 390 m, fina, con perfil de ala de avión (borde de ataque redondeado hacia la pista,
+      borde de salida afilado detrás) que vuela sobre la fachada, y la fachada de vidrio corrida de punta a punta. Antes cada garaje
+      llevaba su tejadillo y entre garaje y garaje se veía el bloque bajo de detrás */
+   const yW = 4.9 + 3 * 4.3 + .6,
+    cW = 7 + 9 + 8,
+    NP = 12,
+    up = [],
+    lo = [];
+   for (let k = 0; k <= NP; k++) {
+    const x = (1 - Math.cos(k / NP * Math.PI)) / 2,
+     t = 5 * .05 * cW * (.2969 * Math.sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1036 * x ** 4),
+     cb = .03 * cW * Math.sin(Math.PI * x) + .9 * (1 - x),
+     z = 8 - x * cW;
+    up.push([z, cb + t / 2]), lo.push([z, cb - t / 2])
+   }
+   const bx0 = Math.min(...P.box) - 24,
+    bx1 = Math.max(...P.box) + 24,
+    iA = i0 + Math.round(bx0 / tr.ds),
+    iB = i0 + Math.round(bx1 / tr.ds),
+    /* el vientre de la hoja se ve claro en las fotos (la luz rebota en la pista y en la calle de boxes); aquí, sin esa luz de rebote,
+       quedaba negro: se le da un poco de luz propia */
+    wm = new THREE.MeshStandardMaterial({
+     color: "#eef0f2",
+     roughness: .45,
+     metalness: .08,
+     emissive: "#a3a9af",
+     emissiveIntensity: .55,
+     side: THREE.DoubleSide
+    }),
+    gw = new THREE.MeshStandardMaterial({
+     color: "#24323f",
+     roughness: .08,
+     metalness: .85,
+     envMapIntensity: 1.4
+    });
+   for (const L of [up, lo])
+    for (let k = 0; k < NP; k++) {
+     const m = new THREE.Mesh(ribbonM({
+      latA: garL + L[k][0],
+      latB: garL + L[k + 1][0],
+      y: yW + L[k][1],
+      yB: yW + L[k + 1][1],
+      i0: iA,
+      i1: iB,
+      sub: 2,
+      uvLen: 20
+     }), wm);
+     m.castShadow = quality !== "med", m.receiveShadow = !0, trackGroup.add(m)
+    }
+   trackGroup.add(new THREE.Mesh(ribbonM({
+    latA: garL - .45,
+    latB: garL - .45,
+    y: 4.9,
+    yB: yW + .5,
+    i0: iA,
+    i1: iB,
+    uvLen: 20
+   }), gw)), R.__wing = iB - iA
+  }
   for (let k = 0; k < 10; k++) {
    const d = P.box[k],
     s = P.inS + d,
@@ -16623,9 +17005,12 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
       metalness: .95,
       envMapIntensity: 1.6
      }),
-     slab = Mat("#4a4e54", {
+     /* cantos de forjado claros (en las fotos son blancos o gris claro; oscuros cortaban la fachada en franjas negras) */
+     slab = Mat("#cdd1d6", {
       roughness: .7
      }),
+     /* Monza: tres pisos de terrazas con público sobre los garajes (foto de la parrilla), no dos */
+     NLV = tr.key === "Monza" || tr.key === "Silverstone" ? 3 : 2,
      rail = Mat("#aab4bd", {
       roughness: .1,
       metalness: .6,
@@ -16637,7 +17022,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
       alphaTest: .3
      }));
     G.add(box(23, H2, .2, clad, 0, H2 / 2, -D - .1));
-    for (let lv = 0; lv < 2; lv++) {
+    for (let lv = 0; lv < NLV; lv++) {
      const y0 = H2 + lv * 4.3;
      G.add(box(23, 4.3, D + 9, clad, 0, y0 + 2.15, -(D + 9) / 2 - .02)), G.add(box(22.6, 3, .08, gl, 0, y0 + 2, .03));
      for (let q = 0; q <= 10; q++) G.add(box(.1, 3, .12, clad, -11.3 + q * 2.26, y0 + 2, .06));
@@ -16648,14 +17033,17 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      const cr2 = cr.clone();
      cr2.position.set(0, y0 + 1.25, 1.3), G.add(cr2)
     }
-    const rf = box(23, .3, D + 15, Mat("#c5cad0", {
-     roughness: .6,
-     metalness: .3
-    }), 0, H2 + 9.1, -(D + 9) / 2 + 2.2);
-    rf.rotation.x = .07, G.add(rf), G.add(box(23, .7, .5, Mat("#e9ecef", {
-     roughness: .6,
-     metalness: .2
-    }), 0, H2 + 8.75, 5.6)), G.add(box(23, .1, .08, red, 0, H2 - .02, .2))
+    if (tr.key === "Silverstone") G.add(box(23, .1, .08, red, 0, H2 - .02, .2));   /* la cubierta del Wing va corrida, más abajo */
+    else {
+     const rf = box(23, .3, D + 15, Mat("#c5cad0", {
+      roughness: .6,
+      metalness: .3
+     }), 0, H2 + NLV * 4.3 + .5, -(D + 9) / 2 + 2.2);
+     rf.rotation.x = .07, G.add(rf), G.add(box(23, .7, .5, Mat("#e9ecef", {
+      roughness: .6,
+      metalness: .2
+     }), 0, H2 + NLV * 4.3 + .15, 5.6)), G.add(box(23, .1, .08, red, 0, H2 - .02, .2))
+    }
    }
    G.traverse(o => {
     o.isMesh && (o.castShadow = !1, o.receiveShadow = !0)
@@ -16837,7 +17225,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    RH = .62,
    RD = .95,
    BASE = 2.4;
-  clearBoxes = [];
+  clearBoxes = [], R.__tentMs = [], R.__tentN = 0;
   if (tr.street && tr.pit.gA != null && tr.pit.gB != null) {
    /* en la ciudad se reserva solo lo que ocupan de verdad la calle de boxes y los garajes (hasta 16 m detrás de ellos): en Mónaco,
       justo detrás está la piscina del Stade Nautique, que la reserva genérica (52 m de ancho y 40 m más larga) borraba */
@@ -16957,7 +17345,21 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    const RW = ROWS * RD + 5,
     roofY = topY + 5.2,
     roof = new THREE.Mesh(new THREE.BoxGeometry(len + 2, .18, RW), roofM);
-   roof.position.set(0, roofY + .9, side * (RW / 2 - 2.6)), roof.rotation.x = side * .11, parts.add(roof);
+   if (look().tent) {
+    /* Sakhir y Yas: las gradas se cubren con velas de lona blanca en pirámide (fotos), no con chapa; de noche se iluminan por debajo */
+    const tm = new THREE.MeshStandardMaterial({
+      color: "#f6f5f1",
+      roughness: .75,
+      side: THREE.DoubleSide,
+      emissive: tod === "night" ? new THREE.Color(.42, .36, .24) : new THREE.Color(.1, .1, .09)
+     }),
+     mw = Math.min(14, (len + 2) / Math.max(1, Math.round((len + 2) / 14)));
+    (R.__tentMs || (R.__tentMs = [])).push(tm), R.__tentN = (R.__tentN || 0) + 1;
+    for (let x = -(len + 2) / 2 + mw / 2; x < (len + 2) / 2; x += mw) {
+     const c = new THREE.Mesh(new THREE.ConeGeometry(mw * .72, 8.5, 4, 1, !0), tm);
+     c.rotation.y = Math.PI / 4, c.scale.set(1, 1, RW / mw), c.position.set(x, roofY + 5.2, side * (RW / 2 - 2.6)), parts.add(c)
+    }
+   } else roof.position.set(0, roofY + .9, side * (RW / 2 - 2.6)), roof.rotation.x = side * .11, parts.add(roof);
    const nt = Math.max(3, Math.round(len / 14));
    for (let q = 0; q <= nt; q++) {
     const x = -len / 2 + q * len / nt;
@@ -20465,7 +20867,9 @@ void main(){
     Es reversible (al volver al día se divide por el mismo factor). */
  function nightBake(on) {
   if (!tr || !trackGroup) return;
-  R.__gridM && R.__gridM.emissive.setRGB(on ? .16 : 0, on ? .2 : 0, on ? .95 : 0);
+  for (const m of R.__tentMs || []) m.emissive.setRGB(on ? .42 : .1, on ? .36 : .1, on ? .24 : .09);
+  R.__gridM && R.__gridM.emissive.setRGB(on ? .16 : 0, on ? .2 : 0, on ? .95 :
+   0), R.__yasFacM && R.__yasFacM.emissive.set(on ? "#ffcf8a" : "#000000");
   /* distancia a lo iluminado (pista, calle de boxes y paddock) en una rejilla propia de 6 m con transformada de distancia por
      barrido e interpolación bilineal: la rejilla de la física solo llega a unos metros de la pista y cortaba la luz en línea recta */
   if (!tr._ng) {
