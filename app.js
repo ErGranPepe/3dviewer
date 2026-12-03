@@ -6180,8 +6180,9 @@ void main(){
     types: ["decid"]
    },
    med: {
+    /* Montmeló en mayo (fotos de la carrera): verde en los taludes y las zonas de público, con calvas amarillentas, no ocre */
     near: "#5c8a3f",
-    c: ["#8a8f55", "#7b7f4a", "#a59a64"],
+    c: ["#6f8a46", "#7a8b4c", "#939a5e"],
     tex: "grass",
     amp: .9,
     trees: .8,
@@ -6716,7 +6717,7 @@ void main(){
   }))
  }
 
- function buildRealStand(group, P, h) {
+ function buildRealStand(group, P, h, noPit) {
   const n = P.length;
   let cx = 0,
    cy = 0;
@@ -6757,7 +6758,9 @@ void main(){
    /* la calle de boxes y sus garajes también son terreno vedado: del lado de boxes y a lo largo de la calle, la grada tiene que
       quedar por detrás del edificio. (En Shanghái el polígono que OpenStreetMap marca como tribuna es el propio edificio de boxes:
       con el límite puesto solo en la pista, la grada aparecía encima de la calle de boxes) */
-   PT = tr.pit,
+   /* noPit: gradas que se sabe que no pisan la calle de boxes (las del Foro Sol, dentro del lazo del estadio, donde la vía de boxes
+      no llega aunque su tramo de entrada empiece a esa altura de la vuelta) */
+   PT = noPit ? null : tr.pit,
    pitOut = PT ? Math.abs(PT.lane) + 25.5 : 0,
    need = (x, y, q) => {
     if (!PT) return lim0;
@@ -13680,9 +13683,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
    seat: "#2a6dc8"
   },
   Catalunya: {
+   /* escapatorias pintadas de azul claro (las de las fotos de 2023-2024), no verde azulado */
    run: {
     t: "solid",
-    c: "#2b8a78"
+    c: "#3c97d3"
    },
    seat: "#e0782a"
   },
@@ -13717,11 +13721,13 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
   Suzuka: {
    barrier: ["#1f4fa0", "#eef0f2"]
   },
+  /* Spa: pianos rojos y blancos y franjas de escapatoria pintadas de verde azulado (Pouhon, Eau Rouge, la chicane: todas las fotos),
+     no el rayado rojo y amarillo que había en todas las curvas */
   Spa: {
-   kerb: ["#c9262c", "#f0c419"],
+   kerb: ["#c9262c", "#f1f1ee"],
    run: {
-    t: "stripes",
-    c: ["#c9262c", "#f0c419"]
+    t: "solid",
+    c: "#2f9c80"
    },
    barrier: ["#c9262c", "#eef0f2"]
   },
@@ -14166,6 +14172,76 @@ float e=min(min(vBc.x,vBc.y),vBc.z);float strut=1.0-smoothstep(0.02,0.06,e);gl_F
    MG.rotation.y = Math.atan2((tr.bounds.x0 + tr.bounds.x1) / 2 - X0, (tr.bounds.y0 + tr.bounds.y1) / 2 - Y0), at(MG, X0, Y0), R.__noria = 1
   } catch (e) {
    console.warn("noria", e)
+  }
+  if (K === "MexicoCity" && WD && WD.b) try {
+   /* las gradas del Foro Sol (la «sección del estadio»): en OpenStreetMap son dos polígonos en L de 16 m de alto, uno a cada lado
+      de la pista donde pasa entre ellas. Como bloque único, el rectángulo que envuelve cada L pisaba la pista y se descartaba: no
+      había estadio. Cada L se corta por su vértice entrante (la esquina de dentro) en dos piezas casi rectangulares */
+   const clip = (P, ax, ay, nx, ny, sg) => {
+     const out = [];
+     for (let i = 0; i < P.length; i++) {
+      const A = P[i], B = P[(i + 1) % P.length], da = sg * ((A[0] - ax) * nx + (A[1] - ay) * ny), db = sg * ((B[0] - ax) * nx + (B[1] - ay) * ny);
+      da >= 0 && out.push(A);
+      if (da >= 0 != db >= 0) {
+       const t = da / (da - db);
+       out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t])
+      }
+     }
+     return out
+    },
+    area = P => {
+     let a = 0;
+     for (let i = 0; i < P.length; i++) {
+      const A = P[i], B = P[(i + 1) % P.length];
+      a += A[0] * B[1] - B[0] * A[1]
+     }
+     return a / 2
+    };
+   let nFS = 0;
+   for (const b of WD.b) {
+    if (b[2] !== 3 || b[0] < 15) continue;
+    const nv = b.length - 3 >> 1,
+     P = [];
+    for (let q = 0; q < nv; q++) P.push([b[3 + q * 2] * .1, b[4 + q * 2] * .1]);
+    let x0 = 1e9,
+     x1 = -1e9,
+     y0 = 1e9,
+     y1 = -1e9;
+    for (const [x, y] of P) x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y);
+    if (x1 - x0 < 90 || y1 - y0 < 60 || terrainD((x0 + x1) / 2, (y0 + y1) / 2) > 160) continue;
+    const A0 = area(P),
+     sA = Math.sign(A0);
+    /* vértice entrante más marcado, y la dirección de la arista larga que llega a él */
+    let best = -1,
+     bt = 0;
+    for (let i = 0; i < nv; i++) {
+     const Pp = P[(i - 1 + nv) % nv], C = P[i], Nn = P[(i + 1) % nv],
+      cr = (C[0] - Pp[0]) * (Nn[1] - C[1]) - (C[1] - Pp[1]) * (Nn[0] - C[0]),
+      l1 = Math.hypot(C[0] - Pp[0], C[1] - Pp[1]), l2 = Math.hypot(Nn[0] - C[0], Nn[1] - C[1]),
+      t = -sA * cr / Math.max(1e-6, l1 * l2);
+     t > bt && (bt = t, best = i)
+    }
+    if (best < 0 || bt < .3) continue;
+    let k = best,
+     dx = 0,
+     dy = 0;
+    for (let s2 = 0; s2 < 4; s2++) {
+     const C = P[(k - s2 + nv) % nv], Pp = P[(k - s2 - 1 + nv) % nv], L = Math.hypot(C[0] - Pp[0], C[1] - Pp[1]);
+     if (L > 6) {
+      dx = (C[0] - Pp[0]) / L, dy = (C[1] - Pp[1]) / L;
+      break
+     }
+    }
+    if (!dx && !dy) continue;
+    const [ax, ay] = P[best];
+    for (const sg of [1, -1]) {
+     const Q = clip(P, ax, ay, -dy, dx, sg);
+     Q.length >= 3 && Math.abs(area(Q)) > 400 && buildRealStand(group, Q, b[0], !0) && nFS++
+    }
+   }
+   R.__foroSol = nFS
+  } catch (e) {
+   console.warn("Foro Sol", e)
   }
   if (K === "Montreal") try {
    /* el «muro de los campeones», a la salida de la última chicana: la pintada «Bienvenue au Québec» del muro exterior */
