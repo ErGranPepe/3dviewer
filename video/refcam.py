@@ -68,12 +68,12 @@ def main():
     if len(args) > 2 and args[2]:
         for kv in args[2].split(','):
             k, v = kv.split('='); v = float(v)
-            if k in ('hfov', 'alt', 'head') and k not in sp: sp[k] = v
+            if k in ('hfov', 'alt', 'head', 'lhead') and k not in sp: sp[k] = v
             elif k in ('hfov', 'alt'): sp[k] = v
             else: sp[k] = round(sp.get(k, 1.7 if k == 'eye' else 0) + v, 4)
         if not TRY: json.dump(sp, open(spec_p, 'w'), ensure_ascii=False, indent=1)
     if TRY: sess = sess[-1:]
-    rid = os.path.splitext(os.path.basename(spec_p))[0]
+    rid = sp['key'] + '_' + os.path.splitext(os.path.basename(spec_p))[0]   # con el circuito: los números de foto se repiten
     ph = Image.open(sp['photo']).convert('RGB')
     asp = ph.width / ph.height
     H = 720; W = round(H * asp)
@@ -89,7 +89,11 @@ def main():
         sz = repl(s, 'size', W, H)
         x, y, g, dx, dy, fr, bd = json.loads(repl(s, 'js', JS % json.dumps(a)))
         if 'f' in sp: x += sp.get('dx', 0); y += sp.get('dy', 0)
-        if 'head' in sp:
+        if 'look' in sp:                                      # punto al que mirar, en coordenadas locales del circuito
+            d = np.array([sp['look'][0] - x, sp['look'][1] - y])
+        elif 'lhead' in sp:                                   # rumbo en los ejes locales (0 = +y local, 90 = +x local)
+            h = math.radians(sp['lhead']); d = np.array([math.sin(h), math.cos(h)])
+        elif 'head' in sp:
             h = math.radians(sp['head'])
             d = np.array([math.sin(h), math.cos(h)]) @ R          # rumbo este-norte → ejes del circuito
         else:
@@ -146,8 +150,11 @@ def tri(sp, rid, ph, sess):
         S.paste(p, (x, top))
         lab(d, (x + 16, top + 14), n, 32, fill=(255, 210, 60) if n == 'AHORA' else (235, 235, 235))
         x += p.width + gap
-    f2 = ImageFont.truetype(FONT2 or FONT, 22)
-    d.text((14, top + H + 10), sp.get('credit', ''), font=f2, fill=(200, 200, 200))
+    cr = sp.get('credit', '')
+    CJK = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
+    if any(ord(c) > 0x2FFF for c in cr) and os.path.exists(CJK): f2 = ImageFont.truetype(CJK, 20)   # títulos en japonés, chino…
+    else: f2 = ImageFont.truetype(FONT2 or FONT, 22)
+    d.text((14, top + H + 10), cr, font=f2, fill=(200, 200, 200))
     S.save('%s/tri_%s.jpg' % (OUT, rid), quality=88)
     mix(ph, rid, sess[-1])
     print('%s/tri_%s.jpg' % (OUT, rid))

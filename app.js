@@ -6690,6 +6690,24 @@ void main(){
   return gm
  }
 
+ function fortMat() {
+  return R.__fortM || (R.__fortM = new THREE.MeshStandardMaterial({
+   map: (() => {
+    const t = canvasTex(256, 256, (g, w, h) => {
+     g.fillStyle = "#d9c49d", g.fillRect(0, 0, w, h), g.fillStyle = "#c9b28a", g.fillRect(0, h * .46, w, 10), g.fillRect(0, h - 8, w, 8);
+     for (const [y0, hh] of [[24, 84], [150, 84]]) {
+      const x0 = 70,
+       ww = 116;
+      g.fillStyle = "#5a4936", g.beginPath(), g.moveTo(x0, y0 + hh), g.lineTo(x0, y0 + ww / 2), g.arc(x0 + ww / 2, y0 + ww / 2, ww / 2, Math.PI, 0), g.lineTo(x0 + ww, y0 + hh), g
+       .closePath(), g.fill(), g.fillStyle = "rgba(255,255,255,.18)", g.fillRect(x0 - 6, y0 + hh, ww + 12, 4)
+     }
+    }, [1, 1]);
+    return t.wrapS = t.wrapT = THREE.RepeatWrapping, t
+   })(),
+   roughness: .85
+  }))
+ }
+
  function scafMat() {
   return R.__scafM || (R.__scafM = new THREE.MeshStandardMaterial({
    map: (scafBox(1, 1, 1), TEX.scaf),
@@ -6860,7 +6878,24 @@ void main(){
   }
   const yT = BASE + rows * RH,
    zB = b0 + .5 + rows * RD;
-  add(scafBox(len, yT + 1.2, .3), scafMat(), 0, (yT + 1.2) / 2, Math.min(b1, zB + .2));
+  /* Sakhir: la trasera de las gradas no es un andamio, sino un muro de color arena con arcadas, coronado por torres de celosía blancas
+     (fotos de la tribuna principal) */
+  add(scafBox(len, yT + 1.2, .3), LK.fort ? fortMat() : scafMat(), 0, (yT + 1.2) / 2, Math.min(b1, zB + .2));
+  if (LK.fort && dep > 6 && len > 30) {
+   const wM = M2.lat || (M2.lat = new THREE.MeshStandardMaterial({
+     color: "#f3f1ea",
+     roughness: .6
+    })),
+    zt = Math.min(b1, zB + .2) - 2.6,
+    y0 = yT + 1.2;
+   for (let x = -len / 2 + 16; x < len / 2 - 8; x += 34) {
+    for (const [dx, dz] of [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]]) add(new THREE.BoxGeometry(.45, 11, .45), wM, x + dx, y0 + 5.5, zt + dz);
+    for (const yy of [3.5, 7, 10.8])
+     for (const [w2, d2, dx, dz] of [[4.9, .35, 0, -2.2], [4.9, .35, 0, 2.2], [.35, 4.9, -2.2, 0], [.35, 4.9, 2.2, 0]]) add(new THREE.BoxGeometry(w2, .35, d2), wM, x + dx, y0 + yy, zt +
+      dz);
+    add(new THREE.ConeGeometry(3.6, 3.2, 4), wM, x, y0 + 12.6, zt).rotation.y = Math.PI / 4
+   }
+  }
   for (const sx of [-len / 2, len / 2]) {
    const sg = new THREE.BufferGeometry,
     z0 = b0,
@@ -10186,13 +10221,19 @@ gl_FragColor.a*=smoothstep(58.0,95.0,distance(vWp.xz,uFoc.xz));`)
     };
     let lev = 1e9,
      nearT = !1;
+    const SH = [];
     for (const [x, y] of P) {
      const c = Math.round((x - x0) / step),
       r = Math.round((y - y0) / step);
      if (c < 0 || r < 0 || c >= nx || r >= ny) continue;
-     lev = Math.min(lev, hAt(x, y)), dist[r * nx + c] < S.WALL + 6 && (nearT = !0)
+     SH.push(hAt(x, y)), dist[r * nx + c] < S.WALL + 6 && (nearT = !0)
     }
-    if (lev > 1e8) continue;
+    if (!SH.length) continue;
+    /* cota del agua: la orilla más baja, salvo que sean unos pocos puntos sueltos (un hoyo del modelo de elevación en una punta del
+       lago de Albert Park dejaba el agua 7 m por debajo de toda la orilla). En los lagos grandes se toma el percentil 12 y los huecos
+       de la orilla que queden por debajo se rellenan (más abajo), para que la lámina no quede flotando */
+    SH.sort((a2, b2) => a2 - b2), lev = SH.length >= 24 ? SH[Math.floor(SH.length * .12)] : SH[0];
+    const levFill = SH.length >= 24 && SH[0] < lev - .3;
     const inside = (x, y) => {
       let o = !1;
       for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
@@ -10215,7 +10256,15 @@ gl_FragColor.a*=smoothstep(58.0,95.0,distance(vWp.xz,uFoc.xz));`)
       const k = r * nx + c,
        x = x0 + c * step,
        y = y0 + r * step;
-      if (dist[k] < S.WALL + 6 || !inside(x, y)) continue;
+      if (dist[k] < S.WALL + 6) continue;
+      if (!inside(x, y)) {
+       /* orilla por debajo del agua: se sube hasta un palmo por encima, en una franja de 20 m alrededor del lago */
+       if (levFill && hs[k] < lev + .15) {
+        const e = edgeD(x, y);
+        e < 20 && (hs[k] = Math.max(hs[k], lev + .15 + .03 * e - (hs[k] < lev - 3 ? .1 * Math.max(0, e - 8) : 0)))
+       }
+       continue
+      }
       const e = edgeD(x, y);
       hs[k] = Math.min(hs[k], lev - .35 - 2.2 * sstep(e / 12)), cnt++
      }
@@ -10766,7 +10815,29 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
     for (let i = 0; i < tr.N; i++) z = Math.min(z, tr.z[i]);
     return z
    })(),
-   REP = SEA ? 1 : 3,
+   /* perfil de la ciudad que se ve desde el circuito (fotos de Montreal desde la isla y de Albert Park): rascacielos del centro en su
+      dirección real, a su distancia (tamaño angular de verdad) y velados por la distancia; Montreal, con el monte Royal detrás.
+      Coordenadas locales del centro de cada perfil (calculadas de su latitud y longitud) */
+   SKYL = {
+    Montreal: {
+     x: -3257,
+     y: -583,
+     n: 52,
+     spread: 24,
+     hMax: 205,
+     hMin: 35,
+     hill: [-4810, -131, 233, 1700]
+    },
+    Melbourne: {
+     x: -700,
+     y: 3200,
+     n: 84,
+     spread: 28,
+     hMax: 315,
+     hMin: 85
+    }
+   } [tr.key] || null,
+   REP = SEA || SKYL ? 1 : 3,
    FQ = 3 / REP,
    tex = canvasTex(2048 * HR * FQ, 256 * HR, (g, w, h) => {
     g.clearRect(0, 0, w, h);
@@ -10788,7 +10859,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
     ] : kind === "dunes" ? [
      ["#c7c09a", .66, .02, 5],
      ["#9aa06a", .8, .02, 8]
-    ] : kind === "fields" ? [
+    ] : kind === "fields" || SKYL ? [
      /* campiña llana (Silverstone, Shanghái): lomas suaves y lindes de árboles, no una cordillera */
      ["#93a5ae", .74, .012, 3],
      ["#5d7552", .8, .008, 9],
@@ -10798,7 +10869,54 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
      ["#56704f", .7, .02, 7],
      ["#3b5536", .8, .012, 12]
     ];
-    for (const [col, base, amp, fr] of layers) {
+    /* el perfil de la ciudad va detrás de las lomas y arboledas cercanas: se dibuja después de la capa más lejana */
+    const drawSky = () => {
+     const Y = hm => hm / 420 * h,
+      yB = h * 358 / 420,
+      at = (tx, ty) => {
+       const th = Math.atan2(tx - cx, ty - cz);
+       return ((1 - th / (2 * Math.PI)) % 1 + 1) % 1 * w
+      },
+      px = (deg) => deg / 360 * w,
+      haze = (c, k) => {
+       const C = new THREE.Color(c).lerp(new THREE.Color("#b4c4d2"), k);
+       return "#" + C.getHexString()
+      };
+     if (SKYL.hill) {
+      const [hx, hy, hh, hw] = SKYL.hill,
+       D = Math.hypot(hx - cx, hy - cz),
+       X0 = at(hx, hy),
+       Hp = Y(hh * R2 / D),
+       Wp = px(Math.atan(hw / D) * 180 / Math.PI);
+      g.fillStyle = haze("#4d6b47", .45), g.beginPath(), g.moveTo(X0 - Wp * 1.6, yB);
+      for (let k = -1.6; k <= 1.6; k += .02) g.lineTo(X0 + k * Wp, yB - Hp * Math.exp(-k * k * 1.6) * (1 + .04 * Math.sin(k * 23)));
+      g.lineTo(X0 + Wp * 1.6, yB), g.closePath(), g.fill();
+      g.fillStyle = haze("#d8d8d2", .4), g.fillRect(X0 - px(.06), yB - Hp - Y(34 * R2 / D), px(.12), Y(34 * R2 / D))
+     }
+     const D = Math.hypot(SKYL.x - cx, SKYL.y - cz),
+      X0 = at(SKYL.x, SKYL.y),
+      rs = S.rng(tr.seed * 17 + 9),
+      T = [];
+     for (let k = 0; k < SKYL.n; k++) {
+      const u = (rs() + rs() + rs()) / 1.5 - 1,
+       hb = (SKYL.hMin + (SKYL.hMax - SKYL.hMin) * Math.pow(rs(), 2.1)) * (1 - .45 * Math.abs(u)),
+       wb = 18 + rs() * 42;
+      T.push([X0 + px(u * SKYL.spread / 2), hb, wb, rs()])
+     }
+     T.sort((a, b2) => b2[1] - a[1]);
+     for (const [x, hb, wb, r3] of T) {
+      const Hp = Y(hb * R2 / D),
+       Wp = Math.max(2, px(Math.atan(wb / D) * 180 / Math.PI)),
+       /* la niebla de la escena ya vela el telón (a 2-3 km se come la mitad del color): los rascacielos se pintan oscuros y poco
+          velados para que el perfil se lea contra el cielo como en las fotos */
+       c = r3 < .35 ? haze("#34404d", .1) : r3 < .6 ? haze("#4f5d6b", .1) : r3 < .85 ? haze("#7c7568", .12) : haze("#252a33", .08);
+      g.fillStyle = c, g.fillRect(x - Wp / 2, yB - Hp, Wp, Hp + 2), g.fillStyle = "rgba(255,255,255,.12)", g.fillRect(x - Wp / 2, yB - Hp, Wp * .35, Hp);
+      g.fillStyle = "rgba(30,40,55,.18)";
+      for (let yy = yB - Hp + 2; yy < yB; yy += Math.max(2, Y(3.6 * R2 / D) * 1.6)) g.fillRect(x - Wp / 2, yy, Wp, 1)
+     }
+    };
+    for (const [li, [col, base, amp, fr]] of layers.entries()) {
+     li === 1 && SKYL && drawSky();
      g.fillStyle = col, g.beginPath(), g.moveTo(0, h);
      for (let x = 0; x <= w; x += 4) {
       const u = x / w * Math.PI * 2 * FQ;
@@ -10947,11 +11065,14 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
   tex.wrapT = THREE.ClampToEdgeWrapping;
   const geo2 = new THREE.CylinderGeometry(R2, R2, 420, 128, 1, !0);
   geo2.translate(0, 120, 0);
+  /* el telón escribe profundidad donde es opaco (montes, ciudad): las nubes, que están más lejos (a 4,6-4,8 km), quedan detrás del
+     perfil y no por delante, como pasaba (las nubes bajas tapaban los rascacielos y las cumbres) */
   const m = new THREE.Mesh(geo2, new THREE.MeshBasicMaterial({
    map: tex,
    transparent: !0,
+   alphaTest: .35,
    side: THREE.BackSide,
-   depthWrite: !1,
+   depthWrite: !0,
    fog: !0
   }));
   m.position.set(cx, ZMN + 30, cz), m.renderOrder = -1, m.userData.backdrop = !0, group.add(m)
@@ -13547,6 +13668,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
   return R.__mdlN = n, n
  }
  const LOOK = {
+  /* Red Bull Ring: escapatorias pintadas en bandas rojas y blancas paralelas al piano (se ven en todas las fotos de la curva 1) */
+  Spielberg: {
+   run: {
+    t: "stripes",
+    c: ["#cf2030", "#cf2030", "#f2f2f0", "#f2f2f0", "#cf2030", "#cf2030"]
+   }
+  },
+  /* Hungaroring: la tribuna principal tiene los asientos azules */
+  Budapest: {
+   seat: "#2a6dc8"
+  },
   Catalunya: {
    run: {
     t: "solid",
@@ -13572,6 +13704,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
   },
   Sakhir: {
    tent: 1,
+   fort: 1,
    seat: "#2e5fb3"
   },
   Shanghai: {
@@ -13888,23 +14021,36 @@ float e=min(min(vBc.x,vBc.y),vBc.z);float strut=1.0-smoothstep(0.02,0.06,e);gl_F
    }
    const geo2 = new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2);
    geo2.scale(A * 1.02, (l.h || 47) - 22, B * 1.02);
+   /* paneles romboidales de vidrio y acero: de lejos la malla se lee como una superficie velada (con solo las líneas, el mipmap la
+      borraba y el hotel se quedaba sin su cáscara) */
    const t = canvasTex(256, 256, (g, w, h) => {
-    g.clearRect(0, 0, w, h), g.strokeStyle = "rgba(235,240,245,0.95)", g.lineWidth = 5;
+    g.clearRect(0, 0, w, h), g.fillStyle = "rgba(150,166,200,0.30)", g.fillRect(0, 0, w, h), g.strokeStyle = "rgba(236,241,248,0.96)", g.lineWidth = 6;
     for (let i = -w; i < 2 * w; i += 32) g.beginPath(), g.moveTo(i, 0), g.lineTo(i + h, h), g.stroke(), g.beginPath(), g.moveTo(i, h), g.lineTo(i + h, 0), g.stroke()
    }, [1, 1]);
    t.wrapS = t.wrapT = THREE.RepeatWrapping, t.repeat.set(26, 6);
    const m = new THREE.MeshStandardMaterial({
      map: t,
      transparent: !0,
-     alphaTest: .3,
+     depthWrite: !1,
+     alphaTest: .1,
      side: THREE.DoubleSide,
      roughness: .4,
      metalness: .6,
-     emissive: new THREE.Color(tod === "night" ? .25 : 0, tod === "night" ? .35 : 0, tod === "night" ? .55 : 0),
+     emissive: new THREE.Color(tod === "night" ? .16 : 0, tod === "night" ? .2 : 0, tod === "night" ? .95 : 0),
      emissiveMap: t
     }),
     ms = new THREE.Mesh(geo2, m);
-   ms.rotation.y = (-an) + RYM, ms.castShadow = !0, at(ms, cx, cy, 22)
+   /* la malla de LED del hotel se enciende (azul violeta) al cambiar a noche, no solo si el circuito se construyó ya de noche */
+   if (R.__gridM = m, tr.key === "YasMarina") {
+    /* el hotel de Yas: la cáscara cubre los dos edificios, uno a cada lado de la pista, y el puente que los une por encima de ella
+       (217 m de largo por 85 de ancho, dos jorobas que bajan hasta la dársena). El polígono de OSM solo marca la mitad oeste */
+    for (const [x, y, A2, B2, H2, ry] of [[158, -262, 42, 74, 58, .04], [38, -270, 40, 64, 47, .02], [98, -266, 36, 42, 40, .03]]) {
+     const g3 = new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+     g3.scale(A2, H2, B2);
+     const m3 = new THREE.Mesh(g3, m);
+     m3.rotation.y = (-ry) + RYM, m3.castShadow = !0, at(m3, x, y, 2)
+    }
+   } else ms.rotation.y = (-an) + RYM, ms.castShadow = !0, at(ms, cx, cy, 22)
   } else if (l.t === "sakhir_tower" && l.p) {
    const P = [];
    for (let q = 0; q < l.p.length; q += 2) P.push([l.p[q] * .1, l.p[q + 1] * .1]);
@@ -13912,64 +14058,221 @@ float e=min(min(vBc.x,vBc.y),vBc.z);float strut=1.0-smoothstep(0.02,0.06,e);gl_F
     cy = 0;
    for (const p of P) cx += p[0], cy += p[1];
    cx /= P.length, cy /= P.length;
+   /* la torre VIP de Sakhir (fotos desde la tribuna): diez plantas de forjados blancos volados en anillo con el vidrio oscuro
+      retranqueado y una corona de velas blancas en punta. Antes era un bloque de color arena con cuatro aletas */
    const G = new THREE.Group,
-    sand = new THREE.MeshStandardMaterial({
-     color: "#d9c49c",
-     roughness: .85
+    wht = new THREE.MeshStandardMaterial({
+     color: "#f1efe9",
+     roughness: .6
     }),
     win = new THREE.MeshStandardMaterial({
-     color: "#2d3a46",
+     color: "#2f3d49",
      roughness: .1,
      metalness: .7
+    }),
+    crown = new THREE.MeshStandardMaterial({
+     color: "#f6f4ee",
+     roughness: .7,
+     emissive: tod === "night" ? new THREE.Color(.35, .12, .55) : new THREE.Color(0, 0, 0)
     });
-   for (let f = 0; f < 8; f++) {
-    const w = 16 - f * .35;
-    G.add(mpos(new THREE.Mesh(new THREE.BoxGeometry(w, 4.2, w), sand), 0, 2.1 + f * 4.4, 0)), G.add(mpos(new THREE.Mesh(new THREE.BoxGeometry(w + .1, 2.2, w * .7), win), 0, 2.4 +
-     f * 4.4, 0)), G.add(mpos(new THREE.Mesh(new THREE.BoxGeometry(w * .7, 2.2, w + .1), win), 0, 2.4 + f * 4.4, 0))
+   G.add(mpos(new THREE.Mesh(new THREE.CylinderGeometry(6.5, 7.5, 6, 20), wht), 0, 3, 0));
+   for (let f = 0; f < 10; f++) {
+    const y = 6 + f * 4.1;
+    G.add(mpos(new THREE.Mesh(new THREE.CylinderGeometry(9.6, 9.6, .7, 28), wht), 0, y + .35, 0)), G.add(mpos(new THREE.Mesh(new THREE.CylinderGeometry(8.1, 8.1, 3.4,
+     28), win), 0, y + 2.4, 0)), G.add(mpos(new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, .9, 28, 1, !0), wht), 0, y + 1.1, 0))
    }
-   const crown = new THREE.MeshStandardMaterial({
-    color: "#e9dcc0",
-    roughness: .7,
-    emissive: tod === "night" ? new THREE.Color(.35, .12, .55) : new THREE.Color(0, 0, 0)
-   });
-   for (let q = 0; q < 4; q++) {
-    const a = q * Math.PI / 2,
-     c = new THREE.Mesh(new THREE.BoxGeometry(1.2, 9, 7), crown);
-    c.position.set(Math.cos(a) * 6, 39, Math.sin(a) * 6), c.rotation.y = (-a) + RYM, G.add(c)
+   G.add(mpos(new THREE.Mesh(new THREE.CylinderGeometry(9.8, 9.8, .8, 28), wht), 0, 47.4, 0));
+   for (let q = 0; q < 12; q++) {
+    const a = q / 12 * Math.PI * 2,
+     c = new THREE.Mesh(new THREE.ConeGeometry(1.9, 7.5, 4), crown);
+    c.position.set(Math.cos(a) * 8.3, 51.6, Math.sin(a) * 8.3), c.rotation.z = -Math.cos(a) * .12, c.rotation.x = Math.sin(a) * .12, G.add(c)
    }
-   G.add(mpos(new THREE.Mesh(new THREE.ConeGeometry(4.5, 6, 4), crown), 0, 46, 0)), G.traverse(o => {
+   G.add(mpos(new THREE.Mesh(new THREE.CylinderGeometry(.25, .3, 10, 6), wht), 0, 52, 0));
+   for (const m of G.children) m.scale.z = .86;
+   G.traverse(o => {
     o.isMesh && (o.castShadow = quality !== "med", o.receiveShadow = !0)
    }), at(mergeGroup(G), cx, cy)
   }
-  if (K === "Shanghai") {
-   const ia = S.idxAt(tr, 6),
-    h = tr.hd[ia],
-    side = Math.sign(garL) || -1,
-    lp = garL - 6,
-    lg = -side * (S.WALL + 26),
-    pa = ptSM(6, lp, 0),
-    pb = ptSM(6, lg, 0),
-    G = new THREE.Group,
-    y0 = Math.max(pa[1], pb[1]),
-    span = Math.hypot(pb[0] - pa[0], pb[2] - pa[2]),
-    mx = (pa[0] + pb[0]) / 2,
-    mz = (pa[2] + pb[2]) / 2;
-   for (const p of [pa, pb]) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(22, 40, 22), glass);
-    t.position.set(p[0] - mx, 20 + (p[1] - y0), p[2] - mz), G.add(t)
+  if (K === "Suzuka") try {
+   /* la noria del parque del circuito (Circuit Wheel, 34,84598 N 136,53882 E): en las fotos se ve desde media pista, blanca con los
+      radios y las patas verdes y las cabinas de colores. No estaba */
+   const G = new THREE.Group,
+    X0 = 524.7,
+    Y0 = 190.6,
+    Rw = 23,
+    Hc = Rw + 4.5,
+    wht = Mat("#f1f3f2", {
+     roughness: .45,
+     metalness: .3
+    }),
+    grn = Mat("#3aa58a", {
+     roughness: .5,
+     metalness: .25
+    }),
+    gcol = ["#e94b3c", "#f2c230", "#3a8fd6", "#5cbf4a", "#f07fb0", "#ffffff"];
+   for (const z of [-1.1, 1.1])
+    for (const [rr, tt] of [[Rw, .42], [Rw - 1.7, .3]]) G.add(mpos(new THREE.Mesh(new THREE.TorusGeometry(rr, tt, 6, 96), wht), 0, Hc, z));
+   for (let k = 0; k < 64; k++) {
+    /* celosía entre los dos aros (zigzag) */
+    const a = k / 64 * Math.PI * 2,
+     b = (k + .5) / 64 * Math.PI * 2;
+    for (const z of [-1.1, 1.1]) {
+     const p0 = new THREE.Vector3(Math.cos(a) * Rw, Hc + Math.sin(a) * Rw, z),
+      p1 = new THREE.Vector3(Math.cos(b) * (Rw - 1.7), Hc + Math.sin(b) * (Rw - 1.7), z),
+      L = p0.distanceTo(p1),
+      m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, L, 4), wht);
+     m.position.copy(p0).add(p1).multiplyScalar(.5), m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize()), G.add(m)
+    }
    }
-   const deck = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 5.5, 48), new THREE.MeshStandardMaterial({
-    color: "#c9ced3",
-    roughness: .35,
-    metalness: .6
-   }));
-   deck.scale.set(span / 2 + 38, 1, 30), deck.position.y = 44;
-   const lip = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.6, 48), glass);
-   lip.scale.set(span / 2 + 30, 1, 24), lip.position.y = 40.6, G.add(deck, lip), G.traverse(o => {
+   for (let k = 0; k < 36; k++) {
+    const a = k / 36 * Math.PI * 2;
+    for (const z of [-1.1, 1.1]) {
+     const sp = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, Rw - 1.7, 4), wht);
+     sp.position.set(Math.cos(a) * (Rw - 1.7) / 2, Hc + Math.sin(a) * (Rw - 1.7) / 2, z * .6), sp.rotation.z = a - Math.PI / 2, G.add(sp)
+    }
+   }
+   G.add(mpos(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 4.4, 12).rotateX(Math.PI / 2), wht), 0, Hc, 0)), G.add(mpos(new THREE.Mesh(new THREE.BoxGeometry(4.2,
+    3.4, 1.2), grn), 0, Hc - 3.2, 2.9));
+   for (let k = 0; k < 32; k++) {
+    const a = k / 32 * Math.PI * 2;
+    G.add(mpos(new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 1.8), Mat(gcol[k % 6], {
+     roughness: .5
+    })), Math.cos(a) * (Rw + .2), Hc + Math.sin(a) * (Rw + .2) - 1.3, 0))
+   }
+   for (const z of [-1, 1])
+    for (const sx of [-1, 1]) {
+     /* patas en A: celosía verde, abiertas unos 12 m a cada lado en la base */
+     const p0 = new THREE.Vector3(sx * .8, Hc, z * 2.4),
+      p1 = new THREE.Vector3(sx * 12, 0, z * 4.6),
+      L = p0.distanceTo(p1);
+     for (const dz of [-.55, .55]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(.34, .46, L, 6), grn);
+      leg.position.copy(p0).add(p1).multiplyScalar(.5), leg.position.z += dz, leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p0.clone().sub(p1).normalize()), G
+       .add(leg)
+     }
+     for (let q = 1; q < 8; q++) {
+      const u = q / 8,
+       c = p0.clone().lerp(p1, u),
+       rung = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, 1.3), grn);
+      rung.position.copy(c), rung.rotation.x = u * 2.5, G.add(rung)
+     }
+    }
+   G.add(mpos(new THREE.Mesh(new THREE.BoxGeometry(16, 4, 10), Mat("#e9ece9", {
+    roughness: .7
+   })), 0, 2, 0)), G.traverse(o => {
     o.isMesh && (o.castShadow = quality !== "med", o.receiveShadow = !0)
    });
-   const GM = mergeGroup(G);
-   GM.position.set(mx, y0, mz), GM.rotation.y = (-Math.atan2(pb[2] - pa[2], pb[0] - pa[0])) + RYM, group.add(GM), n++
+   const MG = mergeGroup(G);
+   MG.rotation.y = Math.atan2((tr.bounds.x0 + tr.bounds.x1) / 2 - X0, (tr.bounds.y0 + tr.bounds.y1) / 2 - Y0), at(MG, X0, Y0), R.__noria = 1
+  } catch (e) {
+   console.warn("noria", e)
+  }
+  if (K === "Montreal") try {
+   /* el «muro de los campeones», a la salida de la última chicana: la pintada «Bienvenue au Québec» del muro exterior */
+   /* una sola vez, centrado en el muro, con letras de proporción normal (antes se repetía pegado y estirado) */
+   TEX.wallQc || (TEX.wallQc = canvasTex(2048, 64, (g, w, h) => {
+    g.fillStyle = "#f4f4f2", g.fillRect(0, 0, w, h), g.fillStyle = "#1f3e8c", g.font = "bold 46px sans-serif", g.textBaseline = "middle", g.textAlign = "center", g
+     .fillText("BIENVENUE AU QU\u00c9BEC", w / 2, h / 2 + 2)
+   }, [1, 1]), TEX.wallQc.wrapS = THREE.RepeatWrapping);
+   let ic = -1;
+   for (const c of tr.corners || []) c[0] === 14 && (ic = Math.round(c[1] * tr.N));
+   if (ic >= 0) {
+    const i0 = ic + Math.round(14 / tr.ds),
+     i1 = i0 + Math.round(52 / tr.ds),
+     lat = -(S.WALL - .06),
+     wg = ribbon({
+      latA: lat,
+      latB: lat,
+      y: .08,
+      yB: 1.02,
+      i0,
+      i1,
+      sub: 2,
+      uvLen: 52
+     }),
+     uc = (i0 + i1) / 2 * tr.ds / 52;
+    TEX.wallQc.offset.x = .5 - (uc - Math.floor(uc));
+    group.add(new THREE.Mesh(wg, new THREE.MeshStandardMaterial({
+     map: TEX.wallQc,
+     roughness: .8,
+     side: THREE.DoubleSide,
+     polygonOffset: !0,
+     polygonOffsetFactor: -2
+    }))), R.__wallQc = [i0, i1]
+   }
+  } catch (e) {
+   console.warn("muro", e)
+  }
+  if (K === "Shanghai") {
+   /* la tribuna principal y sus dos «alas»: puentes en forma de lente que cruzan la recta a ~45 m de altura, uno junto a la línea de
+      meta y otro al final de la tribuna, hacia la curva 1 (huella de OSM: s = −46…−15 y 313…344 m, de −72 a +67 m del eje). Antes
+      solo estaba la de meta, y la tribuna principal (29.000 asientos) no se construía porque el polígono de OSM abarca también los boxes */
+   const side = Math.sign(garL) || -1,
+    lp = garL - 6,
+    lg = -side * (S.WALL + 26),
+    lensM = new THREE.MeshStandardMaterial({
+     color: "#c9ced3",
+     roughness: .35,
+     metalness: .6
+    }),
+    bandM = new THREE.MeshStandardMaterial({
+     color: "#5f8f86",
+     roughness: .08,
+     metalness: .7,
+     envMapIntensity: 1.5
+    }),
+    darkM = new THREE.MeshStandardMaterial({
+     color: "#2b3036",
+     roughness: .4,
+     metalness: .5
+    }),
+    redM = new THREE.MeshStandardMaterial({
+     color: "#c8202a",
+     roughness: .5,
+     metalness: .2
+    });
+   for (const s0 of [-30, 328]) {
+    const pa = ptSM(s0, lp, 0),
+     pb = ptSM(s0, lg, 0),
+     G = new THREE.Group,
+     y0 = Math.max(pa[1], pb[1]),
+     span = Math.hypot(pb[0] - pa[0], pb[2] - pa[2]),
+     mx = (pa[0] + pb[0]) / 2,
+     mz = (pa[2] + pb[2]) / 2,
+     HL = span / 2 + 38;
+    /* torre de vidrio del lado de boxes y torre roja de la tribuna */
+    const ta = new THREE.Mesh(new THREE.BoxGeometry(24, 40, 22), glass);
+    ta.position.set(-span / 2, 20 + (pa[1] - y0), 0), G.add(ta);
+    const tb = new THREE.Mesh(new THREE.BoxGeometry(8, 40, 12), redM);
+    tb.position.set(span / 2, 20 + (pb[1] - y0), 0), G.add(tb);
+    /* la lente: casco superior plateado, banda de vidrio verdoso y vientre oscuro, con los dos ojos ovalados en las puntas */
+    const top = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 12, 0, Math.PI * 2, 0, Math.PI / 2), lensM);
+    top.scale.set(HL, 5.5, 16), top.position.y = 46.5, G.add(top);
+    const bel = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lensM);
+    bel.scale.set(HL - 1, 4.2, 15), bel.position.y = 44.3, G.add(bel);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 2.2, 64, 1, !0), bandM);
+    band.scale.set(HL - .6, 1, 15.6), band.position.y = 45.4, G.add(band);
+    for (const sx of [-1, 1]) {
+     const eye = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), darkM);
+     eye.scale.set(7, 1.4, 2.2), eye.position.set(sx * (HL - 14), 46.2, 13.6), G.add(eye);
+     const eye2 = eye.clone();
+     eye2.position.z = -13.6, G.add(eye2)
+    }
+    G.traverse(o => {
+     o.isMesh && (o.castShadow = quality !== "med", o.receiveShadow = !0)
+    });
+    const GM = mergeGroup(G);
+    GM.position.set(mx, y0, mz), GM.rotation.y = (-Math.atan2(pb[2] - pa[2], pb[0] - pa[0])) + RYM, group.add(GM), n++
+   }
+   try {
+    /* la tribuna principal, enfrente de los boxes entre las dos alas */
+    const l0 = -side * (S.WALL + 9),
+     l1 = -side * (S.WALL + 58),
+     P = [ptSM(-8, l0, 0), ptSM(306, l0, 0), ptSM(306, l1, 0), ptSM(-8, l1, 0)].map(q => [q[0], q[2]]);
+    buildRealStand(group, P, 32) && (R.__shStand = 1)
+   } catch (e) {
+    console.warn("tribuna Shanghai", e)
+   }
   }
   if (WD && WD.rw) {
    const asp = new THREE.MeshStandardMaterial({
@@ -14823,7 +15126,8 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
    for (let q = -4; q <= 4; q++) m = Math.max(m, Math.abs(tr.k[(i + q + N) % N]));
    ka[i] = m
   }
-  const roCol = [
+  /* franja de las curvas medias: en Suzuka es asfalto gris (no hay franjas pintadas de amarillo y rojo en ninguna foto) */
+  const roCol = tr.key === "Suzuka" ? ["#6a6e72", "#d8dde0"] : [
     ["#1e8f5a", "#d8dde0"],
     ["#c8232c", "#e8e8e8"],
     ["#f2c21b", "#c8232c"],
@@ -15448,21 +15752,25 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    pitB = pitA + Math.round(tr.pit.len / tr.ds) + 8;
   /* tipo de barrera según el circuito: guardarraíl (biondas) en los clásicos europeos y Japón, muro de hormigón en los modernos */
   const ARMCO = ["Spa", "Monza", "Silverstone", "Suzuka", "Spielberg", "Zandvoort", "SaoPaulo", "Budapest", "Catalunya", "Monaco"].includes(tr.key);
-  ARMCO && !TEX.armco && (TEX.armco = canvasTex(256, 64, (g, w, h) => {
+  /* en Suzuka las biondas y sus postes van pintados de blanco (se ve en todas las fotos de la pista) */
+  const AW = tr.key === "Suzuka",
+   AK = AW ? "armcoW" : "armco";
+  ARMCO && !TEX[AK] && (TEX[AK] = canvasTex(256, 64, (g, w, h) => {
    /* tres biondas de acero con huecos entre ellas y los postes cada 2 m */
-   g.clearRect(0, 0, w, h), g.fillStyle = "#2c2f33";
+   g.clearRect(0, 0, w, h), g.fillStyle = AW ? "#d3d7da" : "#2c2f33";
    for (let x = 0; x < w; x += 64) g.fillRect(x + 26, 0, 12, h);
    for (const y0 of [6, 26, 46]) {
     const gr = g.createLinearGradient(0, y0, 0, y0 + 14);
-    gr.addColorStop(0, "#c9cdd1"), gr.addColorStop(.3, "#8f959b"), gr.addColorStop(.5, "#dfe3e6"), gr.addColorStop(.75, "#7f858b"), gr.addColorStop(1, "#aeb3b8"), g.fillStyle =
+    AW ? (gr.addColorStop(0, "#ffffff"), gr.addColorStop(.3, "#e1e4e6"), gr.addColorStop(.5, "#fbfcfc"), gr.addColorStop(.75, "#cfd3d6"), gr.addColorStop(1, "#eceeef")) : (gr
+     .addColorStop(0, "#c9cdd1"), gr.addColorStop(.3, "#8f959b"), gr.addColorStop(.5, "#dfe3e6"), gr.addColorStop(.75, "#7f858b"), gr.addColorStop(1, "#aeb3b8")), g.fillStyle =
      gr, g.fillRect(0, y0, w, 14);
     for (let x = 0; x < w; x += 64) g.fillStyle = "rgba(30,30,30,.55)", g.fillRect(x + 30, y0 + 5, 4, 4)
    }
    for (let k = 0; k < 40; k++) g.fillStyle = "rgba(120,70,40," + Math.random() * .18 + ")", g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 10, 1 + Math
     .random() * 3)
   }, [1, 1]));
-  const wallMat = ARMCO && TEX.armco ? new THREE.MeshStandardMaterial({
-    map: TEX.armco,
+  const wallMat = ARMCO && TEX[AK] ? new THREE.MeshStandardMaterial({
+    map: TEX[AK],
     alphaTest: .5,
     color: "#e4e7ea",
     roughness: .5,
@@ -15556,10 +15864,10 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     m.receiveShadow = !0, trackGroup.add(m);
     /* en las biondas los anuncios van por tramos (no forran todo el guardarraíl) */
     const chunks = [];
-    if (ARMCO && TEX.armco)
+    if (ARMCO && TEX[AK])
      for (let c0 = a; c0 < b; c0 += 18) {
       const h3 = Math.sin(c0 * 12.9898 + sd * 78.233) * 43758.5453 % 1;
-      Math.abs(h3) < .62 && chunks.push([c0, Math.min(b, c0 + 18)])
+      Math.abs(h3) < (AW ? .22 : .62) && chunks.push([c0, Math.min(b, c0 + 18)])
      } else chunks.push([a, b]);
     for (const [ca, cb] of chunks) {
     const g2 = ribbon({
@@ -15609,6 +15917,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   /* malla de alambre galvanizado: iluminada (oscura a contraluz o en sombra) y fina, para que de lejos apenas vele lo que hay detrás */
   const fenceMat = new THREE.MeshLambertMaterial({
    map: TEX.fence,
+   color: AW ? "#b9cbbf" : "#ffffff",
    transparent: !0,
    side: THREE.DoubleSide,
    depthWrite: !1,
@@ -15669,9 +15978,9 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   }
   if (quality !== "low") {
    const pm2 = new THREE.MeshStandardMaterial({
-     color: "#9aa0a6",
-     roughness: .4,
-     metalness: .8
+     color: AW ? "#34453b" : "#9aa0a6",
+     roughness: AW ? .6 : .4,
+     metalness: AW ? .3 : .8
     }),
     BU2 = THREE.BufferGeometryUtils,
     seg = (a, b2, r) => {
@@ -15755,7 +16064,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }), (() => {
     /* calle de boxes de hormigón claro con marcas de neumático */
     const cc = TEX.cc && TEX.cc("Concrete048_color");
-    if (!cc || tr.street) return matAsphalt;
+    /* en Suzuka e Interlagos la calle de boxes es de asfalto (fotos), no de hormigón */
+    if (!cc || tr.street || tr.key === "Suzuka" || tr.key === "SaoPaulo") return matAsphalt;
     const m = new THREE.MeshStandardMaterial({
      map: cc,
      normalMap: TEX.cc("Concrete048_normal") || null,
@@ -16137,14 +16447,14 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     box(.14, H2, D, wht, W2 / 2, H2 / 2, -D / 2), box(W2, 1.1, .06, tm, 0, 3.1, -D + .05), box(W2, .5, .06, drk, 0, .25, -D + .05));
    for (const z of [-1.2, -3.4, -5.6]) G.add(box(W2 * .82, .05, .22, lit, 0, H2 - .09, z));
    {
-    const cl2 = Mat("#3a3d42", {
+    const cl2 = Mat("#d3d6da", {
       roughness: .55,
-      metalness: .3
+      metalness: .2
      }),
      dr = Mat("#e1231a", {
       roughness: .5
      });
-    G.add(box(23 - W2, H2, .3, cl2, 11.5, H2 / 2, -.15), box(.4, H2, .5, drk, -W2 / 2, H2 / 2, -.2), box(.4, H2, .5, drk, W2 / 2, H2 / 2, -.2)), k === 0 && G.add(box(23 - W2, H2,
+    G.add(box(23 - W2, H2, .3, cl2, 11.5, H2 / 2, -.15), box(.4, H2, .5, wht, -W2 / 2, H2 / 2, -.2), box(.4, H2, .5, wht, W2 / 2, H2 / 2, -.2)), k === 0 && G.add(box(23 - W2, H2,
      .3, cl2, -11.5, H2 / 2, -.15)), G.add(box(1, 2.2, .06, dr, 9.6, 1.1, .02), box(1, 2.2, .06, dr, 13.2, 1.1, .02), box(4.2, 3.4, .05, Mat("#2a2c30", {
      roughness: .4,
      metalness: .5
@@ -16208,18 +16518,29 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     g.putImageData(id, 0, 0)
    }, [5, 3]), TEX.clad.anisotropy = 8);
    {
-    const clad = new THREE.MeshStandardMaterial({
-      color: "#5d6168",
+    /* el edificio de boxes es blanco o gris muy claro con mucho vidrio en todos los circuitos (fotos): antes era gris oscuro con
+       franjas rojas en los 17. La franja va del color de cada circuito (azul en Suzuka) */
+    const PBK = {
+      Suzuka: "#1d5fb0",
+      Melbourne: "#1d5fb0",
+      Silverstone: "#1f3e8c",
+      Monaco: "#c8102e",
+      YasMarina: "#6b737c",
+      Sakhir: "#b8202a",
+      Montreal: "#c8202a"
+     } [tr.key] || "#e1231a",
+     clad = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(1.52, 1.55, 1.6),
       map: TEX.clad,
-      roughness: .5,
-      metalness: .4,
+      roughness: .55,
+      metalness: .15,
       envMapIntensity: .7
      }),
      red = new THREE.MeshStandardMaterial({
-      color: "#e1231a",
+      color: PBK,
       roughness: .5,
-      emissive: "#e1231a",
-      emissiveIntensity: .35
+      emissive: PBK,
+      emissiveIntensity: .3
      }),
      gl = Mat("#1a2633", {
       roughness: .06,
@@ -16251,13 +16572,13 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      const cr2 = cr.clone();
      cr2.position.set(0, y0 + 1.25, 1.3), G.add(cr2)
     }
-    const rf = box(23, .3, D + 15, Mat("#2a2c30", {
+    const rf = box(23, .3, D + 15, Mat("#c5cad0", {
      roughness: .6,
-     metalness: .4
+     metalness: .3
     }), 0, H2 + 9.1, -(D + 9) / 2 + 2.2);
-    rf.rotation.x = .07, G.add(rf), G.add(box(23, .7, .5, Mat("#2a2c30", {
+    rf.rotation.x = .07, G.add(rf), G.add(box(23, .7, .5, Mat("#e9ecef", {
      roughness: .6,
-     metalness: .4
+     metalness: .2
     }), 0, H2 + 8.75, 5.6)), G.add(box(23, .1, .08, red, 0, H2 - .02, .2))
    }
    G.traverse(o => {
@@ -16660,10 +16981,13 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    color: tod === "night" ? new THREE.Color(3.2, 3.05, 2.7) : new THREE.Color(.55, .58, .62)
   });
   const hm = new THREE.InstancedMesh(BU.mergeGeometries(lns), poleLens, posts2.length);
+  /* en los circuitos de carrera nocturna (Sakhir, Yas Marina) las torres de focos son permanentes y mucho más altas: se ven también de día */
+  const NGT = tr.key === "Sakhir" || tr.key === "YasMarina",
+   PS = NGT ? 1.75 : 1;
   posts2.forEach((p, k) => {
-   Q.setFromEuler(new THREE.Euler(0, -p[3] + (p[4] > 0 ? 0 : Math.PI), 0)), Pv.set(p[0], p[1] - .2, p[2]), Sv.set(1, 1, 1), M2.compose(Pv, Q, Sv), pm.setMatrixAt(k, M2), hm
+   Q.setFromEuler(new THREE.Euler(0, -p[3] + (p[4] > 0 ? 0 : Math.PI), 0)), Pv.set(p[0], p[1] - .2, p[2]), Sv.set(PS, PS, PS), M2.compose(Pv, Q, Sv), pm.setMatrixAt(k, M2), hm
     .setMatrixAt(k, M2)
-  }), poles = new THREE.Group, poles.add(pm, hm), trackGroup.add(poles);
+  }), poles = new THREE.Group, poles.add(pm, hm), poles.userData.always = NGT, trackGroup.add(poles);
   for (let q = gh0; q < trackGroup.children.length; q++) trackGroup.children[q].userData.geoHide = 1;
   geoBuild(), tvPosts = [];
   const rp = S.rng(tr.seed * 3 + 1);
@@ -20065,6 +20389,7 @@ void main(){
     Es reversible (al volver al día se divide por el mismo factor). */
  function nightBake(on) {
   if (!tr || !trackGroup) return;
+  R.__gridM && R.__gridM.emissive.setRGB(on ? .16 : 0, on ? .2 : 0, on ? .95 : 0);
   /* distancia a lo iluminado (pista, calle de boxes y paddock) en una rejilla propia de 6 m con transformada de distancia por
      barrido e interpolación bilineal: la rejilla de la física solo llega a unos metros de la pista y cortaba la luz en línea recta */
   if (!tr._ng) {
@@ -20208,7 +20533,7 @@ void main(){
   if (ov > 0 && (top = mixC(top, tod === "night" ? "#06090e" : "#59626c", ov), hor = mixC(hor, tod === "night" ? "#10151d" : "#8c959f", ov), fogC = mixC(fogC, tod === "night" ?
     "#0e131a" : "#7a838b", ov), sunI *= 1 - .75 * ov, hemiI *= 1 + .2 * ov, exp *= 1 - .16 * ov, fogN *= 1 - .75 * ov, fogF *= 1 - .65 * ov), skyColors(top, hor), scene.fog.color
    .set(fogC), scene.fog.near = fogN, scene.fog.far = fogF, sun.color.set(sunC), sun.intensity = sunI * Math.PI, hemi.intensity = hemiI * Math.PI, fill.intensity = fillI * Math
-   .PI, renderer.toneMappingExposure = exp, poles && (poles.visible = tod === "night"), matAsphalt) {
+   .PI, renderer.toneMappingExposure = exp, poles && (poles.visible = tod === "night" || !!poles.userData.always), matAsphalt) {
    const k = clamp(wet, 0, 1),
     /* asfalto seco algo más claro (antes #c9c9c9): el de un circuito al sol es gris medio, y sobre él se leen la goma y las virutas */
     c = new THREE.Color("#dcdcdc").lerp(new THREE.Color("#3f454c"), k * .9);

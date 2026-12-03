@@ -5,7 +5,8 @@ Salida: studio/sweep_<id>.jpg (foto + una vista por variante, con su ajuste escr
 import os, shutil, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 T = '/home/claude/trailer'
-spec = sys.argv[1]; rid = os.path.splitext(os.path.basename(spec))[0]
+import json
+spec = sys.argv[1]; rid = json.load(open(spec))['key'] + '_' + os.path.splitext(os.path.basename(spec))[0]
 vs = sys.argv[2:] or ['']
 ims = []
 for k, v in enumerate(vs):
