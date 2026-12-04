@@ -170,6 +170,51 @@ def cmd_init(c, n, force=False):
     print(json.dumps(P['prior'], ensure_ascii=False)); print(json.dumps(P['cam']))
 
 
+TZ = {'Sakhir': 'Asia/Bahrain', 'Melbourne': 'Australia/Melbourne', 'Suzuka': 'Asia/Tokyo', 'Shanghai': 'Asia/Shanghai', 'Monaco': 'Europe/Monaco',
+      'Montreal': 'America/Toronto', 'Catalunya': 'Europe/Madrid', 'Spielberg': 'Europe/Vienna', 'Silverstone': 'Europe/London', 'Budapest': 'Europe/Budapest',
+      'Spa': 'Europe/Brussels', 'Zandvoort': 'Europe/Amsterdam', 'Monza': 'Europe/Rome', 'Austin': 'America/Chicago', 'MexicoCity': 'America/Mexico_City',
+      'SaoPaulo': 'America/Sao_Paulo', 'YasMarina': 'Asia/Dubai'}
+
+
+def sunpos(lat, lon, when):
+    """Rumbo (desde el norte, horario) y elevación del sol en grados; when: datetime con zona horaria (algoritmo de la NOAA)."""
+    import datetime
+    u = when.astimezone(datetime.timezone.utc)
+    jd = u.timestamp() / 86400.0 + 2440587.5; T = (jd - 2451545.0) / 36525.0
+    L0 = (280.46646 + T * (36000.76983 + T * .0003032)) % 360; M = 357.52911 + T * (35999.05029 - .0001537 * T)
+    e = .016708634 - T * (.000042037 + .0000001267 * T); Mr = math.radians(M)
+    C = math.sin(Mr) * (1.914602 - T * (.004817 + .000014 * T)) + math.sin(2 * Mr) * (.019993 - .000101 * T) + math.sin(3 * Mr) * .000289
+    lam = L0 + C - .00569 - .00478 * math.sin(math.radians(125.04 - 1934.136 * T))
+    eps = 23 + (26 + (21.448 - T * (46.815 + T * (.00059 - T * .001813))) / 60) / 60 + .00256 * math.cos(math.radians(125.04 - 1934.136 * T))
+    dec = math.asin(math.sin(math.radians(eps)) * math.sin(math.radians(lam)))
+    y = math.tan(math.radians(eps) / 2) ** 2; L0r = math.radians(L0)
+    eot = 4 * math.degrees(y * math.sin(2 * L0r) - 2 * e * math.sin(Mr) + 4 * e * y * math.sin(Mr) * math.cos(2 * L0r) - .5 * y * y * math.sin(4 * L0r) - 1.25 * e * e * math.sin(2 * Mr))
+    tst = (u.hour * 60 + u.minute + u.second / 60 + eot + 4 * lon) % 1440
+    ha = math.radians(tst / 4 - 180); la = math.radians(lat)
+    cz = math.sin(la) * math.sin(dec) + math.cos(la) * math.cos(dec) * math.cos(ha); zen = math.acos(max(-1, min(1, cz)))
+    az = math.degrees(math.atan2(math.sin(ha), math.cos(ha) * math.sin(la) - math.tan(dec) * math.cos(la))) + 180
+    return az % 360, 90 - math.degrees(zen)
+
+
+def photo_sun(P):
+    """Sol a la hora de la foto (EXIF DateTimeOriginal, hora local del circuito) o None."""
+    import datetime
+    from zoneinfo import ZoneInfo
+    ex = EX.get(P.get('title', '')) or {}
+    dt = ex.get('DateTimeOriginal')
+    if not dt or P['key'] not in TZ: return None
+    try: when = datetime.datetime.strptime(dt[:19], '%Y:%m:%d %H:%M:%S').replace(tzinfo=ZoneInfo(TZ[P['key']]))
+    except ValueError: return None
+    lat = ex.get('GPSLatitude') or float(ex.get('extLat') or 0); lon = ex.get('GPSLongitude') or float(ex.get('extLon') or 0)
+    if not lat: return None
+    az, el = sunpos(lat, lon, when)
+    return (round(az, 1), round(el, 1)) if el > 2 else None
+
+
+SUN = [None]   # (rumbo, elevación) que se impone en los render de las fotos (None: el sol de serie del juego)
+CLOUD = [None]  # nubosidad de la foto (0 = despejado); None: la del juego
+
+
 def render(sess, cam, W, H, name, k=1.0, wide=1.0, maxw=1900):
     """Render del juego para la cámara 'cam' (encuadre W×H): cámara sin alabeo y más ancha, después homografía exacta.
     wide > 1 deja el render sin deformar y más abierto (para buscar puntos). Devuelve (imagen, cámara del render)."""
@@ -187,6 +232,8 @@ def render(sess, cam, W, H, name, k=1.0, wide=1.0, maxw=1900):
     f = Rr[2]
     cw = [cam['x'], cam['z'], cam['y'], cam['x'] + 100 * f[0], cam['z'] + 100 * f[2], cam['y'] + 100 * f[1], vf]
     sz = json.loads(refcam.repl(sess, 'size', Wr, Hr))
+    refcam.repl(sess, 'js', 'R3D.__sunAt ? R3D.__sunAt(%s) : 0' % ('%f, %f' % SUN[0] if SUN[0] else 'null'))
+    refcam.repl(sess, 'js', 'R3D.__cloudO = %s; 1' % ('null' if CLOUD[0] is None else float(CLOUD[0])))
     r = refcam.repl(sess, 'shot', name, json.dumps({'camW': cw, 'warm': 4}))
     im = Image.open('%s/%s.jpg' % (OUT, name)).convert('RGB')
     Wa, Ha = im.size
@@ -533,8 +580,10 @@ def cmd_set(c, n, kv):
     save(c, n, P); print(P['cam'])
 
 
-def cmd_check(c, n, sess='new', tag=None):
+def cmd_check(c, n, sess='new', tag=None, sun=True):
     P = load(c, n); W, H = P['W'], P['H']; cam = P['cam']
+    SUN[0] = photo_sun(P) if sun else None
+    CLOUD[0] = P.get('cov') if sun else None
     ph = Image.open(P['photo']).convert('RGB').resize((W, H), Image.LANCZOS)
     im, rc = render(sess, cam, W, H, 'pc_%s_%s' % (rid(c, n), sess), k=1.25)
     g = warp(im, rc, cam, W, H)
