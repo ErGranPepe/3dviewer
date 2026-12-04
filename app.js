@@ -15457,6 +15457,40 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       const between = kTip < kTooth ? q > kTip && q < kTooth : q > kTip || q < kTooth;
       between || T.push(P[q])
      }
+     /* fachada noroeste, la que da a la horquilla (foto 145, medida con la cámara resuelta): planta baja acristalada a la cota de la
+        horquilla con su marquesina, tres plantas de logias y la losa de la azotea a 15,2 m sobre el vértice; esa crujía acaba en una
+        terraza con barandilla de vidrio y el cuerpo alto (el de la torre de la foto 179) arranca 7 m más adentro. Antes las logias
+        subían de un tirón de 13 a 36,8 m (ocho plantas), y desde la horquilla el hotel salía 4 m más alto y con el doble de pisos */
+     let S145 = null;
+     {
+      const iPc = T.indexOf(Pch),
+       HPf = hairpinMC();
+      if (HPf && iPc >= 3) {
+       const p3 = T[iPc - 3],
+        p4 = T[iPc - 2],
+        p5 = T[iPc - 1],
+        dx = Pch[0] - p5[0],
+        dy = Pch[1] - p5[1],
+        dl = Math.hypot(dx, dy),
+        ref = pt(HPf.ia, 0, 0);
+       if (dl > 12) {
+        let nx = -dy / dl,
+         ny = dx / dl;
+        (ref[0] - p5[0]) * nx + (ref[2] - p5[1]) * ny > 0 && (nx = -nx, ny = -ny);
+        const X = [Pch[0] - dx / dl * 7, Pch[1] - dy / dl * 7],
+         mv = p => [p[0] + nx * 7, p[1] + ny * 7],
+         p4i = mv(p4),
+         p5i = mv(p5),
+         Xi = mv(X);
+        T.splice(iPc - 2, 2, p4i, p5i, Xi, X), S145 = {
+         out: [p3, p4, p5, X],
+         poly: [p3, p4, p5, X, Xi, p5i, p4i],
+         low: new Set([p3, p4i, p5i, Xi]),
+         zH: tr.z[HPf.ia]
+        }
+       }
+      }
+     }
      let ar = 0;
      for (let q = 0; q < T.length; q++) {
       const a2 = T[q],
@@ -15474,14 +15508,14 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
        const y = f * fh;
        g.fillStyle = "#e3d9c6", g.fillRect(0, y, w, fh * .09);
        g.fillStyle = "rgba(0,0,0,.25)", g.fillRect(0, y + fh * .09, w, fh * .03);
-       g.fillStyle = "#2a2a29", g.fillRect(0, y + fh * .12, w, fh * .56);
+       g.fillStyle = "#3a3a38", g.fillRect(0, y + fh * .12, w, fh * .56);
        for (let k = 0; k < 4; k++) {
         const x = k * bw,
          t = (k * 7 + f * 3) % 5;
         g.fillStyle = "rgba(120,135,145,.35)", g.fillRect(x + bw * .12, y + fh * .2, bw * .76, fh * .4);
         g.fillStyle = "#191918", g.fillRect(x + bw * .12 + (t * 9) % 30, y + fh * .2, 3, fh * .4);
         t < 2 && (g.fillStyle = "rgba(205,195,175,.5)", g.fillRect(x + bw * (.2 + t * .3), y + fh * .44, bw * .16, fh * .22));
-        g.fillStyle = "#cbbfa8", g.fillRect(x, y + fh * .12, bw * .05, fh * .56)
+        g.fillStyle = "#cbbfa8", g.fillRect(x, y + fh * .12, bw * (k % 2 ? .05 : .1), fh * .56)
        }
        g.fillStyle = "#dacdb5", g.fillRect(0, y + fh * .68, w, fh * .29);
        g.fillStyle = "rgba(0,0,0,.08)", g.fillRect(0, y + fh * .68, w, 2);
@@ -15580,6 +15614,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       if (a2 === Qf || a2 === C1) za = zc = zr + 16.8, m = mBal, tw = 24;
       else if (a2 === Pch || a2 === P6) za = zc = ZB, m = mWall, tw = 12;
       else if (c2 === Pch) za = zc = ZB;
+      else if (S145 && S145.low.has(a2)) za = zc = S145.zH + 15.2, m = mWall, tw = 12;
       else {
        /* la fachada al mar (normal hacia el este) es de balcones; la de tierra, de logias */
        const ex = c2[0] - a2[0],
@@ -15592,7 +15627,42 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
       }
       wall(a2, c2, za, zc, ZT, m, tw, 12.4, ZB)
      }
-     cap(T, ZT, mRoof, 6), tr._fairF = {
+     cap(T, ZT, mRoof, 6);
+     if (S145) {
+      TEX.fairGF || (TEX.fairGF = canvasTex(256, 128, (g, w, h) => {
+       /* planta baja: cristalera oscura con montantes claros cada 1,5 m y zócalo */
+       g.fillStyle = "#3d4448", g.fillRect(0, 0, w, h);
+       g.fillStyle = "rgba(170,185,195,.3)", g.fillRect(0, h * .1, w, h * .5);
+       g.fillStyle = "#8e8f8c";
+       for (let x = 0; x <= w; x += w / 4) g.fillRect(x - 2, 0, 4, h);
+       g.fillRect(0, h * .62, w, 3), g.fillStyle = "#6f6e69", g.fillRect(0, h * .92, w, h * .08)
+      }, [1, 1]));
+      const zH = S145.zH,
+       mGF = new THREE.MeshStandardMaterial({
+        map: TEX.fairGF,
+        roughness: .25,
+        metalness: .1,
+        envMapIntensity: 1.4,
+        side: THREE.DoubleSide
+       }),
+       mGl = new THREE.MeshStandardMaterial({
+        color: "#c9d3d6",
+        transparent: !0,
+        opacity: .35,
+        roughness: .1,
+        metalness: .2,
+        side: THREE.DoubleSide,
+        depthWrite: !1
+       }),
+       o = S145.out;
+      for (let q = 0; q < o.length - 1; q++) {
+       const a2 = o[q],
+        c2 = o[q + 1];
+       wall(a2, c2, ZB, ZB, zH + 4, mGF, 6, 4.5, zH - .5), wall(a2, c2, zH + 4, zH + 4, zH + 4.7, mBand, 6, 1, 0), wall(a2, c2, zH + 4.7, zH + 4.7, zH + 14, mLog, 14.4, 12.4, zH + 4.7), wall(a2, c2, zH + 14, zH + 14, zH + 15.2, mBand, 6, 1, 0), wall(a2, c2, zH + 15.2, zH + 15.2, zH + 16.2, mGl, 6, 1, 0)
+      }
+      cap(S145.poly, zH + 15.2, mRoof, 6)
+     }
+     tr._fairF = {
       O,
       fw,
       nl,
@@ -16221,6 +16291,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    roughness: 1,
    metalness: 0
   });
+  /* Mónaco: asfalto gris claro (foto 145: al sol, 117 de media frente a 82 que salía) */
+  tr.key === "Monaco" && matAsphalt.color.setScalar(1.35);
   const asp = new THREE.Mesh(ribbon({
    latA: -HW,
    latB: HW,
@@ -16445,14 +16517,51 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   matLine = new THREE.MeshLambertMaterial({
    color: "#e9eef0"
   });
-  for (const sd of [1, -1]) {
-   const m = new THREE.Mesh(ribbon({
-    latA: sd * (HW - .55),
-    latB: sd * (HW - .3),
-    y: .075,
-    sub: 2
-   }), matLine);
-   trackGroup.add(m)
+  {
+   /* Mónaco, horquilla del Fairmont: sin líneas de borde (foto 145); en su lugar, la línea central de la avenida, continua hasta el
+      vértice y discontinua a la salida */
+   const HPl = hairpinMC();
+   for (const sd of [1, -1]) {
+    const o = {
+     latA: sd * (HW - .55),
+     latB: sd * (HW - .3),
+     y: .075,
+     sub: 2
+    };
+    HPl && (o.i0 = HPl.ia + 12, o.i1 = HPl.ia - 12 + N);
+    trackGroup.add(new THREE.Mesh(ribbon(o), matLine))
+   }
+   if (HPl) {
+    /* foto 145: la línea va a 1,8 m del eje hacia dentro en el ramal de bajada y se arrima al eje en el vértice */
+    const cl = (i, f) => {
+     const d = ((i + f - HPl.ia) % N + N * 1.5) % N - N / 2;
+     return .3 + 1.5 * Math.min(1, Math.max(0, -d / 5))
+    };
+    trackGroup.add(new THREE.Mesh(ribbon({
+     latA: (i, f) => cl(i, f),
+     latB: (i, f) => cl(i, f) + .15,
+     y: .075,
+     i0: HPl.ia - 16,
+     i1: HPl.ia + 1,
+     sub: 3
+    }), matLine));
+    TEX.dashMC || (TEX.dashMC = canvasTex(64, 8, (g, w, h) => {
+     g.clearRect(0, 0, w, h), g.fillStyle = "#e9eef0", g.fillRect(0, 0, w * .5, h)
+    }, [1, 1]));
+    trackGroup.add(new THREE.Mesh(ribbon({
+     latA: .3,
+     latB: .45,
+     y: .075,
+     i0: HPl.ia + 1,
+     i1: HPl.ia + 11,
+     sub: 3,
+     uvLen: 5
+    }), new THREE.MeshLambertMaterial({
+     map: TEX.dashMC,
+     alphaTest: .5,
+     transparent: !1
+    })))
+   }
   }
   TEX.kerb || (TEX.kerb = canvasTex(256, 64, (g, w, h) => {
    for (let i = 0; i < 2; i++) g.fillStyle = i ? "#e9e9e6" : "#c2161d", g.fillRect(i * w / 2, 0, w / 2, h);
@@ -16510,7 +16619,10 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     roughness: .9
    });
   const KR = tr.street ? runs(i => ka[i] > 1 / 230 && tr.k[i] > 0).map(r => [r[0], r[1], 1]).concat(runs(i => ka[i] > 1 / 230 && tr.k[i] < 0).map(r => [r[0], r[1], -1])) : runs(i => ka[i] > 1 / 230).map(r => [r[0], r[1], 0]);
-  for (const [a, b, kside] of KR) {
+  const HPk = hairpinMC();
+  for (let [a, b, kside] of KR) {
+   /* Mónaco, horquilla del Fairmont: el piano solo rodea la punta de la acera (foto 145: de 4 puntos antes del vértice a 2 después) */
+   HPk && kside === HPk.ins && a <= HPk.ia && b >= HPk.ia && (a = Math.max(a, HPk.ia - 2), b = Math.min(b, HPk.ia));
    /* en la calle (Mónaco) el piano va solo por dentro de cada curva, sin césped artificial: fuera está el guardarraíl */
    for (const sd of kside ? [kside] : [1, -1]) {
     /* piano de perfil FIA: sube de 25 mm en el borde de la pista a unos 70 mm (antes eran 15 cm, un bordillo de calle) */
@@ -17665,6 +17777,9 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    RD = .95,
    BASE = 2.4;
   clearBoxes = [], R.__tentMs = [], R.__tentN = 0;
+  /* Mónaco: la explanada del Fairmont junto a la horquilla va a medida (buildHairpin145): sin árboles de ladera ni la casa genérica
+     que salía en la huella de la marquesina */
+  hairpinMC() && clearBoxes.push([384, 349, 0, 23, 24], [370, 380, 0, 11, 7], [382.6, 383.6, 0, 1.2, 1.4]);
   if (tr.street && tr.pit.gA != null && tr.pit.gB != null) {
    /* en la ciudad se reserva solo lo que ocupan de verdad la calle de boxes y los garajes (hasta 16 m detrás de ellos): en Mónaco,
       justo detrás está la piscina del Stade Nautique, que la reserva genérica (52 m de ancho y 40 m más larga) borraba */
@@ -18559,157 +18674,630 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    bush = new THREE.IcosahedronGeometry(1, 1),
    greens = ["#3f6b2c", "#527d34", "#2f5a2a", "#6a8f3e", "#3a5f36"],
    flowers = ["#e4b43a", "#d9485a", "#f2efe6"];
-  /* La isleta de la horquilla (foto 145, noviembre de 2021): una jardinera alta en forma de gota que llena el interior de la curva, con
-     murete de piedra clara de 0,55 m, tierra, tres palmeras, agaves y la farola doble alta. Su borde es el interior de la pista (con
-     el bordillo pintado); antes eran dos jardineras pequeñas con arbustos redondos */
+  /* la punta de la acera, la jardinera, la farola, el seto y la explanada del hotel, medidos en la foto 145 (buildHairpin145). Ya no
+     hay paso de cebra a la salida: en la foto no lo hay */
   let c = null;
-  {
-   const M = 4,
-    lat = HW + .5,
-    E = [];
-   for (let m = -M; m <= M; m++) {
-    const q = pt(ia + m, ins * lat, 0);
-    E.push([q[0], q[2], q[1]])
-   }
-   /* cierre de la gota hacia atrás: la isleta se estrecha entre los dos ramales */
-   let ok = !0;
-   const P2 = E.map(e => [e[0], e[1]]);
-   for (let k = 0; k < P2.length && ok; k++) {
-    const r = trackNear(P2[k][0], P2[k][1]);
-    r[2] < HW - .2 && (ok = !1)
-   }
-   if (ok && P2.length > 3) {
-    let y0 = 1e9,
-     cx = 0,
-     cy = 0;
-    for (const e of E) y0 = Math.min(y0, e[2]), cx += e[0], cy += e[1];
-    cx /= E.length, cy /= E.length;
-    const v2 = P2.map(p => new THREE.Vector2(p[0], p[1])),
-     tri = THREE.ShapeUtils.triangulateShape(v2, []),
-     top = [],
-     wl = [];
-    /* la jardinera sigue la pendiente de la horquilla (baja unos 3 m de un ramal a otro): cada vértice a la cota de su borde de pista */
-    for (const t of tri)
-     for (const k of t) top.push(P2[k][0], E[k][2] + .55, P2[k][1]);
-    for (let k = 0; k < P2.length; k++) {
-     const A2 = P2[k],
-      B2 = P2[(k + 1) % P2.length],
-      za = E[k][2],
-      zb = E[(k + 1) % P2.length][2];
-     wl.push(A2[0], za - .4, A2[1], B2[0], zb - .4, B2[1], B2[0], zb + .6, B2[1], A2[0], za - .4, A2[1], B2[0], zb + .6, B2[1], A2[0], za + .6, A2[1])
-    }
-    const zAt = (x, y) => {
-     let w = 0,
-      z = 0;
-     for (const e of E) {
-      const d = 1 / (.5 + Math.hypot(e[0] - x, e[1] - y) ** 2);
-      w += d, z += d * e[2]
-     }
-     return z / w
-    };
-    const gt = new THREE.BufferGeometry,
-     gw = new THREE.BufferGeometry;
-    gt.setAttribute("position", new THREE.Float32BufferAttribute(top, 3)), gt.computeVertexNormals(), gw.setAttribute("position", new THREE.Float32BufferAttribute(wl, 3)), gw.computeVertexNormals();
-    const soil = new THREE.Mesh(gt, Mat("#4a3b2c", {
-      roughness: 1,
-      side: THREE.DoubleSide
-     })),
-     rim = new THREE.Mesh(gw, Mat("#ddd2bd", {
-      roughness: .85,
-      side: THREE.DoubleSide
-     }));
-    soil.receiveShadow = rim.receiveShadow = rim.castShadow = !0, G.add(soil, rim);
-    /* plantas: agaves (rosetas de hojas grises en punta) y matas bajas; palmeras con el sistema de árboles */
-    const agM = Mat("#7f9a86", {
-      roughness: .8
-     }),
-     leaf = new THREE.ConeGeometry(.09, 1, 4);
-    leaf.translate(0, .5, 0);
-    const inside = (x, y) => {
-     let o = !1;
-     for (let i2 = 0, j2 = P2.length - 1; i2 < P2.length; j2 = i2++) P2[i2][1] > y != P2[j2][1] > y && x < (P2[j2][0] - P2[i2][0]) * (y - P2[i2][1]) / (P2[j2][1] - P2[i2][1]) + P2[i2][0] && (o = !o);
-     return o
-    };
-    let na = 0;
-    for (let t = 0; t < 200 && na < 9; t++) {
-     const x = cx + (rr() - .5) * 14,
-      y = cy + (rr() - .5) * 14;
-     if (!inside(x, y)) continue;
-     const ag = new THREE.Group,
-      sz = .55 + rr() * .5;
-     for (let l = 0; l < 14; l++) {
-      const lf = new THREE.Mesh(leaf, agM),
-       az = l / 14 * Math.PI * 2 + rr() * .3,
-       el = .35 + rr() * .6;
-      lf.rotation.set(0, az, 0), lf.rotateZ(el), lf.scale.set(1.6, sz * (.8 + rr() * .5), 1.6), ag.add(lf)
-     }
-     ag.position.set(x, zAt(x, y) + .55, y), G.add(ag), na++
-    }
-    for (let q = 0; q < 10; q++) {
-     const x = cx + (rr() - .5) * 12,
-      y = cy + (rr() - .5) * 12;
-     if (!inside(x, y)) continue;
-     const sz = .3 + rr() * .35,
-      bm = new THREE.Mesh(bush, Mat(greens[q % greens.length], {
-       roughness: .95
-      }));
-     bm.scale.set(sz, sz * .7, sz), bm.position.set(x, zAt(x, y) + .55 + sz * .3, y), bm.castShadow = !0, G.add(bm)
-    }
-    const pal = [],
-     ux = P2[0][0] - cx,
-     uy = P2[0][1] - cy;
-    for (let t = 0; t < 300 && pal.length < 3; t++) {
-     const f = .15 + rr() * .6,
-      x = cx + ux * f + (rr() - .5) * 3,
-      y = cy + uy * f + (rr() - .5) * 3;
-     inside(x, y) && pal.every(p => Math.hypot(p[0] - x, p[1] - y) > 2.2) && pal.push([x, y])
-    }
-    for (const [x, y] of pal)(R.__forceTrees || (R.__forceTrees = [])).push([x, y, "tree_palm"]);
-    /* farola doble: fuste de 9 m y dos brazos con luminaria plana */
-    {
-     const lm = Mat("#3d4146", {
-       roughness: .5,
-       metalness: .6
-      }),
-      lx = cx + (P2[0][0] - cx) * .45,
-      ly = cy + (P2[0][1] - cy) * .45,
-      lz = zAt(lx, ly) + .55,
-      pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .14, 9, 10), lm);
-     pole.position.set(lx, lz + 4.5, ly), pole.castShadow = !0, G.add(pole);
-     for (const sd of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, .07, .07), lm),
-       head = new THREE.Mesh(new THREE.BoxGeometry(.7, .14, .3), lm),
-       ang = Math.atan2(P2[0][1] - cy, P2[0][0] - cx) + Math.PI / 2;
-      arm.position.set(lx + Math.cos(ang) * sd * .8, lz + 8.8, ly + Math.sin(ang) * sd * .8), arm.rotation.y = -ang, arm.rotation.z = sd * .12;
-      head.position.set(lx + Math.cos(ang) * sd * 1.6, lz + 8.85, ly + Math.sin(ang) * sd * 1.6), head.rotation.y = -ang, G.add(arm, head)
-     }
-    }
-    c = [cx, zAt(cx, cy), cy]
-   }
+  try {
+   c = buildHairpin145(G, ia, ins)
+  } catch (e) {
+   console.warn("horquilla", e)
   }
   c || (c = pt(ia, ins * (HW + 1), 0)), group.add(G);
-  /* paso de cebra pintado a la salida de la horquilla */
-  const iz = (ia + Math.round(16 / tr.ds)) % N,
-   zm = new THREE.MeshStandardMaterial({
-    color: "#f1f1ec",
-    roughness: .7,
-    polygonOffset: !0,
-    polygonOffsetFactor: -3
-   });
-  for (let l = -HW + .3; l < HW - .3; l += 1.1) group.add(new THREE.Mesh(ribbon({
-   latA: l,
-   latB: l + .55,
-   y: .025,
-   i0: iz,
-   i1: iz + Math.max(1, Math.round(3 / tr.ds)),
-   sub: 1
-  }), zm));
   R.__hairpin = [ia, ins, c[0], c[2]];
   try {
    buildPeach(group)
   } catch (e) {
    console.warn("melocotón", e)
   }
+ }
+
+ /* Mónaco: horquilla del Fairmont (índice del vértice, lado de dentro y su metro de pista). La usan el decorado a medida de la
+    horquilla, el piano (que solo rodea la punta) y el mobiliario genérico de la acera (que ahí no se pone) */
+ function hairpinMC() {
+  if (!tr || tr.key !== "Monaco") return null;
+  if (tr._hpMC !== void 0) return tr._hpMC;
+  const N = tr.N;
+  let ia = -1,
+   km = 0;
+  for (let i = Math.floor(N * .34); i < Math.floor(N * .41); i++) {
+   const k = Math.abs(tr.k[i]);
+   k > km && (km = k, ia = i)
+  }
+  return tr._hpMC = ia < 0 ? null : {
+   ia,
+   ins: Math.sign(tr.k[ia]) || 1,
+   sA: ia * tr.ds
+  }
+ }
+
+ /* La horquilla del Fairmont medida en la foto 145 (4 de noviembre de 2021, 10:55; cámara resuelta con 19 puntos y 2,9 px de error),
+    llevando cada borde de la foto al plano de la pista con esa misma cámara:
+    - la «isleta» es la punta de la acera que separa los dos ramales (el de bajada va hasta 2,5 m más alto que el de subida): el piano
+      rojo y blanco solo rodea la punta; detrás, firme de resina roja y una jardinera alargada de piedra clara (11 m de largo, 4,3 m
+      de ancho, 0,6-0,85 m de alto) con dos palmeras, un palmito, agaves y grava; de ella sale la farola doble de 11 m;
+    - más atrás, acera de adoquín con bolardos negros junto al bordillo y, del lado del ramal de subida, muro de contención con
+      antepecho y barandilla;
+    - por fuera del vértice, bolardos junto al bordillo y un seto recortado de 1,6 m al fondo de la acera.
+    Antes: una jardinera en gota pegada al vértice y el piano por toda la acera.
+    Marco de la medida: origen en el borde interior del vértice, u hacia atrás por la mediana de los ramales (rumbo 330°), v hacia el
+    ramal de subida. Devuelve el centro de la jardinera */
+ function buildHairpin145(G, ia, ins) {
+  const HW = S.HW,
+   ds = tr.ds,
+   sA = ia * ds,
+   rr = S.rng(145),
+   /* origen: el borde interior en el vértice con el rumbo de i a i+1 (el mismo con el que se midió la foto) */
+   hxO = tr.x[(ia + 1) % tr.N] - tr.x[ia],
+   hyO = tr.y[(ia + 1) % tr.N] - tr.y[ia],
+   hlO = Math.hypot(hxO, hyO) || 1,
+   O = [tr.x[ia] - hyO / hlO * ins * HW, tr.z[ia], tr.y[ia] + hxO / hlO * ins * HW],
+   ux = -.5,
+   uy = .866,
+   vx = .866 * ins,
+   vy = .5 * ins,
+   toU = (x, y) => (x - O[0]) * ux + (y - O[2]) * uy,
+   toV = (x, y) => (x - O[0]) * vx + (y - O[2]) * vy,
+   at = (u, v) => [O[0] + ux * u + vx * v, O[2] + uy * u + vy * v],
+   /* borde interior de cada ramal, cada 0,5 m: d metros de pista desde el vértice (- bajada, + subida) */
+   edge = (d, lat) => {
+    const p = ptS(sA + d, ins * lat, 0);
+    return {
+     x: p[0],
+     y: p[2],
+     z: p[1],
+     u: toU(p[0], p[2]),
+     d
+    }
+   },
+   DM = 50,
+   ent = [],
+   ext = [];
+  for (let d = 0; d <= DM + .01; d += .5) ent.push(edge(-d, HW)), ext.push(edge(d, HW));
+  const entU = ent.slice().sort((a, b) => a.u - b.u),
+   zAtU = (arr, u) => {
+    if (u <= arr[0].u) return arr[0].z;
+    for (let k = 1; k < arr.length; k++)
+     if (arr[k].u >= u) {
+      const a = arr[k - 1],
+       b = arr[k],
+       t = (u - a.u) / (b.u - a.u || 1);
+      return a.z + (b.z - a.z) * t
+     } return arr[arr.length - 1].z
+   },
+   /* la acera de la punta va a la cota del ramal de bajada (+17 cm: tapa la acera genérica, que va a +15) */
+   zP = u => zAtU(entU, Math.max(u, 0)) + .17,
+   kerbE = 4 * ds,
+   kerbX = 2 * ds,
+   latOf = (d) => d < 0 ? (-d <= kerbE ? HW + 1.5 : HW + .25) : d <= kerbX ? HW + 1.5 : HW + .25,
+   bnd = d => {
+    const q = edge(d, latOf(d));
+    return q.u = toU(q.x, q.y), q
+   };
+  TEX.resinMC || (TEX.resinMC = canvasTex(256, 256, (g, w, h) => {
+   noiseFill(g, w, h, "#6e3029", 12);
+   for (let k = 0; k < 500; k++) g.fillStyle = "rgba(" + (Math.random() < .5 ? "20,10,8" : "210,170,150") + "," + (.05 + Math.random() * .1) + ")", g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2)
+  }, [1, 1]));
+  TEX.gravelMC || (TEX.gravelMC = canvasTex(256, 256, (g, w, h) => {
+   noiseFill(g, w, h, "#c9bfae", 16);
+   for (let k = 0; k < 1400; k++) {
+    const r = .6 + Math.random() * 1.8,
+     c = Math.random();
+    g.fillStyle = c < .3 ? "rgba(90,75,60,.5)" : c < .75 ? "rgba(235,230,220,.7)" : "rgba(150,140,125,.6)", g.beginPath(), g.arc(Math.random() * w, Math.random() * h, r, 0, 7), g.fill()
+   }
+   for (let k = 0; k < 14; k++) g.fillStyle = "rgba(70,55,40,.22)", g.beginPath(), g.arc(Math.random() * w, Math.random() * h, 8 + Math.random() * 22, 0, 7), g.fill()
+  }, [1, 1]));
+  const tiles = sidewalkTex(),
+   mRes = new THREE.MeshStandardMaterial({
+    map: TEX.resinMC,
+    roughness: .9
+   }),
+   mBrick = new THREE.MeshStandardMaterial({
+    map: tiles,
+    roughness: .93
+   }),
+   mStone = Mat("#d8ccb4", {
+    roughness: .88,
+    side: THREE.DoubleSide
+   }),
+   mCurb = Mat("#a7a49d", {
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   mWallR = Mat("#cbbfa6", {
+    roughness: .92,
+    side: THREE.DoubleSide
+   }),
+   mGrav = new THREE.MeshStandardMaterial({
+    map: TEX.gravelMC,
+    roughness: 1
+   }),
+   mIron = Mat("#1b1d1f", {
+    roughness: .5,
+    metalness: .6
+   }),
+   B = new Map,
+   buf = m => B.get(m) || B.set(m, {
+    p: [],
+    u: []
+   }).get(m),
+   tri = (m, a, b, c, uvs) => {
+    const o = buf(m);
+    for (const q of [a, b, c]) o.p.push(q[0], q[1], q[2]), o.u.push(uvs ? q[0] / uvs : 0, uvs ? q[2] / uvs : 0)
+   },
+   quad = (m, a, b, c, d2, uvs, wl) => {
+    /* a-b abajo, c-d arriba; con wl, UV en metros a lo largo y en altura */
+    if (wl) {
+     const o = buf(m),
+      L2 = Math.hypot(b[0] - a[0], b[2] - a[2]);
+     o.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d2[0], d2[1], d2[2]), o.u.push(0, a[1] / wl, L2 / wl, b[1] / wl, L2 / wl, c[1] / wl, 0, a[1] / wl, L2 / wl, c[1] / wl, 0, d2[1] / wl);
+     return
+    }
+    tri(m, a, b, c, uvs), tri(m, a, c, d2, uvs)
+   },
+   poly = (m, P, z, uvs) => {
+    const v2 = P.map(p => new THREE.Vector2(p[0], p[1])),
+     T = THREE.ShapeUtils.triangulateShape(v2, []);
+    for (const t of T) {
+     const a = [P[t[0]][0], z(P[t[0]]), P[t[0]][1]],
+      b = [P[t[1]][0], z(P[t[1]]), P[t[1]][1]],
+      c = [P[t[2]][0], z(P[t[2]]), P[t[2]][1]];
+     /* normal hacia arriba (con el eje Y arriba, (b-a)×(c-a) tiene y = dz1·dx2 - dx1·dz2) */
+     (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0 ? tri(m, a, b, c, uvs) : tri(m, a, c, b, uvs)
+    }
+   };
+  /* firme de la punta: borde de bajada desde lejos hasta el vértice y de subida de vuelta; resina hasta u = 9 m, adoquín detrás */
+  const UC = 9,
+   eB = [],
+   xB = [];
+  for (let d = 0; d <= DM + .01; d += .5) eB.push(bnd(-d)), xB.push(bnd(d));
+  const cut = arr => {
+    for (let k = 1; k < arr.length; k++)
+     if (arr[k - 1].u < UC && arr[k].u >= UC) return k;
+    return arr.length
+   },
+   ce = cut(eB),
+   cx2 = cut(xB),
+   mid = (arr, k) => {
+    const a = arr[k - 1],
+     b = arr[k],
+     t = (UC - a.u) / (b.u - a.u || 1);
+    return {
+     x: a.x + (b.x - a.x) * t,
+     y: a.y + (b.y - a.y) * t,
+     u: UC
+    }
+   },
+   zq = p => zP(toU(p[0], p[1]));
+  if (ce < eB.length && cx2 < xB.length) {
+   const me = mid(eB, ce),
+    mx = mid(xB, cx2),
+    tip = [],
+    back = [];
+   for (let k = ce - 1; k >= 1; k--) tip.push([eB[k].x, eB[k].y]);
+   tip.push([eB[0].x, eB[0].y]);
+   for (let k = 1; k < cx2; k++) tip.push([xB[k].x, xB[k].y]);
+   tip.push([mx.x, mx.y], [me.x, me.y]);
+   back.push([me.x, me.y], [mx.x, mx.y]);
+   for (let k = cx2; k < xB.length; k++) back.push([xB[k].x, xB[k].y]);
+   for (let k = eB.length - 1; k >= ce; k--) back.push([eB[k].x, eB[k].y]);
+   poly(mRes, tip, zq, 3), poly(mBrick, back, zq, 2.1)
+  }
+  /* cara del borde: fuera del piano, bordillo de granito (tapa de 25 cm y cara de 17 cm); del lado de subida la cara es el muro de
+     contención hasta la acera. Detrás del piano, escalón de piedra del piano al firme */
+  for (const [arr, raw, xs] of [
+    [eB, ent, 0],
+    [xB, ext, 1]
+   ])
+   for (let k = 1; k < arr.length; k++) {
+    const a = arr[k - 1],
+     b = arr[k],
+     ra = raw[k - 1],
+     rb = raw[k],
+     za = zP(a.u),
+     zb = zP(b.u),
+     lo = Math.min(ra.z, rb.z) - .05,
+     tall = za - ra.z > .45,
+     inK = Math.abs(a.d) < (xs ? kerbX : kerbE) - .01;
+    if (inK) {
+     quad(xs && tall ? mWallR : mStone, [a.x, lo, a.y], [b.x, lo, b.y], [b.x, zb, b.y], [a.x, za, a.y], 0, 1.2);
+     continue
+    }
+    quad(mCurb, [ra.x, za, ra.y], [rb.x, zb, rb.y], [b.x, zb, b.y], [a.x, za, a.y], 1);
+    quad(xs && tall ? mWallR : mCurb, [ra.x, lo, ra.y], [rb.x, lo, rb.y], [rb.x, zb, rb.y], [ra.x, za, ra.y], 0, 1.2)
+   }
+  /* jardinera: estadio de 11,1 m × 4,3 m (medido en la foto: frente a v = 2,35, extremos redondos en u = 1,9 y u = 13) */
+  const PA = [4.05, 4.5],
+   PB = [10.85, 4.5],
+   RP = 2.15,
+   pl = [],
+   pli = [];
+  for (let k = 0; k <= 12; k++) {
+   const a = Math.PI / 2 + k / 12 * Math.PI;
+   pl.push([PA[0] + Math.cos(a) * RP, PA[1] + Math.sin(a) * RP]), pli.push([PA[0] + Math.cos(a) * (RP - .24), PA[1] + Math.sin(a) * (RP - .24)])
+  }
+  for (let k = 0; k <= 12; k++) {
+   const a = -Math.PI / 2 + k / 12 * Math.PI;
+   pl.push([PB[0] + Math.cos(a) * RP, PB[1] + Math.sin(a) * RP]), pli.push([PB[0] + Math.cos(a) * (RP - .24), PB[1] + Math.sin(a) * (RP - .24)])
+  }
+  const zTop = u => zP(u) + .6 + .25 * Math.min(1, Math.max(0, (PB[0] - u) / (PB[0] - PA[0]))),
+   W3 = q => {
+    const w = at(q[0], q[1]);
+    return [w[0], w[1]]
+   },
+   plW = pl.map(W3),
+   pliW = pli.map(W3);
+  for (let k = 0; k < pl.length; k++) {
+   const k2 = (k + 1) % pl.length,
+    a = plW[k],
+    b = plW[k2],
+    ai = pliW[k],
+    bi = pliW[k2],
+    za = zTop(pl[k][0]),
+    zb = zTop(pl[k2][0]),
+    z0a = Math.min(zP(pl[k][0]), zAtU(entU, pl[k][0])) - .3,
+    z0b = Math.min(zP(pl[k2][0]), zAtU(entU, pl[k2][0])) - .3;
+   quad(mStone, [a[0], z0a, a[1]], [b[0], z0b, b[1]], [b[0], zb, b[1]], [a[0], za, a[1]], 0, 1.2);
+   quad(mStone, [a[0], za, a[1]], [b[0], zb, b[1]], [bi[0], zb, bi[1]], [ai[0], za, ai[1]], 1.2)
+  }
+  poly(mGrav, pliW, p => zTop(toU(p[0], p[1])) - .07, 2.5);
+  /* parte de atrás de la acera, después de la jardinera: antepecho de piedra de 0,55 m sobre el muro y barandilla negra encima */
+  {
+   const rail = [];
+   for (let k = 1; k < xB.length; k++) {
+    const a = xB[k - 1],
+     b = xB[k],
+     ra = ext[k - 1],
+     rb = ext[k];
+    if (a.u < PB[0] + RP + .3) continue;
+    const za = zP(a.u),
+     zb = zP(b.u);
+    quad(mStone, [ra.x, za, ra.y], [rb.x, zb, rb.y], [rb.x, zb + .55, rb.y], [ra.x, za + .55, ra.y], 0, 1.2);
+    quad(mStone, [a.x, za, a.y], [b.x, zb, b.y], [b.x, zb + .55, b.y], [a.x, za + .55, a.y], 0, 1.2);
+    quad(mStone, [ra.x, za + .55, ra.y], [rb.x, zb + .55, rb.y], [b.x, zb + .55, b.y], [a.x, za + .55, a.y], 1);
+    rail.push([(a.x + ra.x) / 2, za + .55, (a.y + ra.y) / 2])
+   }
+   for (let k = 0; k < rail.length; k += 3) {
+    const p = rail[k],
+     m = new THREE.Mesh(new THREE.BoxGeometry(.04, .5, .04), mIron);
+    m.position.set(p[0], p[1] + .25, p[2]), G.add(m)
+   }
+   if (rail.length > 1) {
+    const cv = new THREE.CatmullRomCurve3(rail.map(p => new THREE.Vector3(p[0], p[1] + .5, p[2])));
+    G.add(new THREE.Mesh(new THREE.TubeGeometry(cv, rail.length * 2, .025, 5, !1), mIron))
+   }
+  }
+  for (const [m, o] of B) {
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(o.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(o.u, 2)), g.computeVertexNormals();
+   const me = new THREE.Mesh(g, m);
+   me.receiveShadow = !0, me.castShadow = m === mStone || m === mWallR, G.add(me)
+  }
+  /* bolardos negros junto al bordillo del ramal de bajada (foto: cada 3 m, 0,9 m) */
+  {
+   const bolG = THREE.BufferGeometryUtils.mergeGeometries([new THREE.CylinderGeometry(.08, .09, .86, 10).translate(0, .43, 0), new THREE.SphereGeometry(.095, 10, 6).translate(0, .88, 0)].map(g => g.index ? g.toNonIndexed() : g)),
+    P = [];
+   for (const q of eB)
+    if (q.u > 10.5 && q.u < 34 && (!P.length || Math.hypot(q.x - P[P.length - 1][0], q.y - P[P.length - 1][2]) > 3)) {
+     const w = edge(q.d, HW + .55);
+     P.push([w.x, zP(q.u), w.y])
+    } const im = new THREE.InstancedMesh(bolG, mIron, P.length),
+    M4 = new THREE.Matrix4;
+   P.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, G.add(im)
+  }
+  /* plantas de la jardinera */
+  const plantAt = (u, v) => {
+    const w = at(u, v);
+    return [w[0], zTop(u) - .07, w[1]]
+   },
+   inPl = (u, v) => u >= PA[0] && u <= PB[0] ? Math.abs(v - PA[1]) < RP - .45 : Math.hypot(u - (u < PA[0] ? PA[0] : PB[0]), v - PA[1]) < RP - .45,
+   agM = Mat("#7d9a8c", {
+    roughness: .75
+   }),
+   leaf = new THREE.ConeGeometry(.09, 1, 4).translate(0, .5, 0),
+   agave = (p, sz) => {
+    const ag = new THREE.Group;
+    for (let l = 0; l < 16; l++) {
+     const lf = new THREE.Mesh(leaf, agM),
+      az = l / 16 * Math.PI * 2 + rr() * .3,
+      el = .3 + rr() * .7;
+     lf.rotation.set(0, az, 0), lf.rotateZ(el), lf.scale.set(1.6, sz * (.75 + rr() * .5), 1.6), lf.castShadow = !0, ag.add(lf)
+    }
+    ag.position.set(p[0], p[1], p[2]), G.add(ag)
+   };
+  /* agaves y matas: medio derecho de la jardinera (agaves grandes entre piedras blancas) y uno en la punta izquierda */
+  for (const [u, v, s] of [
+    [3.2, 4.6, 1.1],
+    [4.6, 3.6, .9],
+    [5.4, 5.6, 1],
+    [6.6, 4.2, .8],
+    [7.4, 5.9, .75],
+    [8.6, 3.4, .9],
+    [12, 4, .85],
+    [11.6, 3.2, .7]
+   ]) agave(plantAt(u, v), s);
+  {
+   const bush = new THREE.IcosahedronGeometry(1, 1),
+    stoneG = new THREE.DodecahedronGeometry(.22, 0),
+    stW = Mat("#e6e1d6", {
+     roughness: .7
+    });
+   for (const [u, v, s, c] of [
+     [9.8, 3.2, .45, "#3e5a2c"],
+     [6, 2.9, .3, "#4a6630"],
+     [11.2, 6, .55, "#35502a"],
+     [2.6, 4.2, .32, "#56703a"]
+    ]) {
+    const b = new THREE.Mesh(bush, Mat(c, {
+      roughness: .95
+     })),
+     p = plantAt(u, v);
+    b.scale.set(s, s * .75, s), b.position.set(p[0], p[1] + s * .35, p[2]), b.castShadow = !0, G.add(b)
+   }
+   for (let k = 0; k < 16; k++) {
+    const u = 2.5 + rr() * 7,
+     v = 3 + rr() * 3.4;
+    if (!inPl(u, v)) continue;
+    const s = new THREE.Mesh(stoneG, stW),
+     p = plantAt(u, v);
+    s.scale.setScalar(.6 + rr()), s.rotation.set(rr() * 3, rr() * 3, 0), s.position.set(p[0], p[1] + .05, p[2]), G.add(s)
+   }
+  }
+  /* palmeras de la jardinera, a la izquierda de la farola */
+  {
+   const frond = (() => {
+     const g = new THREE.PlaneGeometry(.95, 2.6, 1, 8),
+      p = g.attributes.position;
+     for (let q = 0; q < p.count; q++) {
+      const t = (p.getY(q) + 1.3) / 2.6;
+      p.setXYZ(q, p.getX(q) * (1 - t * .75), t * 2.6, -t * t * 1.1)
+     }
+     return g.rotateX(-Math.PI / 2 + .35), g.computeVertexNormals(), g
+    })(),
+    frM = Mat("#567a38", {
+     roughness: .8,
+     side: THREE.DoubleSide
+    }),
+    frM2 = Mat("#6f8f47", {
+     roughness: .8,
+     side: THREE.DoubleSide
+    }),
+    trM = Mat("#8c7a62", {
+     roughness: 1
+    }),
+    palm = (p, h, lean, nf, fs) => {
+     const g = new THREE.Group,
+      tr0 = new THREE.Mesh(new THREE.CylinderGeometry(.15, .22, h, 9).translate(0, h / 2, 0), trM);
+     tr0.castShadow = !0, g.add(tr0);
+     for (let k = 0; k < nf; k++) {
+      const f = new THREE.Mesh(frond, k % 2 ? frM : frM2);
+      f.position.set(0, h, 0), f.rotation.set(0, k / nf * Math.PI * 2 + rr() * .3, 0), f.rotateX(-.2 + rr() * .5), f.scale.setScalar(fs * (.8 + rr() * .35)), f.castShadow = !0, g.add(f)
+     }
+     g.position.set(p[0], p[1], p[2]), g.rotation.z = lean, g.rotation.y = rr() * 6, G.add(g)
+    };
+   /* palmeras bajas (foto: copas de 1,7 m a unos 3 m de altura) y un palmito de cuatro troncos */
+   palm(plantAt(10.9, 5.9), 2.5, .08, 26, .62), palm(plantAt(9.4, 5.3), 2.1, -.1, 24, .58);
+   for (let k = 0; k < 4; k++) palm(plantAt(11.7 + (rr() - .5) * .8, 4.9 + (rr() - .5) * .8), .5 + rr() * .7, (rr() - .5) * .5, 12, .4)
+  }
+  /* farola doble de 11,2 m (fuste troncocónico gris oscuro y dos brazos con luminaria plana, a lo largo de la acera) */
+  {
+   const lm = Mat("#3a3e43", {
+     roughness: .5,
+     metalness: .6
+    }),
+    lp = plantAt(7.6, 3.6),
+    pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .16, 11.2, 10), lm);
+   pole.position.set(lp[0], lp[1] + 5.6, lp[2]), pole.castShadow = !0, G.add(pole);
+   const ang = Math.atan2(uy, ux);
+   for (const sd of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, .07, .07), lm),
+     head = new THREE.Mesh(new THREE.BoxGeometry(.75, .13, .32), lm),
+     cx = Math.cos(ang) * sd,
+     cy = Math.sin(ang) * sd;
+    arm.position.set(lp[0] + cx * .62, lp[1] + 11.05, lp[2] + cy * .62), arm.rotation.y = -ang, arm.rotation.z = sd * .1;
+    head.position.set(lp[0] + cx * 1.3, lp[1] + 11.1, lp[2] + cy * 1.3), head.rotation.y = -ang, G.add(arm, head)
+   }
+  }
+  /* por fuera del vértice: bolardos a 0,5 m del bordillo de la acera y seto recortado al fondo (foto: de 9 m antes del vértice a 17 después) */
+  {
+   const hedgeM = Mat("#4b6c36", {
+     roughness: .95,
+     side: THREE.DoubleSide
+    }),
+    bolG = THREE.BufferGeometryUtils.mergeGeometries([new THREE.CylinderGeometry(.08, .09, .86, 10).translate(0, .43, 0), new THREE.SphereGeometry(.095, 10, 6).translate(0, .88, 0)].map(g => g.index ? g.toNonIndexed() : g)),
+    BP = [],
+    hp = [];
+   let last = null;
+   for (let d = -6; d <= 11.5; d += .5) {
+    const i = Math.round((sA + d) / ds),
+     p = ptS(sA + d, -ins * (S.WALL + 1), 0);
+    (!last || Math.hypot(p[0] - last[0], p[2] - last[2]) > 3) && (BP.push([p[0], groundY(i, -ins * (S.WALL + 1)), p[2]]), last = p);
+    if (d > 10.5) continue;
+    const a = ptS(sA + d, -ins * (S.WALL + 3.3), 0),
+     b = ptS(sA + d, -ins * (S.WALL + 4.6), 0);
+    hp.push([a, b, groundY(i, -ins * (S.WALL + 3.3))])
+   }
+   const im = new THREE.InstancedMesh(bolG, mIron, BP.length),
+    M4 = new THREE.Matrix4;
+   BP.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, G.add(im);
+   const hb = {
+     p: [],
+     u: []
+    },
+    hq = (a, b, c, d2) => {
+     for (const q of [a, b, c, a, c, d2]) hb.p.push(q[0], q[1], q[2]), hb.u.push(0, 0)
+    };
+   for (let k = 1; k < hp.length; k++) {
+    const [a0, b0, z0] = hp[k - 1], [a1, b1, z1] = hp[k], t0 = z0 + 1.6 + (rr() - .5) * .08, t1 = z1 + 1.6 + (rr() - .5) * .08;
+    hq([a0[0], z0, a0[2]], [a1[0], z1, a1[2]], [a1[0], t1, a1[2]], [a0[0], t0, a0[2]]), hq([b1[0], z1, b1[2]], [b0[0], z0, b0[2]], [b0[0], t0, b0[2]], [b1[0], t1, b1[2]]), hq([a0[0], t0, a0[2]], [a1[0], t1, a1[2]], [b1[0], t1, b1[2]], [b0[0], t0, b0[2]])
+   }
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(hb.p, 3)), g.computeVertexNormals();
+   const hm = new THREE.Mesh(g, hedgeM);
+   hm.castShadow = hm.receiveShadow = !0, G.add(hm)
+  }
+  /* explanada del hotel a la cota de la horquilla (17,55 m), detrás del seto: de la horquilla a la fachada noroeste del Fairmont, con
+     la marquesina de la entrada (huella de OSM de 4 m) y los siete mástiles de banderas de OSM en su borde (foto 145: las banderas
+     asoman por encima del seto; foto 179: se ven sobre el hotel desde el bulevar). Antes el terreno bajaba en talud hasta Portier,
+     con pinos y cipreses de 15 m y una casa de cuatro plantas donde está la marquesina */
+  {
+   const zF = 17.55,
+    FP = [];
+   for (let d = 2; d <= 14.01; d += 1) {
+    const p = ptS(sA + d, -ins * (S.WALL + 4.8), 0);
+    FP.push([p[0], p[2]])
+   }
+   FP.push([372, 366.5], [386, 371.8], [399.5, 363.6], [406.1, 361.1], [384.1, 335.3], [373.6, 321.6], [370, 316.9], [359.6, 317.9]);
+   const zV = p => Math.max(zF, terrainH(p[0], p[1]) + .08);
+   TEX.drivMC || (TEX.drivMC = canvasTex(256, 256, (g, w, h) => {
+    noiseFill(g, w, h, "#55575a", 14);
+    for (let k = 0; k < 600; k++) g.fillStyle = "rgba(" + (Math.random() < .5 ? "20,20,22" : "190,190,185") + "," + (.04 + Math.random() * .08) + ")", g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 2)
+   }, [1, 1]));
+   const mDr = new THREE.MeshStandardMaterial({
+     map: TEX.drivMC,
+     roughness: .92
+    }),
+    mFw = Mat("#d3c7ae", {
+     roughness: .9,
+     side: THREE.DoubleSide
+    }),
+    F2 = new Map,
+    fb = m => F2.get(m) || F2.set(m, {
+     p: [],
+     u: []
+    }).get(m),
+    ftri = (m, a, b, c) => {
+     const o = fb(m);
+     (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0 && ([b, c] = [c, b]);
+     for (const q of [a, b, c]) o.p.push(q[0], q[1], q[2]), o.u.push(q[0] / 4, q[2] / 4)
+    };
+   {
+    const T = THREE.ShapeUtils.triangulateShape(FP.map(p => new THREE.Vector2(p[0], p[1])), []);
+    for (const t of T) ftri(mDr, ...t.map(k => [FP[k][0], zV(FP[k]), FP[k][1]]))
+   }
+   /* muros de la explanada hasta el terreno, cada 2 m (no en la fachada del hotel, que ya baja hasta abajo) */
+   for (let k = 0; k < FP.length; k++) {
+    const a = FP[k],
+     b = FP[(k + 1) % FP.length];
+    if (k >= FP.length - 5) continue;
+    const L2 = Math.hypot(b[0] - a[0], b[1] - a[1]),
+     n = Math.max(1, Math.ceil(L2 / 2));
+    for (let q = 0; q < n; q++) {
+     const p0 = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n],
+      p1 = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n],
+      g0 = terrainH(p0[0], p0[1]) - .3,
+      g1 = terrainH(p1[0], p1[1]) - .3,
+      t0 = zV(p0),
+      t1 = zV(p1);
+     if (t0 - g0 < .5 && t1 - g1 < .5) continue;
+     const o = fb(mFw),
+      ln = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+     for (const q2 of [[p0, g0], [p1, g1], [p1, t1], [p0, g0], [p1, t1], [p0, t0]]) o.p.push(q2[0][0], q2[1], q2[0][1]);
+     o.u.push(0, g0 / 3, ln / 3, g1 / 3, ln / 3, t1 / 3, 0, g0 / 3, ln / 3, t1 / 3, 0, t0 / 3)
+    }
+   }
+   for (const [m, o] of F2) {
+    const g = new THREE.BufferGeometry;
+    g.setAttribute("position", new THREE.Float32BufferAttribute(o.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(o.u, 2)), g.computeVertexNormals();
+    const me = new THREE.Mesh(g, m);
+    me.receiveShadow = !0, me.castShadow = m === mFw, G.add(me)
+   }
+   /* marquesina de la entrada sobre la huella de OSM: losa clara de 0,6 m a 3,7 m y pilares redondos en el frente */
+   {
+    const PQ = [
+      [384.1, 335.3],
+      [377.2, 340.6],
+      [359.6, 317.9],
+      [370, 316.9],
+      [373.6, 321.6]
+     ],
+     sh = new THREE.Shape(PQ.map(p => new THREE.Vector2(p[0], -p[1]))),
+     gs = new THREE.ExtrudeGeometry(sh, {
+      depth: .6,
+      bevelEnabled: !1
+     });
+    gs.rotateX(-Math.PI / 2), gs.translate(0, zF + 3.7, 0);
+    const slab = new THREE.Mesh(gs, Mat("#d9d4ca", {
+     roughness: .85
+    }));
+    slab.castShadow = slab.receiveShadow = !0, G.add(slab);
+    const colM = Mat("#ece8df", {
+      roughness: .7
+     }),
+     A2 = PQ[1],
+     B3 = PQ[2],
+     Lc = Math.hypot(B3[0] - A2[0], B3[1] - A2[1]);
+    for (let t = 2; t < Lc - 1; t += 5.5) {
+     const c = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, 3.7, 12), colM);
+     c.position.set(A2[0] + (B3[0] - A2[0]) * t / Lc + .47, zF + 1.85, A2[1] + (B3[1] - A2[1]) * t / Lc - .37), c.castShadow = !0, G.add(c)
+    }
+   }
+   /* tótem blanco del restaurante del hotel junto a la fachada (foto 145: panel oscuro de 3,4 × 3 m entre 20,1 y 23,1 m de cota); el
+      logotipo es inventado, sin marca */
+   {
+    const nx = -.761,
+     ny = .649,
+     px = 386.7,
+     py = 341.4,
+     ang = Math.atan2(ny, nx);
+    TEX.totemMC || (TEX.totemMC = canvasTex(128, 192, (g, w, h) => {
+     g.fillStyle = "#1d2023", g.fillRect(0, 0, w, h), g.strokeStyle = "#d9d6cf", g.lineWidth = 5, g.beginPath(), g.arc(w * .5, h * .42, w * .26, 0, 7), g.stroke();
+     g.beginPath(), g.moveTo(w * .3, h * .45), g.quadraticCurveTo(w * .5, h * .3, w * .7, h * .45), g.stroke(), g.fillStyle = "#d9d6cf", g.fillRect(w * .2, h * .68, w * .6, 4)
+    }, [1, 1]));
+    const tb = new THREE.Mesh(new THREE.BoxGeometry(.6, 6.1, 4), Mat("#e7e5e0", {
+     roughness: .7
+    }));
+    tb.position.set(px, zF + 3.05, py), tb.rotation.y = -ang, tb.castShadow = !0, G.add(tb);
+    const pn = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3), new THREE.MeshStandardMaterial({
+     map: TEX.totemMC,
+     roughness: .5
+    }));
+    pn.position.set(px + nx * .31, 21.6, py + ny * .31), pn.rotation.y = Math.PI / 2 - ang, G.add(pn)
+   }
+   /* mástiles de 9 m con banderas colgadas (foto 145: las puntas a 26,5 m de cota) */
+   {
+    const MP = [
+      [386.5, 368.1],
+      [388.2, 366.9],
+      [390.3, 365.7],
+      [392.2, 364.5],
+      [393.8, 363.5],
+      [395, 362.7],
+      [396.8, 361.5]
+     ],
+     FL = [
+      ["h", "#ce1126", "#ffffff"],
+      ["v", "#0055a4", "#ffffff", "#ef4135"],
+      ["v", "#009246", "#ffffff", "#ce2b37"],
+      ["h", "#ce1126", "#ffffff"],
+      ["h", "#000000", "#dd0000", "#ffce00"],
+      ["v", "#0055a4", "#ffffff", "#ef4135"],
+      ["h", "#ce1126", "#ffffff"]
+     ],
+     pm = Mat("#e8e8e6", {
+      roughness: .4,
+      metalness: .5
+     });
+    MP.forEach((p, k) => {
+     const z0 = zV(p),
+      pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .08, 9, 8), pm);
+     pole.position.set(p[0], z0 + 4.5, p[1]), pole.castShadow = !0, G.add(pole);
+     const f = FL[k],
+      key = "flagMC" + f.join("");
+     TEX[key] || (TEX[key] = canvasTex(64, 128, (g, w, h) => {
+      const n = f.length - 1;
+      for (let q = 0; q < n; q++) g.fillStyle = f[q + 1], f[0] === "h" ? g.fillRect(0, q * h / n, w, h / n + 1) : g.fillRect(q * w / n, 0, w / n + 1, h)
+     }, [1, 1]));
+     const fl = new THREE.Mesh(new THREE.PlaneGeometry(.95, 1.75), new THREE.MeshStandardMaterial({
+      map: TEX[key],
+      roughness: .9,
+      side: THREE.DoubleSide
+     }));
+     fl.position.set(p[0] + .5 * ins, z0 + 8, p[1]), fl.rotation.y = .6, fl.castShadow = !0, G.add(fl)
+    })
+   }
+  }
+  const c0 = at((PA[0] + PB[0]) / 2, PA[1]);
+  return [c0[0], zTop((PA[0] + PB[0]) / 2), c0[1]]
  }
 
  /* El edificio melocotón de la horquilla (foto 145 de noviembre de 2021): siete plantas y ático de enfoscado color melocotón, ventanas
@@ -18728,11 +19316,14 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     c = P[(q + 1) % n];
    ar += a[0] * c[1] - c[0] * a[1], g0 = Math.min(g0, terrainH(a[0], a[1]))
   }
+  /* alturas medidas en la foto 145 con la cámara resuelta (cotas absolutas del juego): forjados de los balcones cada 2,88 m desde
+     20,5 m, cubierta a 36,6 m y ático con pérgola hasta 38,6 m (antes: plantas de 3,1 m desde el terreno y cubierta 3 m más baja) */
   const ccw = ar > 0,
    z0 = g0 - .6,
-   H = Math.max(FB[0] || 0, 28.5),
-   zA = z0 + .6 + 3.2 + 7 * 3.1 + .4,
-   zT = z0 + .6 + H;
+   FPh = 2.88,
+   zS1 = 20.5,
+   zA = Math.max(36.6, z0 + 16),
+   zT = zA + 2;
   TEX.peachW || (TEX.peachW = canvasTex(512, 512, (g, w, h) => {
    /* 3 vanos de 3,4 m × 4 plantas de 3,1 m: enfoscado melocotón, ventana con marco blanco y persiana a medio bajar */
    noiseFill(g, w, h, "#e4bca4", 9);
@@ -18795,8 +19386,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      u: []
     });
     const Lw = Math.hypot(c[0] - a[0], c[1] - a[1]) / tw,
-     v0 = (za - z0 - .6) / 12.4,
-     v1 = (zt - z0 - .6) / 12.4;
+     v0 = (za - zS1) / (4 * FPh),
+     v1 = (zt - zS1) / (4 * FPh);
     B.p.push(a[0], za, a[1], c[0], za, c[1], c[0], zt, c[1], a[0], za, a[1], c[0], zt, c[1], a[0], zt, a[1]), B.u.push(0, v0, Lw, v0, Lw, v1, 0, v0, Lw, v1, 0, v1)
    };
   /* fachadas: la que mira a la horquilla (normal hacia el sur) con balcones en su mitad derecha; el resto, ventanas */
@@ -18812,9 +19403,10 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     ny = (ccw ? -ex : ex) / L,
     south = ny < -.6 && L > 6;
    if (south) {
-    /* mitad izquierda (vista desde la horquilla) con ventanas, mitad derecha con balcones */
-    const m0 = [a[0] + ex * .5, a[1] + ey * .5];
-    wall(a, m0, z0, zA, mB, 10.2), wall(m0, c, z0, zA, mW, 10.2), balF.push([a, m0, nx, ny])
+    /* foto 145: una columna de balcones en cada extremo (37 % y 30 % del frente) y ventanas en medio */
+    const m0 = [a[0] + ex * .3, a[1] + ey * .3],
+     m1 = [a[0] + ex * .63, a[1] + ey * .63];
+    wall(a, m0, z0, zA, mB, 10.2), wall(m0, m1, z0, zA, mW, 10.2), wall(m1, c, z0, zA, mB, 10.2), balF.push([a, m0, nx, ny], [m1, c, nx, ny])
    } else wall(a, c, z0, zA, mW, 10.2);
    /* ático retranqueado 1,5 m con pérgola */
    const r = 1.5,
@@ -18849,7 +19441,14 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }));
    me.receiveShadow = me.castShadow = !0, group.add(me)
   }
-  /* balcones: losa blanca de 1,2 m y toldo de rayas azules y blancas en cada planta de la mitad derecha de la fachada sur */
+  /* caja de la escalera y el ascensor sobre la cubierta, en la parte oeste (foto 145: gris claro, 4,6 m de lado, hasta 44,5 m) */
+  {
+   const tb = new THREE.Mesh(new THREE.BoxGeometry(4.6, 44.5 - zA, 4.6), Mat("#d9d5cc", {
+    roughness: .9
+   }));
+   tb.position.set(349.9, (zA + 44.5) / 2, 398.4), tb.castShadow = tb.receiveShadow = !0, group.add(tb)
+  }
+  /* balcones: losa blanca de 1,2 m y toldo de rayas azules y blancas en cada planta de las dos columnas de balcones de la fachada sur */
   TEX.awnBW || (TEX.awnBW = canvasTex(128, 32, (g, w, h) => {
    for (let x = 0; x < w; x += 16) g.fillStyle = "#2b5ea8", g.fillRect(x, 0, 8, h), g.fillStyle = "#f3f2ee", g.fillRect(x + 8, 0, 8, h);
    g.fillStyle = "rgba(0,0,0,.18)", g.fillRect(0, h - 5, w, 5)
@@ -18865,8 +19464,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   for (const [a, c, nx, ny] of balF) {
    const L = Math.hypot(c[0] - a[0], c[1] - a[1]),
     ang = Math.atan2(c[1] - a[1], c[0] - a[0]);
-   for (let f = 1; f < 8; f++) {
-    const y = z0 + .6 + 3.2 + (f - 1) * 3.1,
+   for (let f = 1; zS1 + (f - 1) * FPh < zA - .5; f++) {
+    const y = zS1 + (f - 1) * FPh,
      mx = (a[0] + c[0]) / 2 + nx * .6,
      my = (a[1] + c[1]) / 2 + ny * .6,
      sl = new THREE.Mesh(new THREE.BoxGeometry(L, .16, 1.2), slabM);
@@ -18874,8 +19473,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     /* toldo inclinado: de 2,6 m sobre el forjado del balcón de arriba, sale 1,1 m y baja 0,7 */
     if ((f * 7) % 3 === 2) continue;
     const ga = new THREE.BufferGeometry,
-     yt = y + 2.75,
-     yb = y + 2.05,
+     yt = y + 2.55,
+     yb = y + 1.9,
      o1 = .05,
      o2 = 1.15,
      p = (t, o, yy) => [a[0] + (c[0] - a[0]) * t + nx * o, yy, a[1] + (c[1] - a[1]) * t + ny * o];
@@ -19073,12 +19672,15 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    pa = Math.round(tr.pit.inS / tr.ds),
    pb = pa + Math.round(tr.pit.len / tr.ds),
    inPit = i => ((i - pa) % N + N) % N < pb - pa,
-   inTun = s0 => (tr.tunnel || []).some(([a, b]) => s0 > a - 20 && s0 < b + 20);
+   inTun = s0 => (tr.tunnel || []).some(([a, b]) => s0 > a - 20 && s0 < b + 20),
+   HP = hairpinMC(),
+   /* la horquilla del Fairmont lleva su decorado a medida (foto 145): ni farolas, ni alcorques con palmeras, ni bancos genéricos */
+   inHP = s0 => HP && Math.abs(((s0 - HP.sA) % tr.L + tr.L * 1.5) % tr.L - tr.L / 2) < 45;
   for (const sd of [1, -1])
    for (let s0 = 5 + rr() * 10; s0 < tr.L; s0 += 3) {
     const i = S.idxAt(tr, s0),
      reach = reachAt(i, sd);
-    if (reach < W + 3.2 || inTun(s0) || sd === PSD() && inPit(i)) continue;
+    if (reach < W + 3.2 || inTun(s0) || inHP(s0) || sd === PSD() && inPit(i)) continue;
     const at = (lat, y) => {
       const p = ptS(s0, sd * lat, 0);
       return [p[0], groundY(i, sd * lat) + (y || 0), p[2], -tr.hd[i] + (sd > 0 ? 0 : Math.PI)]
