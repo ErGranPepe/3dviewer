@@ -8,18 +8,19 @@
   EDGE = HW + KERB,
   WALL = HW + 17;
  const TUNNEL = {
+   /* Mónaco: la parte cubierta de la vía «Boulevard Louis II» (tunnel=yes) de OSM sobre el eje corregido con OSM (antes 1432-1832 sobre el eje del TUM) */
    Monaco: [
-    [1432, 1832]
+    [1444, 1807]
    ]
   },
   TECPRO_ST = {
    Monaco: [
-    [140, 240],
-    [1050, 1130],
-    [1350, 1410],
-    [1975, 2115],
-    [2280, 2335],
-    [2690, 2770]
+    [140, 238],
+    [1052, 1137],
+    [1348, 1407],
+    [1964, 2101],
+    [2266, 2322],
+    [2675, 2756]
    ]
   },
   STREET = {
@@ -31,10 +32,10 @@
   },
   ESCAPE = {
    Monaco: [
-    [130, 235, 11],
-    [1050, 1125, 7],
-    [1975, 2115, 15],
-    [2700, 2760, 5]
+    [130, 233, 11],
+    [1052, 1132, 7],
+    [1964, 2101, 15],
+    [2685, 2746, 5]
    ]
   };
  let STREET_ON = !1;
@@ -747,34 +748,37 @@
   tr.z = a, tr.slope = sl, tr.kv = kv2, tr.zr = Math.max(...a)
  }
 
+ /* inicio, largo, lado (1 = izquierda), distancia real de la calle al eje, rampas de entrada y salida. Recalculado sobre el eje
+    corregido con OSM (dic. 2026): la distancia es la mediana del corte de la normal del eje con la vía de boxes de OSM en el tramo
+    paralelo; donde OSM no trae la vía (Shanghái, Montreal, Albert Park) se corrige con lo que se ha movido el eje en esa recta */
  const PITR = {
-  Sakhir: [5155, 774, -1, 12.5, 104, 128],
+  Sakhir: [5178, 774, -1, 14.4, 104, 128],
   Suzuka: [5497, 895, -1, 14.5, 72, 152],
-  Catalunya: [4157, 1052, -1, 14.1, 52, 164],
-  Spielberg: [3799, 1064, -1, 12, 28, 116],
-  Spa: [6749, 768, -1, 16.7, 24, 84],
-  Zandvoort: [3974, 792, -1, 12.8, 112, 536],
-  Monza: [5509, 740, -1, 16.9, 108, 104],
+  Catalunya: [4181, 1052, -1, 14.2, 52, 164],
+  Spielberg: [3793, 1064, -1, 14.2, 28, 116],
+  Spa: [6761, 768, -1, 15.0, 24, 84],
+  Zandvoort: [3986, 795, -1, 12.8, 112, 536],
+  Monza: [5510, 740, -1, 18.4, 108, 104],
   /* Austin gira a izquierdas y tiene los boxes por dentro, a la IZQUIERDA (la vía «Pit Lane» de OSM lo confirma). La entrada real
      ataja por dentro de la curva 20; aquí la calle sigue a la pista, así que empieza a la salida de esa curva */
-  Austin: [5333, 748, 1, 13.8, 25, 208],
-  MexicoCity: [4009, 803, -1, 17.3, 128, 160],
-  SaoPaulo: [3590, 1719, 1, 21.3, 408, 172],
+  Austin: [5335, 749, 1, 12.7, 25, 208],
+  MexicoCity: [4011, 805, -1, 14.5, 128, 160],
+  SaoPaulo: [3615, 1741, 1, 17.6, 408, 172],
   /* Mónaco: la «Voie des stands» de OSM proyectada sobre la recta de meta (antes se proyectaba sobre el tramo de la piscina, que pasa al
      lado en sentido contrario, y la calle salía de 847 m y arrancaba entre los yates del puerto). Entra tras La Rascasse, 340 m antes
      de meta, y se reincorpora a la recta; la salida real continúa por dentro de Sainte Dévote */
-  Monaco: [2924, 400, -1, 18.2, 40, 80],
+  Monaco: [2911, 403, -1, 18.2, 40, 80],
   /* vías de boxes de OSM proyectadas igual que las anteriores. Donde la entrada real ataja por dentro de una curva cerrada (chicane
      final de Montreal, Club en Silverstone, la última de Yas Marina) la calle empieza a la salida de esa curva: aquí sigue a la pista */
-  Montreal: [3935, 781, 1, 10.4, 18, 76],
-  Silverstone: [5616, 936, -1, 22.8, 100, 158],
-  Budapest: [3849, 1112, -1, 10.4, 71, 242],
-  Shanghai: [5161, 722, -1, 17, 230, 125],
+  Montreal: [3933, 779, 1, 10.9, 18, 76],
+  Silverstone: [5615, 942, -1, 23.3, 100, 158],
+  Budapest: [3849, 1111, -1, 14.8, 71, 242],
+  Shanghai: [5175, 722, -1, 14.4, 230, 125],
   /* Yas Marina: la salida real cruza por un túnel bajo la pista y vuelve por la izquierda; aquí rodea la curva 1 por fuera y se
      incorpora en la recta siguiente */
-  YasMarina: [5116, 660, -1, 13.8, 25, 70],
+  YasMarina: [5143, 658, -1, 15.5, 25, 70],
   /* Albert Park no tiene vía de boxes en los datos: la calle por defecto, adelantada 75 m para que cubra el edificio real */
-  Melbourne: [4930, 505, -1, 16.9, 40, 40]
+  Melbourne: [4933, 506, -1, 18.8, 40, 40]
  };
  /* edificio de boxes real: principio y final de su huella (OSM/Overture) medidos sobre la recta, en metros desde la línea de meta */
  const PITB = {
@@ -8609,8 +8613,8 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
      reconocen por la huella original, antes de encajarla en la acera */
   const MCLM = tr.key === "Monaco" ? [
    [165.3, 187.3, 6974, 27.5, 1, "#f1ebe0"],
-   [220.1, 312.7, 4170, 21.5, 1, "#ecdfc5"],
-   [263.8, 234.1, 7549, 13.5, 1, "#f3ece0"],
+   [220.1, 312.7, 4170, 14.5, 1, "#efe2c2"],
+   [263.8, 234.1, 7549, 21.5, 1, "#ecdfc5"],
    [-404.5, -641.6, 6844, 17.5, 1, "#ead9b8"]
   ] : [];
   if (MCLM.length)
@@ -11733,11 +11737,12 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
    ldepth
   }
  }
+ /* tree_pine es el pino piñonero (copa plana en sombrilla) de Mónaco, Montmeló o Suzuka: el pino 3D del paquete es una conífera
+    cónica de bosque del norte, así que el piñonero se queda con su imagen (en las fotos de Mónaco no hay un solo abeto) */
  const T3MAP = {
   tree_decid: ["oak_m", "oak_l"],
   tree_decid2: ["ash_m", "oak_l"],
   tree_decid3: ["aspen_m", "ash_m"],
-  tree_pine: ["pine_m", "pine_l"],
   tree_conifer: ["pine_l", "pine_m"],
   tree_conifer2: ["pine_m", "pine_l"],
   tree_bush: ["bush_1", "bush_2"]
@@ -15314,20 +15319,18 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh
     cols.forEach((p, k) => {
      M4.makeTranslation(p[0], p[1], p[2]), im.setMatrixAt(k, M4)
     }), im.castShadow = !0, group.add(im);
+    /* testeros del hotel: pared vertical de lado a lado en cada extremo. Antes eran un ribbon con latA≠latB y yB, que hace la
+       sección inclinada (de abajo por dentro a arriba por el mar): una losa en diagonal que cruzaba la fachada (foto 179) */
     for (const ii of [i0 - 6, iH]) {
-     const g = ribbon({
-      latA: inn,
-      latB: out,
-      y: yb,
-      yB: yt,
-      i0: ii,
-      i1: ii + 1,
-      sub: 1,
-      uvLen: 24
-     });
-     group.add(Object.assign(new THREE.Mesh(g, fm), {
-      castShadow: !0
-     }))
+     const a = pt(ii, inn, 0),
+      b = pt(ii, out, 0),
+      wE = Math.abs(out - inn) / 24,
+      g = new THREE.BufferGeometry;
+     g.setAttribute("position", new THREE.Float32BufferAttribute([a[0], a[1] + yb, a[2], b[0], b[1] + yb, b[2], b[0], b[1] + yt, b[2], a[0], a[1] + yt, a[2]], 3)),
+      g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, wE, 0, wE, floors / 4, 0, floors / 4], 2)), g.setIndex([0, 1, 2, 0, 2, 3]), g.computeVertexNormals(),
+      group.add(Object.assign(new THREE.Mesh(g, fm), {
+       castShadow: !0
+      }))
     }
    } catch (e) {
     console.warn("hotel", e)
@@ -17806,7 +17809,9 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   }
   try {
    /* el Casino de Montecarlo desde la plaza: las dos torres de las esquinas con su cupulín y la cúpula de cobre del atrio (la huella
-      de OSM solo da la planta, a 21,5 m de altura). Coordenadas locales de la fachada que da a la plaza, medidas sobre la huella */
+      de OSM solo da la planta, a 21,5 m de altura). Coordenadas locales de la fachada que da a la plaza: el lado noroeste de la
+      huella 161769674 (la del nodo «Casino de Monte Carlo»), vértices 38 a 43. Antes estaban sobre el Café de Paris (huella
+      157719654), que es el edificio de al lado: así lo enseña la foto de la plaza tomada desde el Hôtel de Paris */
    const stoneM = Mat("#e9dcc0", {
      roughness: .8
     }),
@@ -17815,13 +17820,13 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      metalness: .35
     }),
     TW = [
-     [192.6, 296.4],
-     [230, 261.9]
+     [209, 207.6],
+     [231.3, 237.1]
     ],
     base = Math.min(...TW.map(([x, y]) => terrainH(x, y))) - .4;
    for (const [x, y] of TW) {
     const t = new THREE.Mesh(new THREE.BoxGeometry(7.2, 13.5, 7.2), stoneM);
-    t.position.set(x, base + 20 + 6.75, y), t.rotation.y = Math.atan2(40.7, 44), t.castShadow = t.receiveShadow = !0, group.add(t);
+    t.position.set(x, base + 20 + 6.75, y), t.rotation.y = Math.atan2(-35.9, 27.1), t.castShadow = t.receiveShadow = !0, group.add(t);
     const cor = new THREE.Mesh(new THREE.BoxGeometry(8, .5, 8), stoneM);
     cor.position.set(x, base + 33.6, y), cor.rotation.y = t.rotation.y, group.add(cor);
     const dm = new THREE.Mesh(new THREE.SphereGeometry(3.7, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), roofM2);
@@ -17829,8 +17834,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     const sp = new THREE.Mesh(new THREE.CylinderGeometry(.08, .35, 3.2, 8), roofM2);
     sp.position.set(x, base + 40.4, y), group.add(sp)
    }
-   const mx = 218,
-    mz = 286.5,
+   const mx = 226.5,
+    mz = 217.5,
     drum = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 4.5, 28), stoneM);
    drum.position.set(mx, base + 21.5 + 2.25, mz), drum.castShadow = !0, group.add(drum);
    const big = new THREE.Mesh(new THREE.SphereGeometry(8.4, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), roofM2);
@@ -17839,6 +17844,116 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    lan.position.set(mx, base + 26 + 8.4 * 1.15 + 1.2, mz), group.add(lan), R.__casino = [base, mx, mz]
   } catch (e) {
    console.warn("casino", e)
+  }
+  try {
+   /* Café de Paris (foto de la plaza desde el Hôtel de Paris): la entrada con la gran marquesina de hierro verde y abanico de
+      cristal en arco en la esquina suroeste, la terraza corrida con toldos blancos sobre pilares verdes y frente bajo de cristal,
+      jardineras de piedra con flores a pie de calle y banderas de Mónaco en el tejado. Lado suroeste de su huella (vértices 25 → 24) */
+   const A = [230.8, 255.9],
+    B = [195.5, 281.2],
+    LF = Math.hypot(B[0] - A[0], B[1] - A[1]),
+    dx = (B[0] - A[0]) / LF,
+    dy = (B[1] - A[1]) / LF,
+    ox = -dy,
+    oy = dx,
+    at = (s, o) => [A[0] + dx * s * LF + ox * o, A[1] + dy * s * LF + oy * o],
+    ry = Math.atan2(-dy, dx),
+    ironM = Mat("#1f4a3a", {
+     roughness: .5,
+     metalness: .4
+    }),
+    glassM = new THREE.MeshStandardMaterial({
+     color: "#b9d4cc",
+     roughness: .1,
+     metalness: .2,
+     transparent: !0,
+     opacity: .35,
+     side: THREE.DoubleSide,
+     depthWrite: !1
+    }),
+    canvasM = Mat("#f4f1e8", {
+     roughness: .9
+    }),
+    stoneP = Mat("#ddd2bb", {
+     roughness: .85
+    }),
+    leafM = Mat("#2f5a2c", {
+     roughness: .9
+    }),
+    flowM = Mat("#d8456b", {
+     roughness: .8
+    }),
+    add = (geo, mat, x, y, z, rot) => {
+     const m = new THREE.Mesh(geo, mat);
+     return m.position.set(x, y, z), m.rotation.y = rot == null ? ry : rot, m.castShadow = !0, m.receiveShadow = !0, group.add(m), m
+    },
+    [ex, ey] = at(.614, 1.4),
+    g0 = terrainH(ex, ey);
+   /* la marquesina: dos pilares, el arco y el abanico de cristal */
+   for (const sg of [-1, 1]) {
+    const [px, py] = at(.614 + sg * 3.4 / LF, 1.4);
+    add(new THREE.CylinderGeometry(.16, .2, 6.2, 10), ironM, px, terrainH(px, py) + 3.1, py)
+   }
+   const arc = add(new THREE.TorusGeometry(3.4, .15, 8, 28, Math.PI), ironM, ex, g0 + 6.2, ey);
+   add(new THREE.CircleGeometry(3.3, 28, 0, Math.PI), glassM, ex, g0 + 6.2, ey).castShadow = !1;
+   for (let k = 1; k < 8; k++) {
+    const a = k / 8 * Math.PI,
+     r = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 3.3, 5), ironM);
+    r.position.set(Math.cos(a) * 1.65, Math.sin(a) * 1.65, 0), r.rotation.z = a - Math.PI / 2, arc.add(r)
+   }
+   const vis = add(new THREE.BoxGeometry(7.4, .1, 2.6), glassM, ...((p => [p[0], g0 + 4.6, p[1]])(at(.614, 2.3))));
+   vis.rotation.order = "YXZ", vis.rotation.x = -.12, vis.castShadow = !1;
+   /* la terraza: de la entrada hacia el Casino, y 10 m más allá de la esquina */
+   const s0 = .56,
+    s1 = -10 / LF,
+    nB = Math.round((s0 - s1) * LF / 4.6);
+   for (let k = 0; k <= nB; k++) {
+    const s = s0 + (s1 - s0) * k / nB,
+     [px, py] = at(s, 5.6),
+     gy = terrainH(px, py);
+    add(new THREE.CylinderGeometry(.09, .09, 3.1, 8), ironM, px, gy + 1.55, py);
+    if (k < nB) {
+     const sm = s0 + (s1 - s0) * (k + .5) / nB,
+      [qx, qy] = at(sm, 3),
+      [fx, fy] = at(sm, 5.6),
+      gq = terrainH(qx, qy),
+      len = 4.6;
+     const roof = add(new THREE.BoxGeometry(len, .08, 5.4), canvasM, qx, gq + 3.55, qy);
+     roof.rotation.order = "YXZ", roof.rotation.x = .16;
+     add(new THREE.BoxGeometry(len, .55, .05), canvasM, fx, gq + 2.95, fy);
+     add(new THREE.BoxGeometry(len, 1, .04), glassM, fx, gq + .5, fy).castShadow = !1;
+     add(new THREE.BoxGeometry(len, .1, .1), ironM, fx, gq + 1.02, fy);
+     /* jardinera de piedra con flores delante de cada tramo */
+     const [jx, jy] = at(sm, 7.6),
+      gj = terrainH(jx, jy);
+     add(new THREE.BoxGeometry(1.9, .75, .95), stoneP, jx, gj + .375, jy);
+     const bu = add(new THREE.SphereGeometry(.62, 10, 7), leafM, jx, gj + 1.05, jy);
+     bu.scale.set(1.35, .75, .7);
+     const fl = add(new THREE.SphereGeometry(.35, 8, 5), flowM, jx + dx * .55, gj + .95, jy + dy * .55);
+     fl.scale.set(1.2, .5, 1)
+    }
+   }
+   /* banderas de Mónaco (roja arriba, blanca abajo) en el tejado, sobre la esquina de la entrada */
+   const redM = Mat("#ce1126", {
+     roughness: .8,
+     side: THREE.DoubleSide
+    }),
+    whM = Mat("#f4f4f2", {
+     roughness: .8,
+     side: THREE.DoubleSide
+    }),
+    gr = Math.min(terrainH(...A), terrainH(...B), g0) + 14.5;
+   for (let k = 0; k < 4; k++) {
+    const [px, py] = at(.69 + k * .045, -2.5);
+    add(new THREE.CylinderGeometry(.05, .06, 4.2, 6), ironM, px, gr + 2.1, py);
+    const fx = px + dx * .65,
+     fy = py + dy * .65;
+    add(new THREE.PlaneGeometry(1.3, .42), redM, fx, gr + 3.85, fy).castShadow = !1;
+    add(new THREE.PlaneGeometry(1.3, .42), whM, fx, gr + 3.43, fy).castShadow = !1
+   }
+   R.__cafeParis = [ex, ey, g0]
+  } catch (e) {
+   console.warn("café de paris", e)
   }
   try {
    /* capilla de Santa Devota (foto de 2009 desde la curva): fachada crema de 1870 con frontón, puerta en arco, ventanal y
