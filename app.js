@@ -6720,6 +6720,50 @@ void main(){
   return tr._peach = F
  }
 
+ /* Mónaco: el Casino de Montecarlo (huella OSM 161769674 de 46 vértices, centro 263,8 234,1): se construye a medida (buildCasinoMC) */
+ function casinoFoot() {
+  if (!tr || tr.key !== "Monaco" || !WD || !WD.b) return null;
+  if (tr._casF !== void 0) return tr._casF;
+  let F = null;
+  for (const b of WD.b) {
+   const n = b.length - 3 >> 1;
+   if (n < 40 || n > 52) continue;
+   let cx = 0,
+    cy = 0;
+   for (let q = 0; q < n; q++) cx += b[3 + q * 2] * .1, cy += b[4 + q * 2] * .1;
+   if (Math.abs(cx / n - 263.8) < 3 && Math.abs(cy / n - 234.1) < 3) {
+    F = b;
+    break
+   }
+  }
+  return tr._casF = F
+ }
+
+ /* Mónaco: el Café de Paris (huella OSM 157719654, la del edificio nuevo de 2023; centro 220,1 312,7): se construye a medida */
+ function cafeParisFoot() {
+  if (!tr || tr.key !== "Monaco" || !WD || !WD.b) return null;
+  if (tr._cafF !== void 0) return tr._cafF;
+  let F = null;
+  for (const b of WD.b) {
+   const n = b.length - 3 >> 1;
+   if (n < 30 || n > 46) continue;
+   let cx = 0,
+    cy = 0;
+   for (let q = 0; q < n; q++) cx += b[3 + q * 2] * .1, cy += b[4 + q * 2] * .1;
+   if (Math.abs(cx / n - 220.1) < 3 && Math.abs(cy / n - 312.7) < 3) {
+    F = b;
+    break
+   }
+  }
+  return tr._cafF = F
+ }
+
+ /* mobiliario de un día normal que la ciudad retira para el Gran Premio (bolardos junto al bordillo): en el juego no se ve; solo se
+    enseña al quitar el montaje de carrera (R3D.__raceSetup(false)) para comparar con fotos hechas fuera del fin de semana de carrera */
+ function civilTag(o) {
+  return o && (o.userData.civil = 1, o.visible = !1), o
+ }
+
  function trackNear(x, y) {
   let bd = 1e18,
    bi = 0;
@@ -8710,10 +8754,12 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
     m && (b.mcL = m)
    }
   const fairB = fairmontFoot(),
-   peachB = peachFoot();
+   peachB = peachFoot(),
+   casB = casinoFoot(),
+   cafB = cafeParisFoot();
   for (const b of WD.b) {
    const n = b.length - 3 >> 1;
-   if (n < 3 || b === fairB || b === peachB) continue;
+   if (n < 3 || b === fairB || b === peachB || b === casB || b === cafB) continue;
    let near = 1e9,
     bad = !1;
    for (let q = 0; q < n; q++) {
@@ -9051,8 +9097,17 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
    let mcL = null;
    if (tr.key === "Monaco" && mh < .1) {
     mcL = b.mcL || null;
-    if (mcL) h = mcL[3];
-    else if (h === 7) {
+    if (mcL) {
+     /* la altura de un monumento se mide desde la calle de la pista (la plaza): la cornisa queda a esa altura sobre la plaza aunque
+        algún vértice del lado del mar caiga más abajo (ese tramo de muro hace de basamento) */
+     let gx = gmin,
+      dn = 1e9;
+     for (const [x, y] of P) {
+      const d = trackNear(x, y)[2];
+      d < dn && (dn = d, gx = terrainH(x, y))
+     }
+     h = mcL[3] + Math.max(0, gx - gmin)
+    } else if (h === 7) {
      const u = rnd(),
       fl = area < 45 ? 1 + (u * 2 | 0) : area < 140 ? 3 + (u * 4 | 0) : area < 450 ? 5 + (u * 6 | 0) : area < 1500 ? 7 + (u * 7 | 0) : 8 + (u * 8 | 0),
       rock = Math.hypot(cx + 404, cy + 642) < 330;
@@ -10016,7 +10071,7 @@ gl_FragColor.a*=smoothstep(58.0,95.0,distance(vWp.xz,uFoc.xz));`)
   R.__raceSetup = on => {
    let n = 0;
    return scene.traverse(o => {
-    o.userData && o.userData.race && (o.visible = !!on, n++)
+    o.userData && o.userData.race && (o.visible = !!on, n++), o.userData && o.userData.civil && (o.visible = !on)
    }), n
   }, R.__luAt = (x, y) => [wdLu(x, y), terrainD(x, y), +terrainH(x, y).toFixed(1), forestMask(x, y, terrainD(x, y)).toFixed(2)], R.__dbgW = {
    w: WD.w && WD.w.length,
@@ -10305,6 +10360,77 @@ gl_FragColor.a*=smoothstep(58.0,95.0,distance(vWp.xz,uFoc.xz));`)
      }
    }
    R.__capN = capN
+  }
+  if (WD && WD.b && tr.key === "Monaco") {
+   /* la meseta de la plaza del Casino. El modelo de elevación (30 m, suavizado) convierte el acantilado en una cuesta que empieza en la
+      plaza: el suelo bajo el Casino caía de 40 a 12 m, su azotea quedaba 6 m POR DEBAJO de la plaza y las torres flotaban encima. El
+      Casino, el Café de Paris y el Hôtel de Paris están sobre una plataforma a la cota de la plaza: bajo sus huellas (y una celda
+      alrededor) el suelo sube a esa cota, y el desnivel queda en el borde del lado del mar, como el muro de las terrazas */
+   const PL = [
+     [263.8, 234.1, 7549],
+     [220.1, 312.7, 4170],
+     [165.3, 187.3, 6974]
+    ],
+    M = step * 1.45;
+   let nP = 0;
+   for (const b of WD.b) {
+    const n = b.length - 3 >> 1;
+    if (n < 8 || b[0] > 12 || b[2] >= 3) continue;
+    const P = [];
+    let cx = 0,
+     cy = 0,
+     a = 0;
+    for (let q = 0; q < n; q++) {
+     const x = b[3 + q * 2] * .1,
+      y = b[4 + q * 2] * .1,
+      q2 = (q + 1) % n;
+     P.push([x, y]), cx += x, cy += y, a += x * b[4 + q2 * 2] * .1 - b[3 + q2 * 2] * .1 * y
+    }
+    cx /= n, cy /= n, a = Math.abs(a) / 2;
+    if (!PL.some(m => Math.hypot(m[0] - cx, m[1] - cy) < 9 && Math.abs(a / m[2] - 1) < .2)) continue;
+    /* cota de la plataforma: la de la calle en el punto de la pista más cercano a la huella */
+    let bd = 1e18,
+     lev = 0,
+     xa = 1e9,
+     xb = -1e9,
+     ya = 1e9,
+     yb = -1e9;
+    for (const [x, y] of P) {
+     xa = Math.min(xa, x), xb = Math.max(xb, x), ya = Math.min(ya, y), yb = Math.max(yb, y);
+     for (let i = 0; i < tr.N; i++) {
+      const d2 = (x - tr.x[i]) ** 2 + (y - tr.y[i]) ** 2;
+      d2 < bd && (bd = d2, lev = tr.z[i] - .45)
+     }
+    }
+    for (let r = Math.max(0, Math.floor((ya - M - y0) / step)); r <= Math.min(ny - 1, Math.ceil((yb + M - y0) / step)); r++)
+     for (let c = Math.max(0, Math.floor((xa - M - x0) / step)); c <= Math.min(nx - 1, Math.ceil((xb + M - x0) / step)); c++) {
+      const k = r * nx + c;
+      if (dist[k] < S.WALL + 6 || hs[k] >= lev) continue;
+      const x = x0 + c * step,
+       y = y0 + r * step;
+      let ins = !1,
+       dm = 1e9;
+      for (let q = 0, j = n - 1; q < n; j = q++) {
+       const [ax, ay] = P[q], [bx, by] = P[j];
+       ay > y != by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax && (ins = !ins);
+       const ex = bx - ax,
+        ey = by - ay,
+        t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
+       dm = Math.min(dm, Math.hypot(x - ax - ex * t, y - ay - ey * t))
+      }
+      if (!ins && dm > M) continue;
+      /* junto a una calle más baja (la bajada a Mirabeau) la plataforma no levanta un talud sobre la acera */
+      let b2 = 1e18,
+       zt = lev;
+      for (let i = 0; i < tr.N; i++) {
+       const d2 = (x - tr.x[i]) ** 2 + (y - tr.y[i]) ** 2;
+       d2 < b2 && (b2 = d2, zt = tr.z[i])
+      }
+      const top = Math.min(lev, zt - .45 + .35 * Math.max(0, Math.sqrt(b2) - S.WALL - 3));
+      top > hs[k] && (hs[k] = top, nP++)
+     }
+   }
+   R.__mcPlat = nP
   }
   /* lagos y estanques de OSM: se excava el vaso para que el agua se vea con su orilla (antes quedaba enterrada bajo el relieve) */
   if (WD && WD.w && !(WD.sat && WD.satTex)) {
@@ -17780,6 +17906,12 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   /* Mónaco: la explanada del Fairmont junto a la horquilla va a medida (buildHairpin145): sin árboles de ladera ni la casa genérica
      que salía en la huella de la marquesina */
   hairpinMC() && clearBoxes.push([384, 349, 0, 23, 24], [370, 380, 0, 11, 7], [382.6, 383.6, 0, 1.2, 1.4]);
+  /* plaza del Casino: desde 2020 el centro es una explanada pavimentada con el estanque redondo, sin los pinos que el reparto de árboles
+     de «parque» ponía delante del Casino y del Café de Paris */
+  tr.key === "Monaco" && clearBoxes.push([182, 252, 0, 19, 17]);
+  /* y dentro de las huellas del Casino y del Café de Paris (se construyen a medida y no marcan la rejilla de edificios): sin árboles,
+     que asomaban por encima de las cubiertas. Recuadros girados con la fachada de la plaza (36,9° respecto al norte) */
+  casinoFoot() && clearBoxes.push([244.2, 214.9, .9273, 39, 29.6], [290.8, 280, .9273, 41, 21]), cafeParisFoot() && clearBoxes.push([222.2, 300.2, .9273, 31, 34]);
   if (tr.street && tr.pit.gA != null && tr.pit.gB != null) {
    /* en la ciudad se reserva solo lo que ocupan de verdad la calle de boxes y los garajes (hasta 16 m detrás de ellos): en Mónaco,
       justo detrás está la piscina del Stade Nautique, que la reserva genérica (52 m de ancho y 40 m más larga) borraba */
@@ -18349,6 +18481,389 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   }
  }
 
+ /* Mónaco: el Casino de Montecarlo a medida, sobre su huella de OSM (161769674, 46 vértices). Medidas sacadas de la planta y de las
+    fotos de la plaza (Commons «Place du Casino (50326749996)» y «Curva do Cassino»):
+    - s corre por la fachada de la plaza (vértices 38 → 43, 44,9 m) hacia el noreste y t hacia dentro (sureste);
+    - cuerpo de entrada (s 0–45, t –1,8–13,5): dos plantas, cornisa a 15,5 m, antecuerpo central de 20,5 m con la marquesina, dos torres
+      del reloj a los lados del eje (cúpula imperial de piedra con corona, 26 m), torrecillas, cupulines y tejados de cobre verde;
+    - salas de juego a lo largo de la Allée François Blanc (s 45–150): planta alta de arcos (cornisa a 10 m), cubierta de cobre con
+      linterna acristalada y, a 26 m del cuerpo de entrada, el pabellón de la cúpula imperial (20 m);
+    - Salle Garnier al fondo (t 36–57,5), con la fachada al mar entre dos torres: el vértice geodésico del IGN del pararrayos de la
+      torre suroeste está a 79,54 m, unos 36 m sobre la plaza */
+ function buildCasinoMC(group) {
+  const FB = casinoFoot();
+  if (!FB) return null;
+  const n = FB.length - 3 >> 1;
+  if (n !== 46) return null;
+  const P = [];
+  for (let q = 0; q < n; q++) P.push([FB[3 + q * 2] * .1, FB[4 + q * 2] * .1]);
+  const O = P[38].slice(),
+   ux = .6,
+   uz = .8,
+   vx = .8,
+   vz = -.6,
+   W = (s, t) => [O[0] + s * ux + t * vx, O[1] + s * uz + t * vz],
+   ry = Math.atan2(-uz, ux);
+  /* la esquina oeste pisa la acera de la pista: se retira hasta su borde, como el resto de las fachadas de la ciudad */
+  for (const p of P) {
+   const r = trackNear(p[0], p[1]),
+    lim = S.WALL + 2;
+   if (r[2] < lim) {
+    const dx = p[0] - r[0],
+     dy = p[1] - r[1],
+     dl = Math.hypot(dx, dy) || 1;
+    p[0] = r[0] + dx / dl * lim, p[1] = r[1] + dy / dl * lim
+   }
+  }
+  let G = -1e9;
+  for (const q of [39, 40, 41, 42, 43]) G = Math.max(G, terrainH(P[q][0], P[q][1]));
+  G -= .15;
+  const HF = 10,
+   HM = 15.5,
+   HO = 17,
+   arch = (g, cx, rw, ys, yb, w) => {
+    /* vano de medio punto: recercado claro, vidriera oscura con reflejo y carpintería */
+    const path = r => {
+     g.beginPath(), g.moveTo(cx - r, yb), g.lineTo(cx - r, ys), g.arc(cx, ys, r, Math.PI, 0), g.lineTo(cx + r, yb), g.closePath()
+    };
+    g.fillStyle = "#f7f0df", path(rw + w * .035), g.fill(), g.fillStyle = "#27303a", path(rw), g.fill();
+    const gr = g.createLinearGradient(0, ys - rw, 0, yb);
+    gr.addColorStop(0, "rgba(160,190,210,.55)"), gr.addColorStop(1, "rgba(70,90,105,.12)"), g.fillStyle = gr, path(rw), g.fill();
+    g.strokeStyle = "#e7dfcc", g.lineWidth = Math.max(2, w * .012), g.beginPath();
+    for (const k of [-.5, 0, .5]) g.moveTo(cx + k * rw, ys), g.lineTo(cx + k * rw, yb);
+    g.moveTo(cx - rw, ys), g.lineTo(cx + rw, ys), g.moveTo(cx - rw, (ys + yb) / 2), g.lineTo(cx + rw, (ys + yb) / 2);
+    for (const a of [.25, .5, .75]) g.moveTo(cx, ys), g.lineTo(cx - Math.cos(a * Math.PI) * rw, ys - Math.sin(a * Math.PI) * rw);
+    g.stroke(), g.strokeStyle = "rgba(90,70,40,.35)", g.lineWidth = 2, path(rw + w * .035), g.stroke()
+   },
+   top = (g, w, h, k) => {
+    /* entablamento con su sombra y balaustrada de piedra */
+    g.fillStyle = "#f4ecd9", g.fillRect(0, h * k, w, h * k * .55), g.fillStyle = "rgba(0,0,0,.25)", g.fillRect(0, h * k * 1.55, w, 4), g.fillStyle = "#d8ccb0", g.fillRect(0, h * k * 1.55 + 4, w, 3);
+    g.fillStyle = "#efe6d0", g.fillRect(0, 0, w, h * k), g.fillStyle = "rgba(70,58,40,.4)";
+    for (let x = 5; x < w; x += 13) g.fillRect(x, h * k * .22, 6, h * k * .6);
+    g.fillStyle = "#faf4e4", g.fillRect(0, 0, w, h * k * .18), g.fillRect(0, h * k * .84, w, h * k * .16)
+   },
+   pil = (g, w, y0, y1) => {
+    for (const x of [0, w * .9]) g.fillStyle = "#f3ead6", g.fillRect(x, y0, w * .1, y1 - y0), g.fillStyle = "rgba(0,0,0,.16)", g.fillRect(x + w * .1 - 3, y0, 3, y1 - y0), g.fillStyle = "#d6c9ab", g.fillRect(x, y0, w * .1, 6), g.fillRect(x, y1 - 8, w * .1, 8)
+   };
+  TEX.casF1 || (TEX.casF1 = canvasTex(256, 384, (g, w, h) => {
+   /* un vano de 6,5 × 10 m de las salas de juego: gran arco acristalado entre pilastras, entablamento y balaustrada */
+   noiseFill(g, w, h, "#eadfc6", 8), g.fillStyle = "#d9cdb2", g.fillRect(0, h * .94, w, h * .06), pil(g, w, h * .2, h * .94), arch(g, w / 2, w * .27, h * .47, h * .94, w), top(g, w, h, .125)
+  }, [1, 1]));
+  TEX.casF2 || (TEX.casF2 = canvasTex(256, 512, (g, w, h) => {
+   /* un vano de 5,7 × 15,5 m del cuerpo de entrada y de la Salle Garnier: arco abajo, imposta, balcón con ventana alta y frontón, y coronación */
+   noiseFill(g, w, h, "#eadfc6", 8), g.fillStyle = "#d9cdb2", g.fillRect(0, h * .96, w, h * .04), pil(g, w, h * .13, h * .96), arch(g, w / 2, w * .25, h * .72, h * .96, w);
+   g.fillStyle = "#f4ecd9", g.fillRect(0, h * .535, w, h * .03), g.fillStyle = "rgba(0,0,0,.2)", g.fillRect(0, h * .565, w, 3);
+   const x0 = w * .3,
+    x1 = w * .7,
+    y0 = h * .2,
+    y1 = h * .5;
+   g.fillStyle = "#f7f0df", g.fillRect(x0 - 9, y0 - 9, x1 - x0 + 18, y1 - y0 + 9), g.beginPath(), g.moveTo(x0 - 16, y0 - 9), g.lineTo(w / 2, y0 - 34), g.lineTo(x1 + 16, y0 - 9), g.closePath(), g.fill();
+   g.fillStyle = "#27303a", g.fillRect(x0, y0, x1 - x0, y1 - y0);
+   const gr = g.createLinearGradient(0, y0, 0, y1);
+   gr.addColorStop(0, "rgba(160,190,210,.5)"), gr.addColorStop(1, "rgba(70,90,105,.1)"), g.fillStyle = gr, g.fillRect(x0, y0, x1 - x0, y1 - y0);
+   g.strokeStyle = "#e7dfcc", g.lineWidth = 3, g.beginPath(), g.moveTo(w / 2, y0), g.lineTo(w / 2, y1), g.moveTo(x0, y0 + (y1 - y0) * .3), g.lineTo(x1, y0 + (y1 - y0) * .3), g.stroke();
+   g.fillStyle = "#efe6d0", g.fillRect(x0 - 22, y1 - h * .045, x1 - x0 + 44, h * .045 + 6), g.fillStyle = "rgba(70,58,40,.4)";
+   for (let x = x0 - 18; x < x1 + 18; x += 11) g.fillRect(x, y1 - h * .036, 5, h * .03);
+   top(g, w, h, .085)
+  }, [1, 1]));
+  /* paños ciegos (los tramos cortos de la huella: chaflanes, retranqueos, rotondas) con el mismo zócalo y la misma coronación */
+  TEX.casF0 || (TEX.casF0 = canvasTex(64, 384, (g, w, h) => {
+   noiseFill(g, w, h, "#eadfc6", 8), g.fillStyle = "#d9cdb2", g.fillRect(0, h * .94, w, h * .06), top(g, w, h, .125)
+  }, [1, 1]));
+  TEX.casF0b || (TEX.casF0b = canvasTex(64, 512, (g, w, h) => {
+   noiseFill(g, w, h, "#eadfc6", 8), g.fillStyle = "#d9cdb2", g.fillRect(0, h * .96, w, h * .04), g.fillStyle = "#f4ecd9", g.fillRect(0, h * .535, w, h * .03), g.fillStyle = "rgba(0,0,0,.2)", g.fillRect(0, h * .565, w, 3), top(g, w, h, .085)
+  }, [1, 1]));
+  const stone = Mat("#eadfc6", {
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   stoneD = Mat("#cfc2a3", {
+    roughness: .92,
+    side: THREE.DoubleSide
+   }),
+   copper = Mat("#8fbfa8", {
+    roughness: .6,
+    metalness: .15,
+    side: THREE.DoubleSide
+   }),
+   slate = Mat("#38414a", {
+    roughness: .35,
+    metalness: .4,
+    side: THREE.DoubleSide
+   }),
+   roofF = Mat("#cbc2b0", {
+    roughness: .95,
+    side: THREE.DoubleSide
+   }),
+   dial = Mat("#f6f3e8", {
+    roughness: .5
+   }),
+   iron = Mat("#24463a", {
+    roughness: .5,
+    metalness: .5
+   }),
+   glass = new THREE.MeshStandardMaterial({
+    color: "#dfe8e4",
+    roughness: .15,
+    metalness: .1,
+    transparent: !0,
+    opacity: .5,
+    side: THREE.DoubleSide
+   }),
+   m1 = new THREE.MeshStandardMaterial({
+    map: TEX.casF1,
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   m2 = new THREE.MeshStandardMaterial({
+    map: TEX.casF2,
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   m0 = new THREE.MeshStandardMaterial({
+    map: TEX.casF0,
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   m0b = new THREE.MeshStandardMaterial({
+    map: TEX.casF0b,
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   bufs = new Map,
+   wall = (a, c, za, zt, m, tw) => {
+    let B = bufs.get(m);
+    B || bufs.set(m, B = {
+     p: [],
+     u: []
+    });
+    /* número entero de vanos por paño */
+    const Lw = Math.max(1, Math.round(Math.hypot(c[0] - a[0], c[1] - a[1]) / tw));
+    B.p.push(a[0], za, a[1], c[0], za, c[1], c[0], zt, c[1], a[0], za, a[1], c[0], zt, c[1], a[0], zt, a[1]), B.u.push(0, 0, Lw, 0, Lw, 1, 0, 0, Lw, 1, 0, 1)
+   },
+   tall = q => q >= 36 && q <= 43 ? HM : q >= 20 && q <= 26 ? HO : HF;
+  for (let q = 0; q < n; q++) {
+   const a = P[q],
+    c = P[(q + 1) % n],
+    L = Math.hypot(c[0] - a[0], c[1] - a[1]);
+   if (L < .05) continue;
+   const H = tall(q),
+    zl = Math.min(terrainH(a[0], a[1]), terrainH(c[0], c[1])) - .6;
+   /* donde el terreno cae (lado del mar), basamento de sillería hasta el suelo */
+   zl < G - .05 && wall(a, c, zl, G, stoneD, 1);
+   wall(a, c, G, G + H, L < 3.5 ? H === HF ? m0 : m0b : H === HF ? m1 : m2, L < 3.5 ? 1.625 : H === HF ? 6.5 : 5.7)
+  }
+  /* testeros de los cuerpos altos sobre la cubierta de las salas */
+  wall(W(-2.3, 13.5), W(44.9, 13.5), G + HF, G + HM, stone, 1), wall(W(44.9, 5.3), W(44.9, 13.5), G + HF, G + HM, stone, 1);
+  wall(W(-3.65, 36), W(46.5, 36), G + HF, G + HO, stone, 1), wall(W(-3.65, 38.6), W(-3.65, 36), G + HF, G + HO, stone, 1), wall(W(46.5, 51.6), W(46.5, 36), G + HF, G + HO, stone, 1);
+  for (const [m, B] of bufs) {
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(B.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(B.u, 2)), g.computeVertexNormals();
+   const me = new THREE.Mesh(g, m);
+   me.castShadow = me.receiveShadow = !0, group.add(me)
+  }
+  const add = (me, cast) => (me.castShadow = cast !== !1, me.receiveShadow = !0, group.add(me), me),
+   cap = (Q, y, m) => {
+    const tri = THREE.ShapeUtils.triangulateShape(Q.map(p => new THREE.Vector2(p[0], p[1])), []),
+     pos = [];
+    for (const t of tri)
+     for (const k of t) pos.push(Q[k][0], y, Q[k][1]);
+    const g = new THREE.BufferGeometry;
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)), g.computeVertexNormals(), add(new THREE.Mesh(g, m))
+   },
+   bx = (s, t, ws, hh, wt, y, m) => {
+    const me = new THREE.Mesh(new THREE.BoxGeometry(ws, hh, wt), m),
+     w = W(s, t);
+    return me.position.set(w[0], y + hh / 2, w[1]), me.rotation.y = ry, add(me)
+   },
+   /* tronco de pirámide de base rectangular (tejados a cuatro aguas y mansardas): base ws × wt, plano alto ws2 × wt2 */
+   fr = (s, t, ws, wt, ws2, wt2, y, hh, m) => {
+    const c = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+     ],
+     B = c.map(([a, b]) => W(s + a * ws / 2, t + b * wt / 2)),
+     T = c.map(([a, b]) => W(s + a * ws2 / 2, t + b * wt2 / 2)),
+     p = [];
+    for (let k = 0; k < 4; k++) {
+     const k2 = (k + 1) % 4;
+     p.push(B[k][0], y, B[k][1], B[k2][0], y, B[k2][1], T[k2][0], y + hh, T[k2][1], B[k][0], y, B[k][1], T[k2][0], y + hh, T[k2][1], T[k][0], y + hh, T[k][1])
+    }
+    p.push(T[0][0], y + hh, T[0][1], T[1][0], y + hh, T[1][1], T[2][0], y + hh, T[2][1], T[0][0], y + hh, T[0][1], T[2][0], y + hh, T[2][1], T[3][0], y + hh, T[3][1]);
+    const g = new THREE.BufferGeometry;
+    return g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)), g.computeVertexNormals(), add(new THREE.Mesh(g, m))
+   },
+   /* cúpula imperial: de planta cuadrada, con las cuatro aristas marcadas */
+   imp = (s, t, side, y, hh, m) => {
+    const r = side / Math.SQRT2,
+     g = new THREE.SphereGeometry(r, 4, 7, Math.PI / 4, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
+    g.computeVertexNormals();
+    const me = new THREE.Mesh(g, m),
+     w = W(s, t);
+    return me.position.set(w[0], y, w[1]), me.scale.set(1, hh / r, 1), me.rotation.y = ry, add(me)
+   },
+   dom = (s, t, r, y, ky, m) => {
+    const me = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), m),
+     w = W(s, t);
+    return me.position.set(w[0], y, w[1]), me.scale.set(1, ky, 1), add(me)
+   },
+   cyl = (s, t, r1, r2, hh, y, m, seg) => {
+    const me = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, hh, seg || 10), m),
+     w = W(s, t);
+    return me.position.set(w[0], y + hh / 2, w[1]), add(me)
+   };
+  cap(P, G + HF, roofF);
+  cap([P[36], P[37], P[38], P[39], P[40], P[41], P[42], P[43], P[44], W(44.9, 13.5), W(-2.3, 13.5)], G + HM, roofF);
+  cap([P[27], P[26], P[25], P[24], P[23], P[22], P[21], P[20], W(46.5, 36), W(-3.65, 36)], G + HO, roofF);
+  /* cuerpo de entrada */
+  const sC = 20.95;
+  fr(4.2, 6.6, 12.6, 13, 6, 4, G + HM + .1, 4.2, copper), fr(38, 6.6, 13.4, 13, 6, 4, G + HM + .1, 4.2, copper);
+  fr(sC, 6, 8.4, 12, 5.4, 5, G + HM + .1, 6.6, copper), bx(sC, 6, 5.4, .9, .25, G + HM + 6.7, copper);
+  for (const sg of [-1, 1]) {
+   const s = sC + sg * 7,
+    t = 1.4;
+   /* torre del reloj: fuste, cornisa, esfera hacia la plaza, cúpula imperial, corona y aguja */
+   bx(s, t, 5.6, 6.6, 5.6, G + HM, stone), bx(s, t, 6.5, .45, 6.5, G + HM + 6.6, stone);
+   for (const [r, m, dt] of [
+     [1.75, stoneD, 2.83],
+     [1.45, dial, 2.87]
+    ]) {
+    const me = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .1, 24), m),
+     w = W(s, t - dt);
+    me.position.set(w[0], G + HM + 3.6, w[1]), me.rotation.order = "YXZ", me.rotation.y = ry, me.rotation.x = Math.PI / 2, add(me, !1)
+   }
+   imp(s, t, 6, G + HM + 7.05, 3.5, stone), cyl(s, t, 1.25, 1.05, .95, G + HM + 10.4, stone, 12), cyl(s, t, .07, .2, 2.4, G + HM + 11.3, slate, 6);
+   /* torrecilla esbelta más afuera y cupulín en la esquina del cuerpo */
+   bx(sC + sg * 12.8, 1.6, 2.6, 5.4, 2.6, G + HM, stone), dom(sC + sg * 12.8, 1.6, 1.55, G + HM + 5.4, 1.25, stone), cyl(sC + sg * 12.8, 1.6, .05, .14, 1.6, G + HM + 7.3, slate, 6);
+   cyl(sC + sg * 20.6, 2.6, 2.5, 2.5, .8, G + HM, stone, 16), dom(sC + sg * 20.6, 2.6, 2.4, G + HM + .8, 1.05, stone)
+  }
+  /* marquesina de hierro y cristal sobre las tres puertas */
+  bx(sC, -3.9, 15, .16, 4.2, G + 5.3, glass).castShadow = !1, bx(sC, -5.95, 15, .34, .16, G + 5.1, iron);
+  for (const k of [-7.3, -2.5, 2.5, 7.3]) cyl(sC + k, -5.9, .09, .11, 5.1, G, iron, 8);
+  /* vidriera del atrio */
+  fr(sC, 24.5, 22, 18, 10, 6, G + HF + .1, 4.6, slate);
+  /* Salle Garnier: gran cubierta de cobre y las dos torres de la fachada al mar */
+  const sO = 21.65;
+  fr(sO, 46, 36, 19, 16, 4, G + HO + .1, 8, copper), bx(sO, 46, 16, .8, .25, G + HO + 8.1, copper);
+  for (const sg of [-1, 1]) {
+   const s = sO + sg * 10.85,
+    t = 52.3;
+   bx(s, t, 7, 9, 7, G + HO, stone), bx(s, t, 7.8, .5, 7.8, G + HO + 9, stone), bx(s, t, 4.6, 3.4, 4.6, G + HO + 9.5, stone);
+   dom(s, t, 2.9, G + HO + 12.9, 1.75, copper), cyl(s, t, .5, .6, 1.2, G + HO + 17.9, stone, 8), cyl(s, t, .06, .18, 2.6, G + HO + 19.1, slate, 6)
+  }
+  /* salas de juego: cubierta de cobre con linterna acristalada, pabellón de la cúpula imperial y cubiertas bajas del noreste */
+  fr(56, 14.2, 20, 17.6, 13, 8.6, G + HF + .1, 5.2, copper), fr(56, 14.2, 13, 8.6, 11.4, 7, G + HF + 5.3, 1.3, slate);
+  bx(71, 10.8, 10.4, 3.4, 10.4, G + HF, stone), bx(71, 10.8, 11.2, .5, 11.2, G + HF + 3.4, stone), imp(71, 10.8, 10.2, G + HF + 3.9, 5.2, stone), cyl(71, 10.8, 2.3, 2.6, 1.1, G + HF + 9.1, stone, 12), cyl(71, 10.8, .07, .2, 1.8, G + HF + 10.2, slate, 6);
+  for (const [s, t, ws, wt] of [
+    [96, 22, 36, 30],
+    [132, 24, 32, 30]
+   ]) fr(s, t, ws, wt, ws - 9, wt - 12, G + HF + .1, 3.6, copper), fr(s, t, ws - 9, wt - 12, ws - 11, wt - 14, G + HF + 3.7, .7, slate);
+  for (const s of [80, 114, 148]) bx(s, 8, 4.6, 2.2, 4.6, G + HF, stone), imp(s, 8, 5, G + HF + 2.2, 2.6, copper), cyl(s, 8, .05, .12, 1.4, G + HF + 4.8, slate, 6);
+  return [+G.toFixed(2), HM, HF, HO]
+ }
+
+
+ /* Mónaco: cuerpo del Café de Paris sobre su huella: dos plantas de grandes vanos de arco acristalados (11 m) con balaustrada, como el
+    edificio de la plaza; antes salía como un bloque de pisos de cinco plantas con balcones y contraventanas. La marquesina de la entrada,
+    la terraza y las banderas se añaden después (buildMonacoLandmarks) */
+ function buildCafeParisMC(group) {
+  const FB = cafeParisFoot();
+  if (!FB || !TEX.casF1) return null;
+  const n = FB.length - 3 >> 1,
+   P = [],
+   lim = S.WALL + 2;
+  for (let q = 0; q < n; q++) P.push([FB[3 + q * 2] * .1, FB[4 + q * 2] * .1]);
+  /* las fachadas que dan a la bajada de Spélugues invaden la acera de la pista: cada paño largo se retira entero lo que haga falta
+     (queda recto, con sus arcos enteros) y los vértices sueltos, hasta el borde de la acera */
+  for (let q = 0; q < n; q++) {
+   const a = P[q],
+    c = P[(q + 1) % n],
+    ex = c[0] - a[0],
+    ey = c[1] - a[1],
+    L = Math.hypot(ex, ey);
+   if (L < 7) continue;
+   let worst = 0,
+    sx = 0,
+    sy = 0;
+   for (let k = 0, m = Math.ceil(L / 3); k <= m; k++) {
+    const x = a[0] + ex * k / m,
+     y = a[1] + ey * k / m,
+     r = trackNear(x, y);
+    lim - r[2] > worst && (worst = lim - r[2], sx = x - r[0], sy = y - r[1])
+   }
+   if (worst > 0) {
+    let nx = ey / L,
+     ny = -ex / L;
+    nx * sx + ny * sy < 0 && (nx = -nx, ny = -ny);
+    for (const p of [a, c]) p[0] += nx * (worst + .1), p[1] += ny * (worst + .1)
+   }
+  }
+  for (const p of P) {
+   const r = trackNear(p[0], p[1]);
+   if (r[2] < lim) {
+    const dx = p[0] - r[0],
+     dy = p[1] - r[1],
+     dl = Math.hypot(dx, dy) || 1;
+    p[0] = r[0] + dx / dl * lim, p[1] = r[1] + dy / dl * lim
+   }
+  }
+  let G = -1e9;
+  for (const p of P) G = Math.max(G, terrainH(p[0], p[1]));
+  G -= .15;
+  const H = 11,
+   m1 = new THREE.MeshStandardMaterial({
+    map: TEX.casF1,
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   m0 = new THREE.MeshStandardMaterial({
+    map: TEX.casF0,
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   stoneD = Mat("#cfc2a3", {
+    roughness: .92,
+    side: THREE.DoubleSide
+   }),
+   bufs = new Map,
+   wall = (a, c, za, zt, m) => {
+    let B = bufs.get(m);
+    B || bufs.set(m, B = {
+     p: [],
+     u: []
+    });
+    const Lw = Math.max(1, Math.round(Math.hypot(c[0] - a[0], c[1] - a[1]) / (m === m0 ? 1.625 : 6.5)));
+    B.p.push(a[0], za, a[1], c[0], za, c[1], c[0], zt, c[1], a[0], za, a[1], c[0], zt, c[1], a[0], zt, a[1]), B.u.push(0, 0, Lw, 0, Lw, 1, 0, 0, Lw, 1, 0, 1)
+   };
+  for (let q = 0; q < n; q++) {
+   const a = P[q],
+    c = P[(q + 1) % n],
+    L = Math.hypot(c[0] - a[0], c[1] - a[1]);
+   if (L < .05) continue;
+   const zl = Math.min(terrainH(a[0], a[1]), terrainH(c[0], c[1])) - .6;
+   zl < G - .05 && wall(a, c, zl, G, stoneD), wall(a, c, G, G + H, L < 3.5 ? m0 : m1)
+  }
+  for (const [m, B] of bufs) {
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(B.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(B.u, 2)), g.computeVertexNormals();
+   const me = new THREE.Mesh(g, m);
+   me.castShadow = me.receiveShadow = !0, group.add(me)
+  }
+  const tri = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []),
+   pos = [];
+  for (const t of tri)
+   for (const k of t) pos.push(P[k][0], G + H, P[k][1]);
+  const g = new THREE.BufferGeometry;
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)), g.computeVertexNormals();
+  const me = new THREE.Mesh(g, Mat("#cbc2b0", {
+   roughness: .95,
+   side: THREE.DoubleSide
+  }));
+  return me.castShadow = me.receiveShadow = !0, group.add(me), [+G.toFixed(2), H]
+ }
+
  /* Mónaco, a partir de fotos: isleta ajardinada en el vértice de la horquilla del Fairmont y paso de cebra a la salida */
  function buildMonacoLandmarks(group) {
   if (R.__devote = null, tr.key !== "Monaco") return;
@@ -18361,40 +18876,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    k > km && (km = k, ia = i)
   }
   try {
-   /* el Casino de Montecarlo desde la plaza: las dos torres de las esquinas con su cupulín y la cúpula de cobre del atrio (la huella
-      de OSM solo da la planta, a 21,5 m de altura). Coordenadas locales de la fachada que da a la plaza: el lado noroeste de la
-      huella 161769674 (la del nodo «Casino de Monte Carlo»), vértices 38 a 43. Antes estaban sobre el Café de Paris (huella
-      157719654), que es el edificio de al lado: así lo enseña la foto de la plaza tomada desde el Hôtel de Paris */
-   const stoneM = Mat("#e9dcc0", {
-     roughness: .8
-    }),
-    roofM2 = Mat("#6f817b", {
-     roughness: .45,
-     metalness: .35
-    }),
-    TW = [
-     [209, 207.6],
-     [231.3, 237.1]
-    ],
-    base = Math.min(...TW.map(([x, y]) => terrainH(x, y))) - .4;
-   for (const [x, y] of TW) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(7.2, 13.5, 7.2), stoneM);
-    t.position.set(x, base + 20 + 6.75, y), t.rotation.y = Math.atan2(-35.9, 27.1), t.castShadow = t.receiveShadow = !0, group.add(t);
-    const cor = new THREE.Mesh(new THREE.BoxGeometry(8, .5, 8), stoneM);
-    cor.position.set(x, base + 33.6, y), cor.rotation.y = t.rotation.y, group.add(cor);
-    const dm = new THREE.Mesh(new THREE.SphereGeometry(3.7, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), roofM2);
-    dm.scale.set(1, 1.35, 1), dm.position.set(x, base + 33.8, y), dm.castShadow = !0, group.add(dm);
-    const sp = new THREE.Mesh(new THREE.CylinderGeometry(.08, .35, 3.2, 8), roofM2);
-    sp.position.set(x, base + 40.4, y), group.add(sp)
-   }
-   const mx = 226.5,
-    mz = 217.5,
-    drum = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 4.5, 28), stoneM);
-   drum.position.set(mx, base + 21.5 + 2.25, mz), drum.castShadow = !0, group.add(drum);
-   const big = new THREE.Mesh(new THREE.SphereGeometry(8.4, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), roofM2);
-   big.scale.set(1, 1.15, 1), big.position.set(mx, base + 26, mz), big.castShadow = !0, group.add(big);
-   const lan = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 3, 12), stoneM);
-   lan.position.set(mx, base + 26 + 8.4 * 1.15 + 1.2, mz), group.add(lan), R.__casino = [base, mx, mz]
+   /* el Casino de Montecarlo, a medida sobre su huella (antes: el bloque genérico con dos torres y una cúpula inventada encima) */
+   R.__casino = buildCasinoMC(group), R.__cafeP = buildCafeParisMC(group)
   } catch (e) {
    console.warn("casino", e)
   }
@@ -18982,7 +19465,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      P.push([w.x, zP(q.u), w.y])
     } const im = new THREE.InstancedMesh(bolG, mIron, P.length),
     M4 = new THREE.Matrix4;
-   P.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, G.add(im)
+   P.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, civilTag(im), G.add(im)
   }
   /* plantas de la jardinera */
   const plantAt = (u, v) => {
@@ -19118,7 +19601,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }
    const im = new THREE.InstancedMesh(bolG, mIron, BP.length),
     M4 = new THREE.Matrix4;
-   BP.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, G.add(im);
+   BP.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, civilTag(im), G.add(im);
    const hb = {
      p: [],
      u: []
@@ -19715,7 +20198,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    emissive: "#ffd9a0",
    emissiveIntensity: .25,
    roughness: .2
-  }), L.lamp, !1), put(bolG, iron, L.bol, !1), put(pitG, Mat("#3a3c3e", {
+  }), L.lamp, !1), civilTag(put(bolG, iron, L.bol, !1)), put(pitG, Mat("#3a3c3e", {
    roughness: .5,
    metalness: .6
   }), L.pit, !1), put(benchG, Mat("#6b4a2c", {
