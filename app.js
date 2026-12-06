@@ -6884,6 +6884,26 @@ void main(){
   return tr._peach = F
  }
 
+ /* Mónaco: el Ermanno Palace (huella OSM 161880705 de 31 vértices, centro -324,3 -61,1), el bloque de extremo redondo que queda a la
+    izquierda del final de la recta, justo antes de Santa Devota: se construye a medida (buildErmannoMC) */
+ function ermannoFoot() {
+  if (!tr || tr.key !== "Monaco" || !WD || !WD.b) return null;
+  if (tr._ermF !== void 0) return tr._ermF;
+  let F = null;
+  for (const b of WD.b) {
+   const n = b.length - 3 >> 1;
+   if (n !== 31) continue;
+   let cx = 0,
+    cy = 0;
+   for (let q = 0; q < n; q++) cx += b[3 + q * 2] * .1, cy += b[4 + q * 2] * .1;
+   if (Math.abs(cx / n + 324.3) < 3 && Math.abs(cy / n + 61.1) < 3) {
+    F = b;
+    break
+   }
+  }
+  return tr._ermF = F
+ }
+
  /* Mónaco: el Casino de Montecarlo (huella OSM 161769674 de 46 vértices, centro 263,8 234,1): se construye a medida (buildCasinoMC) */
  function casinoFoot() {
   if (!tr || tr.key !== "Monaco" || !WD || !WD.b) return null;
@@ -8920,10 +8940,11 @@ vFxW=(modelMatrix*vec4(transformed,1.)).xyz;`);
   const fairB = fairmontFoot(),
    peachB = peachFoot(),
    casB = casinoFoot(),
-   cafB = cafeParisFoot();
+   cafB = cafeParisFoot(),
+   ermB = ermannoFoot();
   for (const b of WD.b) {
    const n = b.length - 3 >> 1;
-   if (n < 3 || b === fairB || b === peachB || b === casB || b === cafB) continue;
+   if (n < 3 || b === fairB || b === peachB || b === casB || b === cafB || b === ermB) continue;
    let near = 1e9,
     bad = !1;
    for (let q = 0; q < n; q++) {
@@ -18132,6 +18153,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   tr.key === "Monaco" && clearBoxes.push([182, 252, 0, 19, 17]);
   /* y dentro de las huellas del Casino y del Café de Paris (se construyen a medida y no marcan la rejilla de edificios): sin árboles,
      que asomaban por encima de las cubiertas. Recuadros girados con la fachada de la plaza (36,9° respecto al norte) */
+  ermannoFoot() && clearBoxes.push([-328, -70, 0, 14, 19]);
   casinoFoot() && clearBoxes.push([244.2, 214.9, .9273, 39, 29.6], [290.8, 280, .9273, 41, 21]), cafeParisFoot() && clearBoxes.push([222.2, 300.2, .9273, 31, 34]);
   if (tr.street && tr.pit.gA != null && tr.pit.gB != null) {
    /* en la ciudad se reserva solo lo que ocupan de verdad la calle de boxes y los garajes (hasta 16 m detrás de ellos): en Mónaco,
@@ -19398,6 +19420,11 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   } catch (e) {
    console.warn("melocotón", e)
   }
+  try {
+   buildErmannoMC(group)
+  } catch (e) {
+   console.warn("ermanno", e)
+  }
  }
 
  /* Mónaco: horquilla del Fairmont (índice del vértice, lado de dentro y su metro de pista). La usan el decorado a medida de la
@@ -20541,6 +20568,166 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   }
   const c0 = at((PA[0] + PB[0]) / 2, PA[1]);
   return [c0[0], zTop((PA[0] + PB[0]) / 2), c0[1]]
+ }
+
+ /* El Ermanno Palace visto desde Santa Devota (fotos del 23-5-2022, crash71100, CC0): bloque de 18 plantas con el extremo norte en
+    semicírculo; bajo comercial acristalado con marquesina, quince plantas de terrazas corridas que dan la vuelta al extremo redondo
+    (antepecho macizo de color crema, fachada retranqueada y oscura detrás, pilares finos en el borde) y dos plantas de ático retranqueadas
+    con vegetación en la azotea. Antes salía un bloque genérico de ventanas con balcones sueltos */
+ function buildErmannoMC(group) {
+  const FB = ermannoFoot();
+  if (!FB) return;
+  const n = FB.length - 3 >> 1,
+   P = [];
+  for (let q = 0; q < n; q++) P.push([FB[3 + q * 2] * .1, FB[4 + q * 2] * .1]);
+  let ar = 0,
+   g0 = 1e9,
+   g1 = -1e9;
+  for (let q = 0; q < n; q++) {
+   const a = P[q],
+    c = P[(q + 1) % n],
+    h = terrainH(a[0], a[1]);
+   ar += a[0] * c[1] - c[0] * a[1], g0 = Math.min(g0, h), g1 = Math.max(g1, h)
+  }
+  const sg = ar > 0 ? 1 : -1,
+   /* contorno desplazado d metros hacia dentro (d > 0) */
+   inset = d => P.map((p, q) => {
+    const a = P[(q + n - 1) % n],
+     c = P[(q + 1) % n],
+     e0 = [p[0] - a[0], p[1] - a[1]],
+     e1 = [c[0] - p[0], c[1] - p[1]],
+     l0 = Math.hypot(e0[0], e0[1]) || 1,
+     l1 = Math.hypot(e1[0], e1[1]) || 1,
+     n0 = [-e0[1] / l0 * sg, e0[0] / l0 * sg],
+     n1 = [-e1[1] / l1 * sg, e1[0] / l1 * sg],
+     bx = n0[0] + n1[0],
+     by = n0[1] + n1[1],
+     bl = Math.hypot(bx, by) || 1,
+     k = Math.min(2.2, 1 / Math.max(.3, (bx * n0[0] + by * n0[1]) / bl));
+    return [p[0] + bx / bl * d * k, p[1] + by / bl * d * k]
+   }),
+   zB = g0 - .6,
+   zG = Math.min(g1, g0 + 2.5),
+   H0 = 4.6,
+   FH = 3.05,
+   NF = 15,
+   zR = zG + H0 + NF * FH,
+   I1 = inset(1.7),
+   I4 = inset(4.6),
+   I0 = inset(.3),
+   per = [0];
+  for (let q = 0; q < n; q++) per.push(per[q] + Math.hypot(P[(q + 1) % n][0] - P[q][0], P[(q + 1) % n][1] - P[q][1]));
+  TEX.ermW || (TEX.ermW = canvasTex(256, 128, (g, w, h) => {
+   /* dos vanos de 3,05 m × una planta: acristalamiento oscuro retranqueado, pilastra crema entre vanos, dintel y un toldo claro */
+   g.fillStyle = "#222a31", g.fillRect(0, 0, w, h);
+   for (let k = 0; k < 2; k++) {
+    const x = k * w / 2;
+    g.fillStyle = "rgba(150,175,195,.28)", g.fillRect(x + w * .06, h * .2, w * .17, h * .72), g.fillStyle = "rgba(150,175,195,.14)", g.fillRect(x + w * .26, h * .2, w * .17, h * .72);
+    g.fillStyle = "#cfc8b6", g.fillRect(x, 0, w * .035, h), g.fillRect(x + w * .465, 0, w * .035, h), g.fillStyle = "#3b434a", g.fillRect(x + w * .24, h * .18, w * .012, h * .82)
+   }
+   g.fillStyle = "#d9d2c0", g.fillRect(0, 0, w, h * .16), g.fillStyle = "#efeadc", g.fillRect(w * .54, h * .16, w * .4, h * .2), g.fillStyle = "rgba(0,0,0,.25)", g.fillRect(w * .54, h * .36, w * .4, h * .03)
+  }, [1, 1]), TEX.ermW.wrapS = TEX.ermW.wrapT = THREE.RepeatWrapping, TEX.ermW.anisotropy = 8);
+  const mPar = Mat("#e7e0cd", {
+    roughness: .85,
+    side: THREE.DoubleSide
+   }),
+   mSof = Mat("#cfc8b7", {
+    roughness: .9,
+    side: THREE.DoubleSide
+   }),
+   mBody = new THREE.MeshStandardMaterial({
+    map: TEX.ermW,
+    roughness: .6,
+    side: THREE.DoubleSide
+   }),
+   mGl = Mat("#1c2126", {
+    roughness: .25,
+    metalness: .3,
+    side: THREE.DoubleSide
+   }),
+   B = new Map,
+   buf = m => B.get(m) || B.set(m, {
+    p: [],
+    u: []
+   }).get(m),
+   quad = (m, a, b, c, d, ua, ub, va, vb) => {
+    const o = buf(m);
+    o.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]), o.u.push(ua || 0, va || 0, ub || 0, va || 0, ub || 0, vb || 0, ua || 0, va || 0, ub || 0, vb || 0, ua || 0, vb || 0)
+   },
+   /* pared vertical a lo largo de un contorno entre dos cotas */
+   wall = (m, C, z0, z1, uL, vL, zV) => {
+    for (let q = 0; q < n; q++) {
+     const a = C[q],
+      b = C[(q + 1) % n];
+     quad(m, [a[0], z0, a[1]], [b[0], z0, b[1]], [b[0], z1, b[1]], [a[0], z1, a[1]], uL ? per[q] / uL : 0, uL ? per[q + 1] / uL : 0, vL ? (z0 - zV) / vL : 0, vL ? (z1 - zV) / vL : 0)
+    }
+   },
+   /* corona horizontal entre dos contornos */
+   ring = (m, C0, C1, z) => {
+    for (let q = 0; q < n; q++) {
+     const a = C0[q],
+      b = C0[(q + 1) % n],
+      c = C1[(q + 1) % n],
+      d = C1[q];
+     quad(m, [a[0], z, a[1]], [b[0], z, b[1]], [c[0], z, c[1]], [d[0], z, d[1]])
+    }
+   },
+   cap = (m, C, z) => {
+    const T = THREE.ShapeUtils.triangulateShape(C.map(p => new THREE.Vector2(p[0], p[1])), []),
+     o = buf(m);
+    for (const t of T)
+     for (const k of t) o.p.push(C[k][0], z, C[k][1]), o.u.push(0, 0)
+   };
+  /* bajo comercial: zócalo, luna oscura y marquesina crema */
+  wall(mPar, P, zB, zG + .5), wall(mGl, I0, zG + .5, zG + H0 - .8), wall(mPar, P, zG + H0 - .8, zG + H0), ring(mSof, P, I0, zG + H0 - .8);
+  /* cuerpo retranqueado con su fachada y, en cada planta, losa de terraza y antepecho macizo */
+  for (let f = 0; f < NF; f++) {
+   const zf = zG + H0 + f * FH;
+   wall(mBody, I1, zf, zf + FH, 6.1, FH, zf), ring(mSof, P, I1, zf), ring(mSof, P, I1, zf - .22), wall(mPar, P, zf - .22, zf + 1.02), wall(mPar, inset(.14), zf, zf + 1.02), ring(mPar, P, inset(.14), zf + 1.02)
+  }
+  /* cornisa, dos plantas de ático retranqueadas y cubierta */
+  ring(mSof, P, I1, zR), ring(mSof, P, I1, zR - .22), wall(mPar, P, zR - .22, zR + .9), cap(mSof, I1, zR), wall(mBody, I4, zR, zR + 2 * FH, 6.1, FH, zR), wall(mPar, inset(3.9), zR + 2 * FH - .1, zR + 2 * FH + .35), cap(mSof, inset(3.9), zR + 2 * FH + .35), ring(mSof, inset(3.9), I4, zR + 2 * FH - .1);
+  for (const [m, o] of B) {
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(o.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(o.u, 2)), g.computeVertexNormals();
+   const me = new THREE.Mesh(g, m);
+   me.castShadow = m !== mGl, me.receiveShadow = !0, group.add(me)
+  }
+  /* pilares finos en el borde de las terrazas, cada 4-5 m de contorno */
+  {
+   const pos = [];
+   let last = -9;
+   for (let q = 0; q < n; q++) {
+    const L = per[q + 1] - per[q],
+     k = Math.max(1, Math.round(L / 4.6));
+    for (let j = 0; j < k; j++) {
+     const s0 = per[q] + L * j / k;
+     if (s0 - last < 3.2) continue;
+     last = s0;
+     const t = j / k,
+      a = inset(.2)[q],
+      b = inset(.2)[(q + 1) % n];
+     pos.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+    }
+   }
+   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(.26, zR - zG - H0, .26), mPar, pos.length),
+    M4 = new THREE.Matrix4;
+   pos.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], (zR + zG + H0) / 2, p[1]))), im.castShadow = !0, group.add(im)
+  }
+  /* vegetación de la azotea */
+  {
+   const bush = new THREE.IcosahedronGeometry(1, 1),
+    gm = Mat("#4d6f37", {
+     roughness: .97
+    }),
+    rr = S.rng(1880),
+    C = inset(5.4);
+   for (let q = 0; q < n; q += 2) {
+    const b = new THREE.Mesh(bush, gm),
+     s0 = .9 + rr() * .9;
+    b.scale.set(s0 * 1.3, s0, s0 * 1.3), b.position.set(C[q][0], zR + 2 * FH + .35 + s0 * .6, C[q][1]), group.add(b)
+   }
+  }
  }
 
  /* El edificio melocotón de la horquilla (foto 145 de noviembre de 2021): siete plantas y ático de enfoscado color melocotón, ventanas
