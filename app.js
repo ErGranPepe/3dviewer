@@ -8,24 +8,30 @@
   EDGE = HW + KERB,
   WALL = HW + 17;
  const TUNNEL = {
-   /* Mónaco: la parte cubierta de la vía «Boulevard Louis II» (tunnel=yes) de OSM sobre el eje corregido con OSM (antes 1432-1832 sobre el eje del
+   /* (eje v5, 6-12: el spline ceñido a OSM en las curvas alarga la vuelta de 3283 a 3323 m —la real mide 3337— y todas las tablas en metros se han
+      trasladado proyectando cada punto del eje anterior sobre el nuevo)
+      Mónaco: la parte cubierta de la vía «Boulevard Louis II» (tunnel=yes) de OSM sobre el eje corregido con OSM (antes 1432-1832 sobre el eje del
       TUM; 1444-1807 antes de rehacer la horquilla del Fairmont desde OSM, que alarga 31 m el tramo anterior) */
    Monaco: [
-    [1475, 1838]
+    [1487, 1850]
    ]
   },
   TECPRO_ST = {
    Monaco: [
     [140, 238],
-    [1052, 1140],
-    [1377, 1438],
-    [1995, 2132],
-    [2297, 2353],
-    [2706, 2787]
+    [1054, 1144],
+    [1386, 1450],
+    [2007, 2153],
+    [2318, 2375],
+    [2735, 2816]
    ]
   },
+  /* Circuito urbano: distancia del borde de la calzada (HW) al guardarraíl. En Mónaco el guardarraíl va montado sobre el bordillo de la
+     acera: entre bordillos la calle mide unos 10 m (líneas de acera de OpenStreetMap a 11,8 m de mediana entre sí con aceras de
+     1,5-2 m, y la foto de la horquilla del 23-5-2022: 10,0 m del piano al guardarraíl). Antes iba a 1,9 m del borde: 13,6 m entre
+     guardarraíles, un 35 % más ancho que la calle real */
   STREET = {
-   Monaco: 1.9
+   Monaco: .3
   },
   WALLOFF = {
    Montreal: 7.5,
@@ -33,13 +39,101 @@
   },
   ESCAPE = {
    Monaco: [
-    [130, 233, 11],
-    [1052, 1135, 7],
-    [1995, 2132, 15],
-    [2716, 2777, 5]
+    [130, 234, 11],
+    [1054, 1139, 7],
+    [2007, 2153, 15],
+    [2745, 2806, 5]
+   ]
+  },
+  /* Mónaco, horquilla del Fairmont: contorno real de la isleta y del bordillo exterior, en coordenadas del juego (metros).
+     ISL: [x, y, ancho hacia dentro, s] del bordillo o piano de la isleta por el lado de la calzada, en el sentido de la pista (llegada →
+       punta → salida); s = metros a lo largo del contorno desde el vértice. El piano va de s = -KE a s = +KX y el ancho es el suyo (fuera
+       del piano, la tapa del bordillo).
+     OUTW: [x, y] del bordillo exterior, sobre el que va montado el guardarraíl.
+     Fuentes: líneas de acera de OpenStreetMap (isla: way 161748267 + 0,6/0,4 m; exterior: 850261603 y 586262378 - 0,9 m) y los dos arcos del
+     piano medidos en la foto de la punta del 23-5-2022 (crash71100, CC0, Wikimedia Commons). */
+  HPMC = {
+   KE: 14,
+   KX: 8,
+   ISL: [[324.86,383.56,0.25,-45.4],[326.11,382,0.25,-43.4],[327.35,380.43,0.25,-41.4],[328.6,378.86,0.25,-39.4],[329.84,377.3,0.25,-37.4],[331.09,375.73,0.25,-35.4],[332.33,374.17,0.25,-33.4],[333.58,372.6,0.25,-31.4],[334.82,371.04,0.25,-29.4],[336.06,369.47,0.25,-27.4],[337.28,367.88,0.25,-25.4],[338.45,366.26,0.25,-23.4],[339.59,364.62,0.25,-21.4],[340.4,363.36,0.25,-19.9],[340.66,362.93,0.25,-19.4],[340.9,362.49,0.25,-18.9],[341.14,362.05,0.25,-18.4],[341.36,361.61,0.25,-17.9],[341.58,361.16,0.25,-17.4],[341.79,360.71,0.25,-16.9],[341.99,360.25,0.25,-16.4],[342.18,359.79,0.26,-15.9],[342.36,359.32,0.27,-15.4],[342.54,358.86,0.3,-14.9],[342.71,358.39,0.37,-14.4],[342.88,357.92,0.47,-13.9],[343.04,357.44,0.61,-13.4],[343.21,356.97,0.75,-12.9],[343.37,356.5,0.88,-12.4],[343.52,356.02,0.96,-11.9],[343.68,355.55,1.01,-11.4],[343.85,355.08,1.04,-10.9],[344.01,354.61,1.05,-10.4],[344.19,354.15,1.05,-9.9],[344.38,353.7,1.05,-9.4],[344.6,353.26,1.05,-8.9],[344.85,352.85,1.05,-8.4],[345.13,352.45,1.05,-8],[345.43,352.07,1.05,-7.5],[345.77,351.71,1.05,-7],[346.12,351.37,1.05,-6.5],[346.49,351.04,1.05,-6],[346.87,350.72,1.05,-5.5],[347.26,350.42,1.05,-5],[347.66,350.15,1.06,-4.5],[348.09,349.91,1.08,-4],[348.46,349.53,1.11,-3.5],[348.93,349.37,1.16,-3],[349.42,349.27,1.21,-2.5],[349.92,349.23,1.24,-2],[350.42,349.25,1.25,-1.5],[350.91,349.33,1.23,-1],[351.39,349.47,1.2,-0.5],[351.85,349.67,1.17,0],[352.28,349.92,1.13,0.5],[352.68,350.22,1.1,1],[353.04,350.57,1.07,1.5],[353.35,350.96,1.04,2],[353.61,351.39,1.01,2.5],[353.83,351.84,0.99,3],[353.98,352.31,0.98,3.5],[354.07,352.8,0.97,4],[354.11,353.3,0.97,4.5],[354.08,353.8,0.98,5],[353.84,354.27,0.97,5.5],[353.73,354.74,0.93,6],[353.58,355.2,0.85,6.5],[353.39,355.64,0.73,7],[353.17,356.07,0.59,7.5],[352.9,356.47,0.46,7.9],[352.61,356.87,0.36,8.4],[352.3,357.25,0.3,8.9],[351.96,357.61,0.27,9.4],[351.62,357.97,0.25,9.9],[351.26,358.32,0.25,10.4],[350.9,358.67,0.25,10.9],[350.54,359.01,0.25,11.4],[350.17,359.34,0.25,11.9],[349.79,359.68,0.25,12.4],[349.42,360.01,0.25,12.9],[349.05,360.34,0.25,13.4],[348.67,360.67,0.25,13.9],[348.3,361,0.25,14.4],[347.93,361.34,0.25,14.9],[347.56,361.67,0.25,15.4],[347.19,362.01,0.25,15.9],[346.82,362.35,0.25,16.4],[346.46,362.7,0.25,16.9],[346.1,363.04,0.25,17.4],[345.74,363.39,0.25,17.9],[345.38,363.74,0.25,18.4],[345.03,364.09,0.25,18.9],[344.68,364.45,0.25,19.4],[344.33,364.81,0.25,19.9],[343.99,365.17,0.25,20.4],[342.66,366.66,0.25,22.4],[341.36,368.19,0.25,24.4],[340.12,369.75,0.25,26.4],[338.89,371.33,0.25,28.4],[337.67,372.92,0.25,30.4],[336.46,374.5,0.25,32.4],[335.25,376.1,0.25,34.4],[334.04,377.69,0.25,36.4],[332.83,379.29,0.25,38.4],[331.62,380.88,0.25,40.4],[330.41,382.47,0.25,42.4],[329.21,384.07,0.25,44.4]],
+   OUTW: [[348.88,336.77],[350.87,336.94],[352.72,337.21],[354.53,337.75],[356.34,338.47],[358.02,339.31],[359.6,340.35],[361.01,341.55],[362.18,343.01],[363.27,344.61],[364.17,346.28],[364.9,348.03],[365.39,349.8],[365.59,351.7],[365.69,353.65],[365.64,355.53],[365.37,357.42],[364.82,359.17],[364.07,360.94],[363.16,362.62],[362.05,364.08],[360.73,365.36],[359.17,366.54],[357.55,367.71],[355.93,368.89],[354.31,370.16],[352.77,371.52],[351.36,373.1],[350.13,374.68],[348.89,376.28],[347.73,377.97],[346.63,379.64],[345.51,381.24],[344.32,382.84],[343.12,384.44],[341.93,386.04],[340.73,387.65],[339.53,389.25],[338.34,390.85],[337.14,392.45],[335.94,394.06],[334.75,395.66],[333.55,397.26],[332.35,398.88],[331.19,400.63],[330.32,402.58],[329.87,404.74],[329.81,406.85],[330.06,408.98],[330.67,411.01],[331.57,412.92]]
+  },
+  /* tramos sin malla de protección: de Mirabeau a Portier las fotos del montaje de 2022 solo muestran guardarraíl */
+  NOFENCE = {
+   Monaco: [
+    [1160, 1330]
    ]
   };
  let STREET_ON = !1;
+
+ /* Muros reales de un tramo urbano: a cada punto del eje se le lanza un rayo perpendicular hacia cada lado y el muro se pone donde corta a
+    la polilínea medida (antes: a distancia fija del eje, HW + 1,9 m, en todo el circuito). Fuera de la polilínea vuelve al nominal en tres
+    puntos. mcMid = desplazamiento lateral del centro real de la calzada (para la línea central) */
+ function realWallsMC(tr, o) {
+  const N = tr.N,
+   I = HPMC.ISL,
+   inn = I.map((p, k) => {
+    const a = I[Math.max(0, k - 1)],
+     b = I[Math.min(I.length - 1, k + 1)],
+     dx = b[0] - a[0],
+     dy = b[1] - a[1],
+     l = Math.hypot(dx, dy) || 1;
+    return [p[0] - dy / l * p[2], p[1] + dx / l * p[2]]
+   }),
+   cast = (P, sd) => {
+    const hit = new Float32Array(N).fill(NaN);
+    for (let i = 0; i < N; i++) {
+     const ox = tr.x[i],
+      oy = tr.y[i];
+     if (Math.abs(ox - P[0][0]) > 90 || Math.abs(oy - P[0][1]) > 90) continue;
+     const pv = (i + N - 1) % N,
+      nx2 = (i + 1) % N,
+      tx = tr.x[nx2] - tr.x[pv],
+      ty = tr.y[nx2] - tr.y[pv],
+      tl = Math.hypot(tx, ty) || 1,
+      nx = -ty / tl * sd,
+      ny = tx / tl * sd;
+     let best = 1e9;
+     for (let k = 1; k < P.length; k++) {
+      const ex = P[k][0] - P[k - 1][0],
+       ey = P[k][1] - P[k - 1][1],
+       den = nx * ey - ny * ex;
+      /* solo el lado propio: la polilínea va en el sentido de la pista (el otro lado de la isleta va al revés) */
+      if (Math.abs(den) < 1e-9 || ex * tx + ey * ty <= 0) continue;
+      const t = ((P[k - 1][0] - ox) * ey - (P[k - 1][1] - oy) * ex) / den,
+       u = ((P[k - 1][0] - ox) * ny - (P[k - 1][1] - oy) * nx) / den;
+      t > 2 && t < 11 && u >= 0 && u <= 1 && t < best && (best = t)
+     }
+     best < 1e9 && (hit[i] = best)
+    }
+    return hit
+   },
+   put = (hit, sd) => {
+    const a = o[sd > 0 ? 0 : 1],
+     ok = i => hit[(i % N + N) % N] === hit[(i % N + N) % N];
+    for (let i = 0; i < N; i++) ok(i) && (a[i] = Math.max(-.25, hit[i] - WALL));
+    for (let i = 0; i < N; i++)
+     if (ok(i))
+      for (const dr of [-1, 1])
+       if (!ok(i + dr))
+        for (let k = 1; k <= 3; k++) {
+         const j = ((i + dr * k) % N + N) % N;
+         if (ok(j)) break;
+         a[j] = a[i] * (1 - k / 4)
+        }
+   },
+   sd = Math.sign(tr.k[Math.round(1240 / tr.ds) % N]) || 1,
+   hI = cast(inn, sd),
+   hR = cast(I, sd),
+   hO = cast(HPMC.OUTW.slice(3), -sd),
+   mid = new Float32Array(N).fill(NaN);
+  put(hI, sd), put(hO, -sd);
+  for (let i = 0; i < N; i++) hR[i] === hR[i] && hO[i] === hO[i] && (mid[i] = (hR[i] - hO[i]) / 2);
+  /* rwX: lo que el muro medido se aparta del nominal a cada lado (0 donde no hay medida): la trazada y el piano lo siguen */
+  const rw = [new Float32Array(N), new Float32Array(N)];
+  for (let i = 0; i < N; i++) hI[i] === hI[i] && (rw[sd > 0 ? 0 : 1][i] = Math.min(2.2, o[sd > 0 ? 0 : 1][i])), hO[i] === hO[i] && (rw[sd > 0 ? 1 : 0][i] = Math.min(2.2, o[sd > 0 ? 1 : 0][i]));
+  tr.mcMid = mid, tr.rwX = rw
+ }
 
  function useTrack(tr) {
   RHO = tr && tr.rho || 1.2, STREET_ON = !!(tr && STREET[tr.key]);
@@ -89,8 +183,7 @@
    }
    return o
   }
-  if (!L) return o;
-  for (const [s0, s1, ext] of L) {
+  for (const [s0, s1, ext] of L || []) {
    let sg = 0;
    const i0 = Math.round(s0 / tr.ds),
     i1 = Math.round(s1 / tr.ds);
@@ -101,6 +194,7 @@
     o[si][(i % N + N) % N] = ext * Math.max(0, w)
    }
   }
+  tr.key === "Monaco" && realWallsMC(tr, o);
   return o
  }
  /* El código coloca todo lo que hay junto a la pista respecto a un muro nominal fijo (WALL); el muro real está en WALL + wallX.
@@ -477,16 +571,19 @@
    /* tramo con el eje rehecho desde OSM (Mónaco: de Massenet a Portier, con la horquilla del Fairmont sobre la calle real): ahí la
       trazada de la telemetría, repartida por fracción de vuelta, ya no cae sobre la calle y la banda la obligaba a ir por donde no
       hay asfalto. Se optimiza libre dentro del ancho real (en ese tramo no hay chicanes de vallas) */
-   BANDOFF = { Monaco: [[984, 1460]] }[tr.key] || [];
+   BANDOFF = { Monaco: [[986, 1472]] }[tr.key] || [];
   if (BAND && tr.real && tr.rlReal) {
    LO || (LO = new Float32Array(N), HI = new Float32Array(N));
    for (let i = 0; i < N; i++) {
-    const l = limAt(i), c = clamp(tr.rlReal[i], -l, l);
+    const l = limAt(i), c = clamp(tr.rlReal[i], -l, l),
+     /* donde el muro está medido (horquilla del Fairmont), el pasillo llega a la misma distancia de él que en el resto */
+     lL = l + (tr.rwX ? tr.rwX[0][i] : 0),
+     lR = l + (tr.rwX ? tr.rwX[1][i] : 0);
     if (BANDOFF.some(([a, b]) => i * tr.ds >= a && i * tr.ds <= b)) {
-     LO[i] = -l, HI[i] = l;
+     LO[i] = -lR, HI[i] = lL;
      continue
     }
-    LO[i] = Math.max(-l, c - BAND), HI[i] = Math.min(l, c + BAND)
+    LO[i] = Math.max(-lR, c - BAND), HI[i] = Math.min(lL, c + BAND)
    }
   }
   const loAt = i => LO ? LO[i] : -limAt(i),
@@ -741,6 +838,30 @@
   }
   const zmin = Math.min(...a);
   for (let i = 0; i < N; i++) a[i] -= zmin;
+  if (tr.key === "Monaco" && tr.k) {
+   /* horquilla del Fairmont: alrededor de la punta de la isleta la calzada es casi llana y la bajada se reparte antes y después (en la
+      foto del 23-5-2022 desde la punta, el borde del piano cabe en un plano horizontal con 3 px de error y el bordillo exterior queda
+      solo 0,2 m más abajo). El perfil suavizado bajaba de forma uniforme 0,5 m en esos 20 m: se corrige como mucho 0,24 m */
+   let ia = -1,
+    km = 0;
+   for (let i = Math.floor(N * .34); i < Math.floor(N * .41); i++) Math.abs(tr.k[i]) > km && (km = Math.abs(tr.k[i]), ia = i);
+   if (ia > 0) {
+    const s0 = ia * ds - 8.5,
+     s1 = ia * ds + 22,
+     at = s => {
+      const f = s / ds,
+       i = Math.floor(f);
+      return a[i % N] + (a[(i + 1) % N] - a[i % N]) * (f - i)
+     },
+     zp = at(s0 + 6),
+     st = t => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t));
+    for (let i = Math.floor(s0 / ds); i <= Math.ceil(s1 / ds); i++) {
+     const s = i * ds,
+      w = st((s - s0) / 6) * (1 - st((s - (s1 - 9)) / 9));
+     a[i % N] += (zp - a[i % N]) * w
+    }
+   }
+  }
   const sl = new Float32Array(N),
    kv = new Float32Array(N);
   for (let i = 0; i < N; i++) {
@@ -776,7 +897,7 @@
   /* Mónaco: la «Voie des stands» de OSM proyectada sobre la recta de meta (antes se proyectaba sobre el tramo de la piscina, que pasa al
      lado en sentido contrario, y la calle salía de 847 m y arrancaba entre los yates del puerto). Entra tras La Rascasse, 340 m antes
      de meta, y se reincorpora a la recta; la salida real continúa por dentro de Sainte Dévote */
-  Monaco: [2942, 403, -1, 18.2, 40, 80],
+  Monaco: [2976, 406, -1, 18.2, 40, 80],
   /* vías de boxes de OSM proyectadas igual que las anteriores. Donde la entrada real ataja por dentro de una curva cerrada (chicane
      final de Montreal, Club en Silverstone, la última de Yas Marina) la calle empieza a la salida de esa curva: aquí sigue a la pista */
   Montreal: [3933, 779, 1, 10.9, 18, 76],
@@ -1039,9 +1160,21 @@
    b = new Float32Array(N),
    g = new Float32Array(N),
    L = BANKS[tr.key];
-  if (!L) return tr.bankG = null, b;
+  if (!L && tr.key !== "Monaco") return tr.bankG = null, b;
   let prog = !1;
-  for (const [s0, s1, top, bot] of L)
+  if (tr.key === "Monaco" && tr.k) {
+   /* horquilla del Fairmont: a la salida la calzada cae hacia fuera (hacia el mar) un 3 %: en la foto del 23-5-2022 desde la punta, el
+      bordillo exterior del portón del hotel queda 0,35 m por debajo del piano de la isleta */
+   let ia = -1,
+    km = 0;
+   for (let i = Math.floor(N * .34); i < Math.floor(N * .41); i++) Math.abs(tr.k[i]) > km && (km = Math.abs(tr.k[i]), ia = i);
+   if (ia > 0)
+    for (let q = 0; q <= 12; q++) {
+     const d = q * tr.ds;
+     b[(ia + q) % N] = (Math.sign(tr.k[ia]) || 1) * .03 * sstep((d - 6) / 10) * (1 - sstep((d - 28.5) / 10))
+    }
+  }
+  for (const [s0, s1, top, bot] of L || [])
    for (let i = 0; i < N; i++) {
     const s = i * tr.ds;
     let w = 0;
@@ -4630,8 +4763,14 @@
   const i = c.idx,
    al = Math.abs(latUnwarp(tr, i, c.lat)),
    si = c.lat > 0 ? 0 : 1;
+  if (tr.street) {
+   /* piano de calle: por dentro de la curva, de HW - 0,47 al bordillo */
+   const ins = tr.k[i] > 0 ? c.lat > 0 : c.lat < 0,
+    wx = tr.rwX ? tr.rwX[si][i] : 0;
+   /* con el muro medido, el piano empieza donde está de verdad (en la horquilla mide 1,1 m y queda a 5,3 m del eje) */
+   return tr._kerb[i] && ins && al + .95 > WALL + wx - (wx > .6 ? 1.1 : .77) ? 1 : al + .95 <= HW + .35 + Math.max(0, wx) ? 0 : 5
+  }
   if (al + .95 <= HW + .35) return 0;
-  if (tr.street) return tr._kerb[i] && al <= EDGE + .3 ? 1 : 5;
   if (tr._kerb[i] && al <= EDGE + .3 || !tr._kerb[i] && al <= HW + .55) return 1;
   const k = tr._srf[si][i];
   return k === 1 && al >= tr._g0[si][i] - .6 ? 4 : k === 1 || k === 2 ? al <= EDGE + (k === 1 && RUNOFF_PAINT[tr.key] === 2 ? 16.6 : 8.6) ? 5 : 2 : tr._turf[si][i] && al <= HW + 3.4 ? 3 : 2
@@ -5519,6 +5658,8 @@
   applyLab,
   latWarp,
   latUnwarp,
+  HPMC,
+  NOFENCE,
   hwAt,
   hwUse,
   bankLoc,
@@ -10068,10 +10209,13 @@ gl_FragColor.a*=smoothstep(58.0,95.0,distance(vWp.xz,uFoc.xz));`)
     ms.receiveShadow = !0, group.add(ms)
    }
   };
-  R.__raceSetup = on => {
+  /* on = montaje de carrera; open = con la calle abierta al tráfico, como los días de la semana del Gran Premio en que se hicieron las
+     fotos de referencia (portones abiertos) */
+  R.__raceSetup = (on, open) => {
    let n = 0;
    return scene.traverse(o => {
-    o.userData && o.userData.race && (o.visible = !!on, n++), o.userData && o.userData.civil && (o.visible = !on)
+    const u = o.userData;
+    u && u.race && (o.visible = !!on, n++), u && u.civil && (o.visible = !on), u && u.shut && (o.visible = !!on && !open), u && u.open && (o.visible = !!on && !!open)
    }), n
   }, R.__luAt = (x, y) => [wdLu(x, y), terrainD(x, y), +terrainH(x, y).toFixed(1), forestMask(x, y, terrainD(x, y)).toFixed(2)], R.__dbgW = {
    w: WD.w && WD.w.length,
@@ -10875,7 +11019,7 @@ varying vec2 vSoil;
   let w = tr.street ? sstep((L - streetWallL(R2)) / 1.5) : sstep((L - (S.WALL + 1.2)) / 14.8);
   !tr.street && R2 < full && (w = Math.max(w, sstep((L - (R2 - 8)) / 8)));
   /* en la ciudad, detrás del muro hay bordillo y acera 15 cm por encima de la calzada */
-  const y0 = z - .02 + (tr.street && L >= S.WALL + .43 ? .15 : 0);
+  const y0 = z - .02 + (tr.street && L >= S.WALL + .03 ? .15 : 0);
   return w <= 0 ? y0 : y0 + (terrainH(x, yw) - .12 - y0) * w
  }
 
@@ -10951,20 +11095,24 @@ varying vec2 vSoil;
     value: tl
    }, sh.uniforms.uWallP = {
     value: S.WALL
-   }, sh.vertexShader = `attribute float aLat;
-varying float vLatP;varying float vWNy;
+   }, sh.uniforms.uRW = {
+    value: tr.key === "Monaco" ? 1 : 0
+   }, sh.vertexShader = `attribute float aLat;attribute float aS;
+varying float vLatP;varying float vWNy;varying float vSP;
 ` + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-vLatP=aLat;vWNy=normalize(mat3(modelMatrix)*objectNormal).y;`), sh.fragmentShader = `uniform sampler2D tTiles;uniform float uWallP;varying float vLatP;varying float vWNy;
+vLatP=aLat;vSP=aS;vWNy=normalize(mat3(modelMatrix)*objectNormal).y;`), sh.fragmentShader = `uniform sampler2D tTiles;uniform float uWallP;uniform float uRW;varying float vLatP;varying float vWNy;varying float vSP;
 ` + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
 #ifdef USE_MAP
-{float k=smoothstep(uWallP+0.38,uWallP+0.42,vLatP);vec3 tc=texture2D(tTiles,vMapUv*3.5).rgb;
+{float k=smoothstep(uWallP-0.02,uWallP+0.02,vLatP);vec3 tc=texture2D(tTiles,vMapUv*3.5).rgb;
 /* la acera de adoquín rojizo tiene 4,5 m; más allá (muelles, plazas, explanadas) losa de piedra clara, como en las fotos */
-float pz=smoothstep(uWallP+4.8,uWallP+5.3,vLatP);vec3 pzc=vec3(dot(texture2D(tTiles,vMapUv*1.3+0.5).rgb,vec3(0.33)))*vec3(1.62,1.56,1.46);tc=mix(tc,pzc,pz);
+float pz=smoothstep(uWallP+4.4,uWallP+4.9,vLatP);vec3 pzc=vec3(dot(texture2D(tTiles,vMapUv*1.3+0.5).rgb,vec3(0.33)))*vec3(1.62,1.56,1.46);tc=mix(tc,pzc,pz);
 float steep=1.0-smoothstep(0.45,0.7,vWNy);vec3 mas=vec3(0.66,0.62,0.54)*(0.7+0.5*dot(texture2D(tTiles,vMapUv*2.2+0.21).rgb,vec3(0.33)));tc=mix(tc,mas,steep);
-float curb=smoothstep(uWallP+0.39,uWallP+0.41,vLatP)-smoothstep(uWallP+0.66,uWallP+0.69,vLatP);
-float gut=(smoothstep(uWallP-0.05,uWallP+0.05,vLatP)-smoothstep(uWallP+0.3,uWallP+0.4,vLatP));
-diffuseColor.rgb*=1.0-0.35*gut;
+float curb=smoothstep(uWallP-0.01,uWallP+0.01,vLatP)-smoothstep(uWallP+0.27,uWallP+0.30,vLatP);
+float gut=(smoothstep(uWallP-0.4,uWallP-0.3,vLatP)-smoothstep(uWallP-0.06,uWallP,vLatP));
+diffuseColor.rgb*=1.0-0.3*gut;
 vec3 cc=vec3(0.56,0.55,0.52)*(0.85+0.3*texture2D(tTiles,vMapUv*9.0+0.37).r);
+/* Monaco: los bordillos del recorrido estan pintados de rojo y blanco todo el anyo, en las curvas, en tramos de 1,5 m y con la pintura gastada */
+if(uRW>0.5&&vSP>=0.0){float bl=step(0.5,fract(vSP/3.0));float wear=0.78+0.3*texture2D(tTiles,vMapUv*7.0+0.11).r;vec3 pc=mix(vec3(0.84,0.83,0.80),vec3(0.70,0.10,0.09),bl)*wear;cc=mix(cc*0.8,pc,0.9*smoothstep(0.01,0.03,abs(fract(vSP/1.5+0.5)-0.5)));}
 diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
 #endif`)
   }, PAVE.customProgramCacheKey = () => "pave"), PAVE
@@ -10977,17 +11125,31 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
    full = WALL + 16,
    sub = 2,
    tmp = [0, 0, 0],
-   cols = (tr.street ? [HW - .35, HW + .9, HW + 1.75, WALL - .3, WALL + .4, WALL + .43, WALL + 1.6, WALL + 3.5, WALL + 7, WALL + 11, full].filter(v => v < WALL - .3 || v >= WALL - .3).sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > .02) : [HW - .35, HW + .9, HW + 1.75, HW + 4.5, HW + 8, HW + 12, WALL - .3, WALL + .9, WALL + 3.5, WALL + 7, WALL + 11, full].sort((a, b) => a - b).filter((v, i, a) => i ===
+   cols = (tr.street ? [HW - .35, WALL - .45, WALL, WALL + .03, WALL + .3, WALL + 1.6, WALL + 3.5, WALL + 7, WALL + 11, full].sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > .02) : [HW - .35, HW + .9, HW + 1.75, HW + 4.5, HW + 8, HW + 12, WALL - .3, WALL + .9, WALL + 3.5, WALL + 7, WALL + 11, full].sort((a, b) => a - b).filter((v, i, a) => i ===
     0 || v - a[i - 1] > .3)),
    NC = cols.length,
    pA0 = Math.round(tr.pit.inS / tr.ds) - 10,
    pB0 = pA0 + Math.round(tr.pit.len / tr.ds) + 20,
-   inPitI = i => (i - pA0 + N) % N < pB0 - pA0;
+   inPitI = i => (i - pA0 + N) % N < pB0 - pA0,
+   /* bordillo sin pintar: en el túnel y del lado de boxes */
+   crv = i => {
+    for (let q = -3; q <= 3; q++)
+     if (Math.abs(tr.k[((i + q) % N + N) % N]) > 1 / 230) return !0;
+    return !1
+   },
+   HPv = hairpinMC(),
+   inIsl = (i, sd) => {
+    if (!HPv || sd !== HPv.ins) return !1;
+    const q = ((i - HPv.ia) % N + N * 1.5) % N - N / 2 + HPv.ia;
+    return q > HPv.v0 && q < HPv.v1
+   },
+   noRW = (i, sd) => !crv(i) || inIsl(i, sd) || sd === PSD() && inPitI(i) || (tr.tunnel || []).some(([s0, s1]) => i * tr.ds >= s0 - 8 && i * tr.ds <= s1 + 8);
   for (const sd of [1, -1]) {
    const pos = [],
     uv = [],
     col = [],
     la = [],
+    sA = [],
     iG = [],
     iA = [],
     R2 = reach[sd > 0 ? 0 : 1];
@@ -11004,15 +11166,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
       nx = -Math.sin(h) * sd,
       ny = Math.cos(h) * sd,
       Rr = R2[i] + (R2[j] - R2[i]) * f,
-      lim = Rr < full ? Math.max(.5, Rr - .3) : full;
+      lim = inIsl(i, sd) ? WALL - .45 : Rr < full ? Math.max(.5, Rr - .3) : full,
+      /* en la calle el asfalto llega hasta el guardarraíl real y el bordillo y la acera van con él */
+      wxS = tr.street && tr.wallX ? tr.wallX[sd > 0 ? 0 : 1][i] + (tr.wallX[sd > 0 ? 0 : 1][j] - tr.wallX[sd > 0 ? 0 : 1][i]) * f : 0;
      for (let c = 0; c < NC; c++) {
       const L = Math.min(cols[c], lim),
-       Lw = Math.abs(S.latWarp(tr, i, sd * L, f)),
+       Lw = tr.street ? L + (c ? wxS : 0) : Math.abs(S.latWarp(tr, i, sd * L, f)),
        px = x + nx * Lw,
        py = yy + ny * Lw,
        zb = z + bankOff(bankAt(i, f), sd * Lw, i, f);
       /* en la calle de boxes de un urbano no hay bordillo ni acera: todo a la cota de la calzada hasta pasados los garajes */
-      pos.push(px, c === 0 ? zb + .02 : tr.street && sd === PSD() && inPitI(i) && L < Math.abs(tr.pit.lane) + 9 ? zb - .02 : vergeY(zb, L, Rr, px, py), py), uv.push(px / 14, py / 14), groundTint(px, py, L, tmp), col.push(tmp[0], tmp[1], tmp[2]), la.push(L)
+      pos.push(px, c === 0 ? zb + .02 : tr.street && sd === PSD() && inPitI(i) && L < Math.abs(tr.pit.lane) + 9 ? zb - .02 : vergeY(zb, L, Rr, px, py), py), uv.push(px / 14, py / 14), groundTint(px, py, L, tmp), col.push(tmp[0], tmp[1], tmp[2]), la.push(L), sA.push(noRW(i, sd) ? -1 : (k + f) * tr.ds)
      }
      if (row > 0) {
       const dst = sd === PSD() && inPitI(i) ? iA : iG;
@@ -11026,7 +11190,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,mix(tc,cc,curb),k);}
     }
    const g = new THREE.BufferGeometry;
    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)), g.setAttribute("color", new THREE
-    .Float32BufferAttribute(col, 3)), g.setAttribute("aLat", new THREE.Float32BufferAttribute(la, 1)), g.setIndex(iG), g.computeVertexNormals();
+    .Float32BufferAttribute(col, 3)), g.setAttribute("aLat", new THREE.Float32BufferAttribute(la, 1)), g.setAttribute("aS", new THREE.Float32BufferAttribute(sA, 1)), g.setIndex(iG), g.computeVertexNormals();
    const m = new THREE.Mesh(g, tr.street ? paveMat() : groundMat);
    if (m.receiveShadow = !0, group.add(m), iA.length) {
     const g2 = new THREE.BufferGeometry;
@@ -16659,27 +16823,30 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }
    if (HPl) {
     /* foto 145: la línea va a 1,8 m del eje hacia dentro en el ramal de bajada y se arrima al eje en el vértice */
-    const cl = (i, f) => {
-     const d = ((i + f - HPl.ia) % N + N * 1.5) % N - N / 2;
-     return .3 + 1.5 * Math.min(1, Math.max(0, -d / 5))
-    };
+    /* (antes: a 1,8 m del eje hacia dentro, medida con el eje antiguo) por el centro real de la calzada, entre el piano de la isleta y el
+       bordillo exterior */
+    const mAt = i => {
+      const v = tr.mcMid ? tr.mcMid[(i % N + N) % N] : NaN;
+      return v === v ? v * HPl.ins : 0
+     },
+     cl = (i, f) => mAt(i) + (mAt(i + 1) - mAt(i)) * f;
     trackGroup.add(new THREE.Mesh(ribbon({
-     latA: (i, f) => cl(i, f),
-     latB: (i, f) => cl(i, f) + .15,
-     y: .075,
+     latA: (i, f) => cl(i, f) - .11,
+     latB: (i, f) => cl(i, f) + .11,
+     y: .095,
      i0: HPl.ia - 16,
-     i1: HPl.ia + 1,
+     i1: HPl.ia + 4,
      sub: 3
     }), matLine));
     TEX.dashMC || (TEX.dashMC = canvasTex(64, 8, (g, w, h) => {
      g.clearRect(0, 0, w, h), g.fillStyle = "#e9eef0", g.fillRect(0, 0, w * .5, h)
     }, [1, 1]));
     trackGroup.add(new THREE.Mesh(ribbon({
-     latA: .3,
-     latB: .45,
-     y: .075,
-     i0: HPl.ia + 1,
-     i1: HPl.ia + 11,
+     latA: (i, f) => cl(i, f) - .11,
+     latB: (i, f) => cl(i, f) + .11,
+     y: .095,
+     i0: HPl.ia + 4,
+     i1: HPl.ia + 15,
      sub: 3,
      uvLen: 5
     }), new THREE.MeshLambertMaterial({
@@ -16748,11 +16915,18 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   const HPk = hairpinMC();
   for (let [a, b, kside] of KR) {
    /* Mónaco, horquilla del Fairmont: el piano solo rodea la punta de la acera (foto 145: de 4 puntos antes del vértice a 2 después) */
-   HPk && kside === HPk.ins && a <= HPk.ia && b >= HPk.ia && (a = Math.max(a, HPk.ia - 2), b = Math.min(b, HPk.ia));
+   if (HPk && kside === HPk.ins && a <= HPk.ia && b >= HPk.ia) continue;
    /* en la calle (Mónaco) el piano va solo por dentro de cada curva, sin césped artificial: fuera está el guardarraíl */
    for (const sd of kside ? [kside] : [1, -1]) {
     /* piano de perfil FIA: sube de 25 mm en el borde de la pista a unos 70 mm (antes eran 15 cm, un bordillo de calle) */
-    const P2 = [
+    /* en la calle el piano va DENTRO de la calzada, pegado al bordillo sobre el que se monta el guardarraíl (0,65 m: los de Mónaco son
+       tiras estrechas pintadas al pie de la barrera); el de la punta de la horquilla lo dibuja buildHairpinMC */
+    const P2 = tr.street ? [
+     [HW - .47, .02],
+     [HW - .25, .04],
+     [HW + .05, .055],
+     [HW + .18, .04]
+    ] : [
      [HW - .12, .028],
      [HW + .35, .05],
      [HW + 1.15, .072],
@@ -16781,9 +16955,9 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
       m.receiveShadow = !0, m.castShadow = quality !== "low", trackGroup.add(m)
      }
      const gs = ribbon({
-      latA: sd * (HW + 1.5),
-      latB: sd * (HW + 1.52),
-      y: .045,
+      latA: sd * P2[3][0],
+      latB: sd * (P2[3][0] + .02),
+      y: P2[3][1],
       yB: 0,
       i0: sa,
       i1: sb,
@@ -16914,8 +17088,21 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     }
     return !1
    },
-   wallRanges = sd => runs(i => !(sd === PSD() && (i - pitA + N) % N < pitB - pitA) && reachAt(i, sd) >= WALL + 1.2).filter(([a, b]) => b - a >= 4),
-   fenceRanges = sd => runs(i => !(sd === PSD() && (i - pitA + N) % N < pitB - pitA) && reachAt(i, sd) >= WALL + 1.2 && !inTun(i)).filter(([a, b]) => b - a >= 4),
+   /* Mónaco, horquilla del Fairmont: sin barrera alrededor de la punta de la isleta (solo el piano, fotos del 23-5-2022) y, por fuera, el
+      guardarraíl a medida de buildHairpin145 (portón del hotel, lonas, bloques); sin malla en los tramos de NOFENCE */
+   HPb = hairpinMC(),
+   noBar = (i, sd) => {
+    if (!HPb) return !1;
+    const q = ((i - HPb.ia) % N + N * 1.5) % N - N / 2 + HPb.ia;
+    return sd === HPb.ins ? q > HPb.k0 && q < HPb.k1 : q > HPb.o0 && q < HPb.o1
+   },
+   NF = S.NOFENCE[tr.key],
+   noFen = i => !!NF && NF.some(([a, b]) => {
+    const s0 = (i % N + N) % N * tr.ds;
+    return s0 >= a && s0 <= b
+   }),
+   wallRanges = sd => runs(i => !(sd === PSD() && (i - pitA + N) % N < pitB - pitA) && reachAt(i, sd) >= WALL + 1.2 && !noBar(i, sd)).filter(([a, b]) => b - a >= (HPb ? 1 : 4)),
+   fenceRanges = sd => runs(i => !(sd === PSD() && (i - pitA + N) % N < pitB - pitA) && reachAt(i, sd) >= WALL + 1.2 && !inTun(i) && !noBar(i, sd) && !noFen(i)).filter(([a, b]) => b - a >= 4),
    wx = (i, sd) => {
     if (!tr.wallX || !tr.street) return 0;
     const a = tr.wallX[sd > 0 ? 0 : 1];
@@ -16975,14 +17162,14 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    /* en los circuitos permanentes no se dibuja por el interior de una curva cerrada, donde ese límite es solo el centro de la propia
       curva (quedaría un anillo de barrera en mitad del césped): sí entre dos tramos paralelos y en los urbanos */
    const own = i => !tr.street && tr.rloc && tr.k[(i % N + N) % N] > 0 === sd > 0 && tr.rloc[(i % N + N) % N] < reachAt(i, sd) + 3;
-   for (const [a, b] of runs(i => !(sd === PSD() && (i - pitA + N) % N < pitB - pitA) && reachAt(i, sd) < WALL + 1.2 && !own(i))) {
+   for (const [a, b] of runs(i => !(sd === PSD() && (i - pitA + N) % N < pitB - pitA) && reachAt(i, sd) < WALL + 1.2 && !own(i) && !noBar(i, sd))) {
     const m = new THREE.Mesh(ribbon({
      latA: lf,
      latB: lf,
      y: 0,
      yB: 1.05,
-     i0: a - 1,
-     i1: b + 1,
+     i0: noBar(a - 1, sd) ? a : a - 1,
+     i1: noBar(b + 1, sd) ? b : b + 1,
      uvLen: 8
     }), wallMat);
     m.receiveShadow = !0, trackGroup.add(m)
@@ -17083,7 +17270,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    for (const sd of [1, -1]) {
     const list = [];
     /* (antes daba por hecho que los boxes están siempre a la derecha: en Interlagos, Austin y Montreal los postes cruzaban la calle de boxes) */
-    for (let i = 0; i < N; i += step) sd === PSD() && (i - pitA + N) % N < pitB - pitA || reachAt(i, sd) < WALL + 1.2 || inTun(i) || list.push(i);
+    for (let i = 0; i < N; i += step) sd === PSD() && (i - pitA + N) % N < pitB - pitA || reachAt(i, sd) < WALL + 1.2 || inTun(i) || noBar(i, sd) || noFen(i) || list.push(i);
     const im = new THREE.InstancedMesh(mk(-sd), pm2, list.length);
     list.forEach((i, k) => {
      const p = pt(i, sd * (WALL + .6 + wx(i, sd)), 1);
@@ -17797,11 +17984,11 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   if (tr.key === "Monaco")
    /* tribunas reales de Mónaco: K y L en el Tabac, N-O-P en la Piscina (todas en el muelle del puerto) y V en la Rascasse; en la horquilla del Fairmont no hay gradas, solo el hotel */
    for (const [f, kind, len] of [
-     [.665, 0, 70],
-     [.705, 0, 90],
-     [.775, 0, 80],
-     [.815, 0, 70],
-     [.905, 1, 60]
+     [.6638, 0, 70],
+     [.7033, 0, 90],
+     [.7735, 0, 80],
+     [.8145, 0, 70],
+     [.9060, 1, 60]
     ]) {
     const i = Math.round(f * N) % N;
     let side = -(Math.sign(tr.k[i]) || 1);
@@ -17905,7 +18092,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   clearBoxes = [], R.__tentMs = [], R.__tentN = 0;
   /* Mónaco: la explanada del Fairmont junto a la horquilla va a medida (buildHairpin145): sin árboles de ladera ni la casa genérica
      que salía en la huella de la marquesina */
-  hairpinMC() && clearBoxes.push([384, 349, 0, 23, 24], [370, 380, 0, 11, 7], [382.6, 383.6, 0, 1.2, 1.4]);
+  hairpinMC() && clearBoxes.push([384, 349, 0, 23, 24], [370, 380, 0, 11, 7], [382.6, 383.6, 0, 1.2, 1.4], [344, 364, 0, 12, 17]);
   /* plaza del Casino: desde 2020 el centro es una explanada pavimentada con el estanque redondo, sin los pinos que el reparto de árboles
      de «parque» ponía delante del Casino y del Café de Paris */
   tr.key === "Monaco" && clearBoxes.push([182, 252, 0, 19, 17]);
@@ -19186,10 +19373,31 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    const k = Math.abs(tr.k[i]);
    k > km && (km = k, ia = i)
   }
-  return tr._hpMC = ia < 0 ? null : {
+  if (ia < 0) return tr._hpMC = null;
+  const H = S.HPMC,
+   near = p => {
+    let bd = 1e18,
+     bi = ia;
+    for (let q = -18; q <= 18; q++) {
+     const i = ((ia + q) % N + N) % N,
+      d = (tr.x[i] - p[0]) * (tr.x[i] - p[0]) + (tr.y[i] - p[1]) * (tr.y[i] - p[1]);
+     d < bd && (bd = d, bi = ia + q)
+    }
+    return bi
+   },
+   sAt = s0 => H.ISL.reduce((b, p) => Math.abs(p[3] - s0) < Math.abs(b[3] - s0) ? p : b);
+  /* k0-k1: tramo de la isleta sin barrera (el piano); o0-o1: tramo del exterior con el guardarraíl a medida; v0-v1: tramo en el que el
+     firme de la isleta va a medida (sin la acera genérica) */
+  return tr._hpMC = {
    ia,
    ins: Math.sign(tr.k[ia]) || 1,
-   sA: ia * tr.ds
+   sA: ia * tr.ds,
+   k0: near(sAt(-H.KE)),
+   k1: near(sAt(H.KX)) + 1,
+   v0: near(H.ISL[0]),
+   v1: near(H.ISL[H.ISL.length - 1]),
+   o0: near(H.OUTW[5]),
+   o1: near(H.OUTW[27])
   }
  }
 
@@ -19206,59 +19414,106 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     ramal de subida. Devuelve el centro de la jardinera */
  function buildHairpin145(G, ia, ins) {
   const HW = S.HW,
-   ds = tr.ds,
-   sA = ia * ds,
+   N = tr.N,
    rr = S.rng(145),
-   /* origen: el borde interior en el vértice con el rumbo de i a i+1 (el mismo con el que se midió la foto) */
-   hxO = tr.x[(ia + 1) % tr.N] - tr.x[ia],
-   hyO = tr.y[(ia + 1) % tr.N] - tr.y[ia],
-   hlO = Math.hypot(hxO, hyO) || 1,
-   O = [tr.x[ia] - hyO / hlO * ins * HW, tr.z[ia], tr.y[ia] + hxO / hlO * ins * HW],
+   H = S.HPMC,
+   HPi = hairpinMC(),
+   /* marco fijo de la medida (no depende del eje): origen en la punta, u hacia atrás por la mediana de los ramales (rumbo 330°), v hacia
+      el ramal de salida */
+   O = [349.04, 0, 348.65],
    ux = -.5,
    uy = .866,
-   vx = .866 * ins,
-   vy = .5 * ins,
+   vx = .866,
+   vy = .5,
    toU = (x, y) => (x - O[0]) * ux + (y - O[2]) * uy,
    toV = (x, y) => (x - O[0]) * vx + (y - O[2]) * vy,
    at = (u, v) => [O[0] + ux * u + vx * v, O[2] + uy * u + vy * v],
-   /* borde interior de cada ramal, cada 0,5 m: d metros de pista desde el vértice (- bajada, + subida) */
-   edge = (d, lat) => {
-    const p = ptS(sA + d, ins * lat, 0);
+   /* cota de la calzada junto a un punto: la del eje en el punto más cercano del ramal de llegada (br < 0), del de salida (br > 0) o de los dos */
+   zRoad = (x, y, br) => {
+    let bd = 1e9,
+     bz = 0;
+    for (let q = br > 0 ? 0 : -20; q <= (br < 0 ? 0 : 20); q++)
+     for (let f = 0; f < 1; f += .25) {
+      const i = ((ia + q) % N + N) % N,
+       j = (i + 1) % N,
+       px = tr.x[i] + (tr.x[j] - tr.x[i]) * f,
+       py = tr.y[i] + (tr.y[j] - tr.y[i]) * f,
+       d = (px - x) * (px - x) + (py - y) * (py - y);
+      if (d < bd) {
+       /* con el peralte del punto (lat = distancia con signo al eje) */
+       const h = tr.hd[i] + S.wrap(tr.hd[j] - tr.hd[i]) * f,
+        lat = (x - px) * -Math.sin(h) + (y - py) * Math.cos(h);
+       bd = d, bz = tr.z[i] + (tr.z[j] - tr.z[i]) * f + bankOff(bankAt(i, f), lat, i, f)
+      }
+     }
+    return bz
+   },
+   I = H.ISL,
+   nI = I.length,
+   KE = H.KE,
+   KX = H.KX,
+   /* contorno de la isleta: bordillo o piano del lado de la calzada (x, y), su borde interior (bx, by) y la cota de la calzada */
+   Pt = I.map((p, k) => {
+    const a = I[Math.max(0, k - 1)],
+     b = I[Math.min(nI - 1, k + 1)],
+     dx = b[0] - a[0],
+     dy = b[1] - a[1],
+     l = Math.hypot(dx, dy) || 1,
+     nx = -dy / l,
+     ny = dx / l,
+     bx = p[0] + nx * p[2],
+     by = p[1] + ny * p[2];
     return {
      x: p[0],
-     y: p[2],
-     z: p[1],
-     u: toU(p[0], p[2]),
-     d
+     y: p[1],
+     z: zRoad(p[0], p[1], p[3] < -1 ? -1 : p[3] > 1 ? 1 : 0),
+     d: p[3],
+     w: p[2],
+     nx,
+     ny,
+     bx,
+     by,
+     u: toU(bx, by),
+     v: toV(bx, by)
     }
-   },
-   DM = 50,
-   ent = [],
-   ext = [];
-  for (let d = 0; d <= DM + .01; d += .5) ent.push(edge(-d, HW)), ext.push(edge(d, HW));
-  const entU = ent.slice().sort((a, b) => a.u - b.u),
-   zAtU = (arr, u) => {
-    if (u <= arr[0].u) return arr[0].z;
+   });
+  let kb = 0;
+  Pt.forEach((q, k) => q.u < Pt[kb].u && (kb = k));
+  const byU = arr => arr.slice().sort((a, b) => a.u - b.u),
+   entU = byU(Pt.slice(0, kb + 1)),
+   extU = byU(Pt.slice(kb)),
+   lerpU = (arr, u, key) => {
+    if (u <= arr[0].u) return arr[0][key];
     for (let k = 1; k < arr.length; k++)
      if (arr[k].u >= u) {
       const a = arr[k - 1],
        b = arr[k],
        t = (u - a.u) / (b.u - a.u || 1);
-      return a.z + (b.z - a.z) * t
-     } return arr[arr.length - 1].z
+      return a[key] + (b[key] - a[key]) * t
+     } return arr[arr.length - 1][key]
    },
-   /* la acera de la punta va a la cota del ramal de bajada (+17 cm: tapa la acera genérica, que va a +15) */
-   zP = u => zAtU(entU, Math.max(u, 0)) + .17,
-   kerbE = 4 * ds,
-   kerbX = 2 * ds,
-   latOf = (d) => d < 0 ? (-d <= kerbE ? HW + 1.5 : HW + .25) : d <= kerbX ? HW + 1.5 : HW + .25,
-   bnd = d => {
-    const q = edge(d, latOf(d));
-    return q.u = toU(q.x, q.y), q
-   };
-  TEX.resinMC || (TEX.resinMC = canvasTex(256, 256, (g, w, h) => {
-   noiseFill(g, w, h, "#6e3029", 12);
-   for (let k = 0; k < 500; k++) g.fillStyle = "rgba(" + (Math.random() < .5 ? "20,10,8" : "210,170,150") + "," + (.05 + Math.random() * .1) + ")", g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2)
+   uMin = Pt[kb].u,
+   uMax = Math.min(entU[entU.length - 1].u, extU[extU.length - 1].u),
+   /* dos niveles: el de arriba sigue al ramal de llegada y el de abajo al de salida, 12 cm sobre la calzada (aquí no hay acera genérica) */
+   zA = u => lerpU(entU, Math.max(u, uMin), "z") + .12,
+   zX = u => lerpU(extU, Math.max(u, uMin), "z") + .12,
+   vA = u => lerpU(entU, Math.max(u, uMin), "v"),
+   vX = u => lerpU(extU, Math.max(u, uMin), "v"),
+   /* delante y a los lados de la jardinera el desnivel entre los dos ramales lo salva la propia jardinera (v de 1,6 a 3,7); detrás de
+      ella, el muro de contención con antepecho (línea de OpenStreetMap, v = 2,7) */
+   UW = 13.6,
+   VW = 2.7,
+   zI = (u, v) => {
+    const a = zA(u),
+     x = zX(u);
+    return a + (x - a) * sstep((v - 1.6) / 2.1)
+   },
+   zP = u => zA(u);
+  /* firme de resina de la punta: marrón rojizo apagado con árido claro (foto del 23-5-2022); antes, rojo vivo */
+  TEX.resinMC2 || (TEX.resinMC2 = canvasTex(256, 256, (g, w, h) => {
+   noiseFill(g, w, h, "#4d3632", 10);
+   for (let k = 0; k < 900; k++) g.fillStyle = "rgba(" + (Math.random() < .5 ? "20,14,12" : "170,150,140") + "," + (.05 + Math.random() * .1) + ")", g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+   for (let k = 0; k < 10; k++) g.fillStyle = "rgba(30,24,22,.12)", g.beginPath(), g.arc(Math.random() * w, Math.random() * h, 10 + Math.random() * 30, 0, 7), g.fill()
   }, [1, 1]));
   TEX.gravelMC || (TEX.gravelMC = canvasTex(256, 256, (g, w, h) => {
    noiseFill(g, w, h, "#c9bfae", 16);
@@ -19269,10 +19524,18 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }
    for (let k = 0; k < 14; k++) g.fillStyle = "rgba(70,55,40,.22)", g.beginPath(), g.arc(Math.random() * w, Math.random() * h, 8 + Math.random() * 22, 0, 7), g.fill()
   }, [1, 1]));
+  /* piano de la punta (foto del 23-5-2022): bloques rojos y blancos de 1,6 m, pintura gastada y marcas de neumático */
+  TEX.kerbMC || (TEX.kerbMC = canvasTex(256, 64, (g, w, h) => {
+   for (let i = 0; i < 2; i++) g.fillStyle = i ? "#dcdad4" : "#b9272a", g.fillRect(i * w / 2, 0, w / 2, h);
+   for (let k = 0; k < 1500; k++) g.fillStyle = "rgba(" + (Math.random() < .6 ? "40,36,34" : "235,230,222") + "," + (.04 + Math.random() * .12) + ")", g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 9, 1 + Math.random() * 2);
+   const gr = g.createLinearGradient(0, 0, 0, h);
+   gr.addColorStop(0, "rgba(30,28,26,.34)"), gr.addColorStop(.3, "rgba(30,28,26,.05)"), gr.addColorStop(1, "rgba(30,28,26,.1)"), g.fillStyle = gr, g.fillRect(0, 0, w, h);
+   g.fillStyle = "rgba(25,22,20,.45)", g.fillRect(0, 0, 2, h), g.fillRect(w / 2 - 1, 0, 2, h)
+  }, [1, 1]), TEX.kerbMC.anisotropy = 8);
   const tiles = sidewalkTex(),
    mRes = new THREE.MeshStandardMaterial({
-    map: TEX.resinMC,
-    roughness: .9
+    map: TEX.resinMC2,
+    roughness: .95
    }),
    mBrick = new THREE.MeshStandardMaterial({
     map: tiles,
@@ -19288,6 +19551,10 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }),
    mWallR = Mat("#cbbfa6", {
     roughness: .92,
+    side: THREE.DoubleSide
+   }),
+   mPar = Mat("#d8a777", {
+    roughness: .9,
     side: THREE.DoubleSide
    }),
    mGrav = new THREE.MeshStandardMaterial({
@@ -19307,6 +19574,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     const o = buf(m);
     for (const q of [a, b, c]) o.p.push(q[0], q[1], q[2]), o.u.push(uvs ? q[0] / uvs : 0, uvs ? q[2] / uvs : 0)
    },
+   /* triángulo con la normal hacia arriba */
+   up = (m, a, b, c, uvs) => (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0 ? tri(m, a, b, c, uvs) : tri(m, a, c, b, uvs),
    quad = (m, a, b, c, d2, uvs, wl) => {
     /* a-b abajo, c-d arriba; con wl, UV en metros a lo largo y en altura */
     if (wl) {
@@ -19320,159 +19589,280 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    poly = (m, P, z, uvs) => {
     const v2 = P.map(p => new THREE.Vector2(p[0], p[1])),
      T = THREE.ShapeUtils.triangulateShape(v2, []);
-    for (const t of T) {
-     const a = [P[t[0]][0], z(P[t[0]]), P[t[0]][1]],
-      b = [P[t[1]][0], z(P[t[1]]), P[t[1]][1]],
-      c = [P[t[2]][0], z(P[t[2]]), P[t[2]][1]];
-     /* normal hacia arriba (con el eje Y arriba, (b-a)×(c-a) tiene y = dz1·dx2 - dx1·dz2) */
-     (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0 ? tri(m, a, b, c, uvs) : tri(m, a, c, b, uvs)
-    }
+    for (const t of T) up(m, [P[t[0]][0], z(P[t[0]]), P[t[0]][1]], [P[t[1]][0], z(P[t[1]]), P[t[1]][1]], [P[t[2]][0], z(P[t[2]]), P[t[2]][1]], uvs)
+   },
+   W3 = (u, v, z) => {
+    const w = at(u, v);
+    return [w[0], z, w[1]]
    };
-  /* firme de la punta: borde de bajada desde lejos hasta el vértice y de subida de vuelta; resina hasta u = 9 m, adoquín detrás */
-  const UC = 9,
-   eB = [],
-   xB = [];
-  for (let d = 0; d <= DM + .01; d += .5) eB.push(bnd(-d)), xB.push(bnd(d));
-  const cut = arr => {
-    for (let k = 1; k < arr.length; k++)
-     if (arr[k - 1].u < UC && arr[k].u >= UC) return k;
-    return arr.length
-   },
-   ce = cut(eB),
-   cx2 = cut(xB),
-   mid = (arr, k) => {
-    const a = arr[k - 1],
-     b = arr[k],
-     t = (UC - a.u) / (b.u - a.u || 1);
-    return {
-     x: a.x + (b.x - a.x) * t,
-     y: a.y + (b.y - a.y) * t,
-     u: UC
+  /* firme de la isleta, por franjas de u: resina roja hasta u = 9 m y adoquín detrás. Detrás de la jardinera, dos aceras a distinto nivel */
+  {
+   const rows = [];
+   for (let u = uMin + .03; u < uMax; u += u < 4.5 ? .3 : .6) rows.push(u), u < UW && u + (u < 4.5 ? .3 : .6) > UW && rows.push(UW);
+   rows.sort((a, b) => a - b);
+   const NV = 8;
+   for (let r = 1; r < rows.length; r++) {
+    const u0 = rows[r - 1],
+     u1 = rows[r],
+     m = (u0 + u1) / 2 < 9 ? mRes : mBrick,
+     uvs = m === mRes ? 3 : 2.1,
+     sg = (u0 + u1) / 2 < UW ? [
+      [u => vA(u), u => vX(u), zI]
+     ] : [
+      [u => vA(u), () => VW - .2, u => zA(u)],
+      [() => VW + .2, u => vX(u), u => zX(u)]
+     ];
+    for (const [fa, fb, fz] of sg) {
+     if (fb(u0) - fa(u0) < .25 && fb(u1) - fa(u1) < .25) continue;
+     for (let j = 0; j < NV; j++) {
+      const t0 = j / NV,
+       t1 = (j + 1) / NV,
+       P4 = [
+        [u0, t0],
+        [u1, t0],
+        [u1, t1],
+        [u0, t1]
+       ].map(([u, t]) => {
+        const v = fa(u) + (Math.max(fb(u), fa(u)) - fa(u)) * t;
+        return W3(u, v, fz(u, v))
+       });
+      up(m, P4[0], P4[1], P4[2], uvs), up(m, P4[0], P4[2], P4[3], uvs)
+     }
     }
-   },
-   zq = p => zP(toU(p[0], p[1]));
-  if (ce < eB.length && cx2 < xB.length) {
-   const me = mid(eB, ce),
-    mx = mid(xB, cx2),
-    tip = [],
-    back = [];
-   for (let k = ce - 1; k >= 1; k--) tip.push([eB[k].x, eB[k].y]);
-   tip.push([eB[0].x, eB[0].y]);
-   for (let k = 1; k < cx2; k++) tip.push([xB[k].x, xB[k].y]);
-   tip.push([mx.x, mx.y], [me.x, me.y]);
-   back.push([me.x, me.y], [mx.x, mx.y]);
-   for (let k = cx2; k < xB.length; k++) back.push([xB[k].x, xB[k].y]);
-   for (let k = eB.length - 1; k >= ce; k--) back.push([eB[k].x, eB[k].y]);
-   poly(mRes, tip, zq, 3), poly(mBrick, back, zq, 2.1)
+   }
+   /* muro entre los dos niveles: enfoscado ocre con albardilla de piedra, 0,95 m sobre la acera de arriba (foto GP-266) */
+   for (let r = 1; r < rows.length; r++) {
+    const u0 = rows[r - 1],
+     u1 = rows[r];
+    if (u0 < UW - .01) continue;
+    const t0 = zA(u0) + .95,
+     t1 = zA(u1) + .95;
+    quad(mPar, W3(u0, VW - .2, zA(u0) - .05), W3(u1, VW - .2, zA(u1) - .05), W3(u1, VW - .2, t1), W3(u0, VW - .2, t0), 0, 1.2);
+    quad(mPar, W3(u0, VW + .2, zX(u0) - .1), W3(u1, VW + .2, zX(u1) - .1), W3(u1, VW + .2, t1), W3(u0, VW + .2, t0), 0, 1.2);
+    quad(mStone, W3(u0, VW - .26, t0), W3(u1, VW - .26, t1), W3(u1, VW + .26, t1), W3(u0, VW + .26, t0), 1);
+    quad(mStone, W3(u0, VW - .26, t0 + .08), W3(u1, VW - .26, t1 + .08), W3(u1, VW + .26, t1 + .08), W3(u0, VW + .26, t0 + .08), 1);
+    for (const sv of [-.26, .26]) quad(mStone, W3(u0, VW + sv, t0), W3(u1, VW + sv, t1), W3(u1, VW + sv, t1 + .08), W3(u0, VW + sv, t0 + .08), 0, 1.2)
+   }
+   quad(mPar, W3(UW, VW - .2, zX(UW) - .1), W3(UW, VW + .2, zX(UW) - .1), W3(UW, VW + .2, zA(UW) + .95), W3(UW, VW - .2, zA(UW) + .95), 0, 1.2)
   }
-  /* cara del borde: fuera del piano, bordillo de granito (tapa de 25 cm y cara de 17 cm); del lado de subida la cara es el muro de
-     contención hasta la acera. Detrás del piano, escalón de piedra del piano al firme */
-  for (const [arr, raw, xs] of [
-    [eB, ent, 0],
-    [xB, ext, 1]
-   ])
-   for (let k = 1; k < arr.length; k++) {
-    const a = arr[k - 1],
-     b = arr[k],
-     ra = raw[k - 1],
-     rb = raw[k],
-     za = zP(a.u),
-     zb = zP(b.u),
-     lo = Math.min(ra.z, rb.z) - .05,
-     tall = za - ra.z > .45,
-     inK = Math.abs(a.d) < (xs ? kerbX : kerbE) - .01;
+  /* borde de la isleta: en el piano (de 14 m antes del vértice a 8 después), la banda de bloques rojos y blancos del borde de la calzada
+     (+2 cm) al firme de la isleta; fuera de él, bordillo de granito (tapa de 25 cm) */
+  {
+   const kb2 = {
+    p: [],
+    u: []
+   };
+   for (let k = 1; k < nI; k++) {
+    const a = Pt[k - 1],
+     b = Pt[k],
+     ha = k - 1 <= kb ? zA(a.u) : zX(a.u),
+     hb = k <= kb ? zA(b.u) : zX(b.u),
+     inK = a.d >= -KE - .01 && b.d <= KX + .01;
     if (inK) {
-     quad(xs && tall ? mWallR : mStone, [a.x, lo, a.y], [b.x, lo, b.y], [b.x, zb, b.y], [a.x, za, a.y], 0, 1.2);
+     const A0 = [a.x, a.z + .02, a.y],
+      B0 = [b.x, b.z + .02, b.y],
+      B1 = [b.bx, hb, b.by],
+      A1 = [a.bx, ha, a.by];
+     /* isla a la izquierda del sentido de marcha: A0-B0-B1 mira hacia arriba */
+     for (const [q, uu, vv] of [
+       [A0, a.d, 0],
+       [B0, b.d, 0],
+       [B1, b.d, 1],
+       [A0, a.d, 0],
+       [B1, b.d, 1],
+       [A1, a.d, 1]
+      ]) kb2.p.push(q[0], q[1], q[2]), kb2.u.push((uu - .25) / 3.2 + .5, vv);
+     quad(mCurb, [a.x, a.z - .05, a.y], [b.x, b.z - .05, b.y], [b.x, b.z + .02, b.y], [a.x, a.z + .02, a.y], 0, 1.2);
      continue
     }
-    quad(mCurb, [ra.x, za, ra.y], [rb.x, zb, rb.y], [b.x, zb, b.y], [a.x, za, a.y], 1);
-    quad(xs && tall ? mWallR : mCurb, [ra.x, lo, ra.y], [rb.x, lo, rb.y], [rb.x, zb, rb.y], [ra.x, za, ra.y], 0, 1.2)
+    quad(mCurb, [a.x, ha, a.y], [b.x, hb, b.y], [b.bx, hb, b.by], [a.bx, ha, a.by], 1);
+    quad(mCurb, [a.x, a.z - .05, a.y], [b.x, b.z - .05, b.y], [b.x, hb, b.y], [a.x, ha, a.y], 0, 1.2)
    }
-  /* jardinera: estadio de 11,1 m × 4,3 m (medido en la foto: frente a v = 2,35, extremos redondos en u = 1,9 y u = 13) */
-  const PA = [4.05, 4.5],
-   PB = [10.85, 4.5],
-   RP = 2.15,
-   pl = [],
-   pli = [];
-  for (let k = 0; k <= 12; k++) {
-   const a = Math.PI / 2 + k / 12 * Math.PI;
-   pl.push([PA[0] + Math.cos(a) * RP, PA[1] + Math.sin(a) * RP]), pli.push([PA[0] + Math.cos(a) * (RP - .24), PA[1] + Math.sin(a) * (RP - .24)])
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(kb2.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(kb2.u, 2)), g.computeVertexNormals();
+   const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+    map: TEX.kerbMC,
+    roughness: .7,
+    side: THREE.DoubleSide
+   }));
+   me.receiveShadow = !0, G.add(me)
   }
-  for (let k = 0; k <= 12; k++) {
-   const a = -Math.PI / 2 + k / 12 * Math.PI;
-   pl.push([PB[0] + Math.cos(a) * RP, PB[1] + Math.sin(a) * RP]), pli.push([PB[0] + Math.cos(a) * (RP - .24), PB[1] + Math.sin(a) * (RP - .24)])
-  }
-  const zTop = u => zP(u) + .6 + .25 * Math.min(1, Math.max(0, (PB[0] - u) / (PB[0] - PA[0]))),
-   W3 = q => {
-    const w = at(q[0], q[1]);
-    return [w[0], w[1]]
-   },
-   plW = pl.map(W3),
-   pliW = pli.map(W3);
-  for (let k = 0; k < pl.length; k++) {
-   const k2 = (k + 1) % pl.length,
-    a = plW[k],
-    b = plW[k2],
-    ai = pliW[k],
-    bi = pliW[k2],
-    za = zTop(pl[k][0]),
-    zb = zTop(pl[k2][0]),
-    z0a = Math.min(zP(pl[k][0]), zAtU(entU, pl[k][0])) - .3,
-    z0b = Math.min(zP(pl[k2][0]), zAtU(entU, pl[k2][0])) - .3;
-   quad(mStone, [a[0], z0a, a[1]], [b[0], z0b, b[1]], [b[0], zb, b[1]], [a[0], za, a[1]], 0, 1.2);
-   quad(mStone, [a[0], za, a[1]], [b[0], zb, b[1]], [bi[0], zb, bi[1]], [ai[0], za, ai[1]], 1.2)
-  }
-  poly(mGrav, pliW, p => zTop(toU(p[0], p[1])) - .07, 2.5);
-  /* parte de atrás de la acera, después de la jardinera: antepecho de piedra de 0,55 m sobre el muro y barandilla negra encima */
+  /* jardinera (fotos 145 y GP-264): 4,3 m de ancho y 11 m de largo, frente casi recto con las esquinas redondeadas (la del lado de
+     salida, de 1,22 m de radio) y fondo redondo; murete de piedra de 0,62 m en el frente y 0,85 al fondo con albardilla de 35 cm.
+     Antes: un estadio 1,9 m más hacia el ramal de salida y con el frente en semicírculo */
+  const pl = [];
+  for (let a = -90; a >= -180; a -= 15) pl.push([3.8 + Math.cos(a * Math.PI / 180), 1.5 + Math.sin(a * Math.PI / 180)]);
+  for (let a = 180; a >= 90; a -= 15) pl.push([3.75 + 1.22 * Math.cos(a * Math.PI / 180), 3.57 + 1.22 * Math.sin(a * Math.PI / 180)]);
+  for (let u = 5; u < 11.3; u += 1.26) pl.push([u, 4.79]);
+  for (let a = 90; a >= -90; a -= 15) pl.push([11.3 + 2.145 * Math.cos(a * Math.PI / 180), 2.645 + 2.145 * Math.sin(a * Math.PI / 180)]);
+  for (let u = 10.04; u > 4; u -= 1.26) pl.push([u, .5]);
+  const nP = pl.length,
+   pli = pl.map((p, k) => {
+    const a = pl[(k + nP - 1) % nP],
+     b = pl[(k + 1) % nP],
+     dx = b[0] - a[0],
+     dy = b[1] - a[1],
+     l = Math.hypot(dx, dy) || 1;
+    /* el contorno va en sentido horario en (u, v): el interior queda a la derecha */
+    return [p[0] + dy / l * .35, p[1] - dx / l * .35]
+   }),
+   /* coronación horizontal (foto 145): 0,74 m sobre el firme en la esquina del frente y nunca menos de 0,35 m sobre la acera de arriba */
+   zTop = u => Math.max(zX(3.2) + .74, zA(Math.max(u, 2.6)) + .35),
+   zBase = (u, v) => Math.min(zA(u), zX(u)) - .3,
+   PA = [3.8, 2.645],
+   PB = [11.3, 2.645],
+   RP = 2.145;
   {
-   const rail = [];
-   for (let k = 1; k < xB.length; k++) {
-    const a = xB[k - 1],
-     b = xB[k],
-     ra = ext[k - 1],
-     rb = ext[k];
-    if (a.u < PB[0] + RP + .3) continue;
-    const za = zP(a.u),
-     zb = zP(b.u);
-    quad(mStone, [ra.x, za, ra.y], [rb.x, zb, rb.y], [rb.x, zb + .55, rb.y], [ra.x, za + .55, ra.y], 0, 1.2);
-    quad(mStone, [a.x, za, a.y], [b.x, zb, b.y], [b.x, zb + .55, b.y], [a.x, za + .55, a.y], 0, 1.2);
-    quad(mStone, [ra.x, za + .55, ra.y], [rb.x, zb + .55, rb.y], [b.x, zb + .55, b.y], [a.x, za + .55, a.y], 1);
-    rail.push([(a.x + ra.x) / 2, za + .55, (a.y + ra.y) / 2])
+   TEX.wrapMC || (TEX.wrapMC = canvasTex(512, 128, (g, w, h) => {
+    /* lona blanca de publicidad que forra la jardinera durante el Gran Premio (marca inventada) */
+    g.fillStyle = "#f1f0ec", g.fillRect(0, 0, w, h);
+    g.fillStyle = "#141516", g.save(), g.translate(w * .2, h * .52), g.rotate(Math.PI / 4), g.fillRect(-h * .26, -h * .26, h * .52, h * .52), g.restore();
+    g.fillStyle = "#f1f0ec", g.beginPath(), g.arc(w * .2, h * .52, h * .15, 0, 7), g.fill();
+    g.fillStyle = "#c8232c", g.font = "bold " + Math.round(h * .62) + "px Georgia, 'Times New Roman', serif", g.textAlign = "left", g.textBaseline = "middle", g.fillText("ORBE", w * .36, h * .54)
+   }, [1, 1]), TEX.wrapMC.anisotropy = 8);
+   const wr = {
+     p: [],
+     u: []
+    },
+    wm = new THREE.MeshStandardMaterial({
+     map: TEX.wrapMC,
+     roughness: .75,
+     side: THREE.DoubleSide
+    });
+   let acc = 0;
+   for (let k = 0; k < nP; k++) {
+    const k2 = (k + 1) % nP,
+     p = pl[k],
+     q = pl[k2],
+     a = at(p[0], p[1]),
+     b = at(q[0], q[1]),
+     ai = at(pli[k][0], pli[k][1]),
+     bi = at(pli[k2][0], pli[k2][1]),
+     za = zTop(p[0]),
+     zb = zTop(q[0]),
+     z0a = zBase(p[0], p[1]),
+     z0b = zBase(q[0], q[1]),
+     L2 = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    quad(mStone, [a[0], z0a, a[1]], [b[0], z0b, b[1]], [b[0], zb, b[1]], [a[0], za, a[1]], 0, 1.2);
+    quad(mStone, [a[0], za, a[1]], [b[0], zb, b[1]], [bi[0], zb, bi[1]], [ai[0], za, ai[1]], 1.2);
+    quad(mStone, [ai[0], za - .3, ai[1]], [bi[0], zb - .3, bi[1]], [bi[0], zb, bi[1]], [ai[0], za, ai[1]], 0, 1.2);
+    /* lona: por fuera del murete, del firme a 15 cm por debajo de la albardilla, en el frente y los primeros metros de cada lado */
+    if (Math.max(p[0], q[0]) < 8.2) {
+     const ga = zI(p[0], p[1]),
+      gb = zI(q[0], q[1]),
+      ox = (p[0] + q[0]) / 2 - 6,
+      oy = (p[1] + q[1]) / 2 - 2.645,
+      ol = Math.hypot(ox, oy) || 1,
+      e = at(p[0] + ox / ol * .03, p[1] + oy / ol * .03),
+      f = at(q[0] + ox / ol * .03, q[1] + oy / ol * .03),
+      u0 = acc / 2.3,
+      u1 = (acc + L2) / 2.3;
+     for (const [x, z, y, uu, vv] of [
+       [e[0], ga, e[1], u0, 0],
+       [f[0], gb, f[1], u1, 0],
+       [f[0], zb - .15, f[1], u1, 1],
+       [e[0], ga, e[1], u0, 0],
+       [f[0], zb - .15, f[1], u1, 1],
+       [e[0], za - .15, e[1], u0, 1]
+      ]) wr.p.push(x, z, y), wr.u.push(uu, vv)
+    }
+    acc += L2
    }
-   for (let k = 0; k < rail.length; k += 3) {
-    const p = rail[k],
-     m = new THREE.Mesh(new THREE.BoxGeometry(.04, .5, .04), mIron);
-    m.position.set(p[0], p[1] + .25, p[2]), G.add(m)
-   }
-   if (rail.length > 1) {
-    const cv = new THREE.CatmullRomCurve3(rail.map(p => new THREE.Vector3(p[0], p[1] + .5, p[2])));
-    G.add(new THREE.Mesh(new THREE.TubeGeometry(cv, rail.length * 2, .025, 5, !1), mIron))
-   }
+   poly(mGrav, pli.map(p => at(p[0], p[1])), p => zTop(toU(p[0], p[1])) - .07, 2.5);
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(wr.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(wr.u, 2)), g.computeVertexNormals();
+   const me = textBothSides(g, wm);
+   me.userData.race = 1, G.add(me)
   }
   for (const [m, o] of B) {
    const g = new THREE.BufferGeometry;
    g.setAttribute("position", new THREE.Float32BufferAttribute(o.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(o.u, 2)), g.computeVertexNormals();
    const me = new THREE.Mesh(g, m);
-   me.receiveShadow = !0, me.castShadow = m === mStone || m === mWallR, G.add(me)
+   me.receiveShadow = !0, me.castShadow = m === mStone || m === mWallR || m === mPar, G.add(me)
   }
-  /* bolardos negros junto al bordillo del ramal de bajada (foto: cada 3 m, 0,9 m) */
+  /* bolardos negros junto al bordillo del ramal de llegada (foto 145: cada 3 m, 0,9 m); la ciudad los retira para el Gran Premio */
   {
    const bolG = THREE.BufferGeometryUtils.mergeGeometries([new THREE.CylinderGeometry(.08, .09, .86, 10).translate(0, .43, 0), new THREE.SphereGeometry(.095, 10, 6).translate(0, .88, 0)].map(g => g.index ? g.toNonIndexed() : g)),
     P = [];
-   for (const q of eB)
-    if (q.u > 10.5 && q.u < 34 && (!P.length || Math.hypot(q.x - P[P.length - 1][0], q.y - P[P.length - 1][2]) > 3)) {
-     const w = edge(q.d, HW + .55);
-     P.push([w.x, zP(q.u), w.y])
-    } const im = new THREE.InstancedMesh(bolG, mIron, P.length),
+   for (let k = kb; k >= 0; k--) {
+    const q = Pt[k];
+    q.u > 14.5 && (!P.length || Math.hypot(q.bx - P[P.length - 1][0], q.by - P[P.length - 1][2]) > 3) && P.push([q.bx + q.nx * .3, zA(q.u), q.by + q.ny * .3])
+   }
+   const im = new THREE.InstancedMesh(bolG, mIron, P.length),
     M4 = new THREE.Matrix4;
    P.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, civilTag(im), G.add(im)
   }
+  /* remates del guardarraíl de la isleta (fotos GP-263 y GP-266): el del ramal de llegada acaba donde empieza el piano y el de salida
+     arranca donde acaba, doblado hacia la acera */
+  const armM = TEX.armco ? new THREE.MeshStandardMaterial({
+    map: TEX.armco,
+    alphaTest: .5,
+    color: "#e4e7ea",
+    roughness: .7,
+    metalness: .05,
+    emissive: "#25282b",
+    side: THREE.DoubleSide
+   }) : Mat("#9aa0a6", {
+    roughness: .5,
+    metalness: .5,
+    side: THREE.DoubleSide
+   }),
+   /* tira vertical a lo largo de una polilínea [x, y, z de la base]: guardarraíl (h = 1,05) o lona */
+   strip = (P, mat, y0, y1, uvLen, tag, flip) => {
+    const p = [],
+     uv = [];
+    let acc = 0;
+    for (let k = 1; k < P.length; k++) {
+     const a = P[k - 1],
+      b = P[k],
+      L2 = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      u0 = uvLen ? acc / uvLen : acc,
+      u1 = uvLen ? (acc + L2) / uvLen : acc + L2;
+     p.push(a[0], a[2] + y0, a[1], b[0], b[2] + y0, b[1], b[0], b[2] + y1, b[1], a[0], a[2] + y0, a[1], b[0], b[2] + y1, b[1], a[0], a[2] + y1, a[1]), uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1), acc += L2
+    }
+    if (!uvLen)
+     for (let k = 0; k < uv.length; k += 2) uv[k] = flip ? 1 - uv[k] / acc : uv[k] / acc;
+    const g = new THREE.BufferGeometry;
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)), g.computeVertexNormals();
+    const me = new THREE.Mesh(g, mat);
+    return me.userData[tag || "race"] = 1, tag === "open" && (me.visible = !1), G.add(me), me
+   },
+   wxs = (i, sd) => tr.wallX ? tr.wallX[sd > 0 ? 0 : 1][(i % N + N) % N] : 0,
+   wpt = (i, sd) => {
+    const p = pt(i, sd * (S.WALL + wxs(i, sd)), 0);
+    return [p[0], p[2], p[1]]
+   };
+  if (HPi) {
+   const a = wpt(HPi.k0, ins),
+    a0 = wpt(HPi.k0 - 1, ins),
+    b = wpt(HPi.k1, ins),
+    b0 = wpt(HPi.k1 + 1, ins),
+    bend = (p, p0, len, side) => {
+     /* desde p, siguiendo la dirección p0 → p, len metros doblando hacia dentro de la isleta */
+     const dx = p[0] - p0[0],
+      dy = p[1] - p0[1],
+      l = Math.hypot(dx, dy) || 1,
+      tx = dx / l,
+      ty = dy / l,
+      nx = -ty * side,
+      ny = tx * side,
+      out = [p];
+     for (let s = .5; s <= len + .01; s += .5) {
+      const t = s / len;
+      out.push([p[0] + tx * s * (1 - .25 * t) + nx * 1.1 * t * t, p[1] + ty * s * (1 - .25 * t) + ny * 1.1 * t * t, p[2]])
+     }
+     return out
+    };
+   strip(bend(a, a0, 2, ins), armM, 0, 1.05, 8), strip(bend(b, b0, 2.5, -ins), armM, 0, 1.05, 8)
+  }
   /* plantas de la jardinera */
-  const plantAt = (u, v) => {
-    const w = at(u, v);
+  /* (las plantas están medidas en el marco de la jardinera antigua: la nueva queda 1,855 m más hacia el ramal de llegada) */
+  const DV = 1.855,
+   plantAt = (u, v) => {
+    const w = at(u, v - DV);
     return [w[0], zTop(u) - .07, w[1]]
    },
-   inPl = (u, v) => u >= PA[0] && u <= PB[0] ? Math.abs(v - PA[1]) < RP - .45 : Math.hypot(u - (u < PA[0] ? PA[0] : PB[0]), v - PA[1]) < RP - .45,
+   inPl = (u, v) => u >= PA[0] && u <= PB[0] ? Math.abs(v - DV - PA[1]) < RP - .45 : Math.hypot(u - (u < PA[0] ? PA[0] : PB[0]), v - DV - PA[1]) < RP - .45,
    agM = Mat("#7d9a8c", {
     roughness: .75
    }),
@@ -19489,7 +19879,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    };
   /* agaves y matas: medio derecho de la jardinera (agaves grandes entre piedras blancas) y uno en la punta izquierda */
   for (const [u, v, s] of [
-    [3.2, 4.6, 1.1],
+    [4.1, 4.9, 1.1],
     [4.6, 3.6, .9],
     [5.4, 5.6, 1],
     [6.6, 4.2, .8],
@@ -19508,7 +19898,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      [9.8, 3.2, .45, "#3e5a2c"],
      [6, 2.9, .3, "#4a6630"],
      [11.2, 6, .55, "#35502a"],
-     [2.6, 4.2, .32, "#56703a"]
+     [3.75, 3.55, .62, "#4d6a37"]
     ]) {
     const b = new THREE.Mesh(bush, Mat(c, {
       roughness: .95
@@ -19517,7 +19907,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     b.scale.set(s, s * .75, s), b.position.set(p[0], p[1] + s * .35, p[2]), b.castShadow = !0, G.add(b)
    }
    for (let k = 0; k < 16; k++) {
-    const u = 2.5 + rr() * 7,
+    const u = 5.5 + rr() * 6,
      v = 3 + rr() * 3.4;
     if (!inPl(u, v)) continue;
     const s = new THREE.Mesh(stoneG, stW),
@@ -19561,57 +19951,199 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    palm(plantAt(10.9, 5.9), 2.5, .08, 26, .62), palm(plantAt(9.4, 5.3), 2.1, -.1, 24, .58);
    for (let k = 0; k < 4; k++) palm(plantAt(11.7 + (rr() - .5) * .8, 4.9 + (rr() - .5) * .8), .5 + rr() * .7, (rr() - .5) * .5, 12, .4)
   }
-  /* farola doble de 11,2 m (fuste troncocónico gris oscuro y dos brazos con luminaria plana, a lo largo de la acera) */
-  {
+  /* farolas dobles de 11,2 m (fuste troncocónico gris oscuro y dos brazos con luminaria plana): la de la jardinera, otra en la acera de
+     la isleta (foto GP-266) y la del portón del hotel (foto GP-264) */
+  const lampMC = (lp, ang, hh) => {
+   hh = hh || 11.2;
    const lm = Mat("#3a3e43", {
      roughness: .5,
      metalness: .6
     }),
-    lp = plantAt(7.6, 3.6),
-    pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .16, 11.2, 10), lm);
-   pole.position.set(lp[0], lp[1] + 5.6, lp[2]), pole.castShadow = !0, G.add(pole);
-   const ang = Math.atan2(uy, ux);
+    pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .16, hh, 10), lm);
+   pole.position.set(lp[0], lp[1] + hh / 2, lp[2]), pole.castShadow = !0, G.add(pole);
    for (const sd of [-1, 1]) {
     const arm = new THREE.Mesh(new THREE.BoxGeometry(1.3, .07, .07), lm),
      head = new THREE.Mesh(new THREE.BoxGeometry(.75, .13, .32), lm),
      cx = Math.cos(ang) * sd,
      cy = Math.sin(ang) * sd;
-    arm.position.set(lp[0] + cx * .62, lp[1] + 11.05, lp[2] + cy * .62), arm.rotation.y = -ang, arm.rotation.z = sd * .1;
-    head.position.set(lp[0] + cx * 1.3, lp[1] + 11.1, lp[2] + cy * 1.3), head.rotation.y = -ang, G.add(arm, head)
+    arm.position.set(lp[0] + cx * .62, lp[1] + hh - .15, lp[2] + cy * .62), arm.rotation.y = -ang, arm.rotation.z = sd * .1;
+    head.position.set(lp[0] + cx * 1.3, lp[1] + hh - .1, lp[2] + cy * 1.3), head.rotation.y = -ang, G.add(arm, head)
    }
+  };
+  lampMC(plantAt(7.6, 3.6), Math.atan2(uy, ux)), lampMC(W3(25, 1.5, zA(25)), Math.atan2(uy, ux));
+  /* ---- por fuera de la horquilla (fotos GP-264 y GP-266 del 23-5-2022) ----
+     Guardarraíl de tres biondas sobre el bordillo exterior. En el sentido de la pista: bloques negros de absorción delante del guardarraíl
+     por fuera del vértice, tramo con lona negra, poste rojo y portón de la explanada del hotel (6,2 m; cerrado en carrera), y lona azul a
+     la salida. Detrás, acera de 1,5 m, seto bajo y la explanada. Antes: muro y malla genéricos a distancia fija del eje, sin portón.
+     t = posición a lo largo de OUTW (índice fraccionario); las de la foto salen del rumbo de cada cosa visto desde su cámara */
+  const OW = H.OUTW,
+   ow = t => {
+    const k = Math.max(0, Math.min(OW.length - 2, Math.floor(t))),
+     f = t - k,
+     x = OW[k][0] + (OW[k + 1][0] - OW[k][0]) * f,
+     y = OW[k][1] + (OW[k + 1][1] - OW[k][1]) * f;
+    return [x, y, zRoad(x, y, 0)]
+   },
+   seg = (t0, t1) => {
+    const o = [ow(t0)];
+    for (let k = Math.floor(t0) + 1; k < t1; k++) o.push(ow(k));
+    return o.push(ow(t1)), o
+   },
+   /* desplaza una polilínea: d > 0 hacia fuera de la pista, d < 0 hacia la calzada */
+   off = (P, d) => P.map((p, k) => {
+    const a = P[Math.max(0, k - 1)],
+     b = P[Math.min(P.length - 1, k + 1)],
+     dx = b[0] - a[0],
+     dy = b[1] - a[1],
+     l = Math.hypot(dx, dy) || 1;
+    return [p[0] + dy / l * d * ins, p[1] - dx / l * d * ins, p[2]]
+   }),
+   G0 = 17.55,
+   G1 = 20.85,
+   brand = k => (TEX.brands || ["RÁPIDO OIL", "NORDWIND", "ALTAVIA"])[k % (TEX.brands ? TEX.brands.length : 3)],
+   banT = (key, bg, fg, txt) => TEX[key] || (TEX[key] = canvasTex(1024, 128, (g, w, h) => {
+    g.fillStyle = bg, g.fillRect(0, 0, w, h), g.fillStyle = fg, g.fillRect(w * .04, h * .2, h * .6, h * .6), g.fillStyle = bg, g.fillRect(w * .04 + h * .12, h * .32, h * .36, h * .36);
+    g.fillStyle = fg, g.font = "bold " + Math.round(h * .58) + "px Arial, Helvetica, sans-serif", g.textAlign = "left", g.textBaseline = "middle", g.fillText(txt, w * .13, h * .54, w * .83)
+   }, [1, 1]), TEX[key].anisotropy = 8, TEX[key]),
+   banner = (P, tex, y0, y1, tag) => {
+    const p = [],
+     uv = [];
+    let acc = 0,
+     tot = 0;
+    for (let k = 1; k < P.length; k++) tot += Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]);
+    for (let k = 1; k < P.length; k++) {
+     const a = P[k - 1],
+      b = P[k],
+      u0 = acc / tot,
+      u1 = (acc += Math.hypot(b[0] - a[0], b[1] - a[1])) / tot;
+     p.push(a[0], a[2] + y0, a[1], b[0], b[2] + y0, b[1], b[0], b[2] + y1, b[1], a[0], a[2] + y0, a[1], b[0], b[2] + y1, b[1], a[0], a[2] + y1, a[1]), uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1)
+    }
+    const g = new THREE.BufferGeometry;
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)), g.computeVertexNormals();
+    const me = textBothSides(g, new THREE.MeshStandardMaterial({
+     map: tex,
+     roughness: .8
+    }));
+    return me.userData[tag || "race"] = 1, G.add(me), me
+   };
+  if (HPi) {
+   strip([wpt(HPi.o0, -ins)].concat(seg(7, G0)), armM, 0, 1.05, 8), strip(seg(G1, 25).concat([wpt(HPi.o1, -ins)]), armM, 0, 1.05, 8), strip(seg(G0, G1), armM, 0, 1.05, 8, "shut");
+   banner(off(seg(13, 16.5), -.06), banT("banMCa", "#111214", "#f2f2ef", brand(2)), .1, 1.02);
+   banner(off(seg(21.3, 24.6), -.06), banT("banMCb", "#1d3f93", "#f4f4f2", brand(5)), .1, 1.02);
+   banner(off(seg(3.2, 6.8), -.06), banT("banMCb", "#1d3f93", "#f4f4f2", brand(5)), .1, 1.02);
+   /* postes rojos a los dos lados del portón */
+   for (const t of [G0, G1]) {
+    const q = ow(t),
+     m = new THREE.Mesh(new THREE.BoxGeometry(.2, 1.2, .2), Mat("#c63a2b", {
+      roughness: .6
+     }));
+    m.position.set(q[0], q[2] + .6, q[1]), m.userData.race = 1, G.add(m)
+   }
+   /* bloques de absorción (1,5 × 1,25 × 0,62 m, grises con lona negra) delante del guardarraíl */
+   {
+    const L = seg(8.7, 11.8),
+     ctr = off(L, -.72),
+     bm = Mat("#3c3e41", {
+      roughness: .85
+     });
+    for (let k = 1; k < ctr.length; k++) {
+     const a = ctr[k - 1],
+      b = ctr[k],
+      len = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      m = new THREE.Mesh(new THREE.BoxGeometry(len + .02, 1.25, .62), bm);
+     m.position.set((a[0] + b[0]) / 2, (a[2] + b[2]) / 2 + .625, (a[1] + b[1]) / 2), m.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]), m.castShadow = !0, m.userData.race = 1, G.add(m)
+    }
+    banner(off(L, -1.045), banT("banMCa", "#111214", "#f2f2ef", brand(2)), .06, 1.2)
+   }
+   /* con la calle abierta: señal de prohibido y barreras naranjas apartadas junto al portón */
+   {
+    const q = ow(20.3),
+     q2 = ow(20.5),
+     dx = q2[0] - q[0],
+     dy = q2[1] - q[1],
+     l = Math.hypot(dx, dy) || 1,
+     ox = dy / l * ins,
+     oy = -dx / l * ins,
+     gr = new THREE.Group;
+    TEX.noEntry || (TEX.noEntry = canvasTex(64, 64, (g, w, h) => {
+     g.clearRect(0, 0, w, h), g.fillStyle = "#c8202a", g.beginPath(), g.arc(w / 2, h / 2, w * .47, 0, 7), g.fill(), g.fillStyle = "#f4f4f2", g.fillRect(w * .16, h * .4, w * .68, h * .2)
+    }, [1, 1]));
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 2.3, 8), Mat("#c63a2b", {
+      roughness: .6
+     })),
+     sign = new THREE.Mesh(new THREE.CircleGeometry(.32, 20), new THREE.MeshStandardMaterial({
+      map: TEX.noEntry,
+      transparent: !0,
+      side: THREE.DoubleSide,
+      roughness: .6
+     }));
+    pole.position.set(q[0] + ox * .5, q[2] + 1.15, q[1] + oy * .5), sign.position.set(q[0] + ox * .46, q[2] + 2.05, q[1] + oy * .46), sign.rotation.y = Math.atan2(-ox, -oy), gr.add(pole, sign);
+    for (let k = 0; k < 5; k++) {
+     const b = new THREE.Mesh(new THREE.BoxGeometry(1.15, .95, .45), Mat(k % 2 ? "#ecebe6" : "#e2772c", {
+      roughness: .7
+     }));
+     b.position.set(q[0] + dx / l * (1.2 + k * 1.2) + ox * 1.3, q[2] + .62, q[1] + dy / l * (1.2 + k * 1.2) + oy * 1.3), b.rotation.y = -Math.atan2(dy, dx), gr.add(b)
+    }
+    gr.userData.open = 1, gr.visible = !1, G.add(gr)
+   }
+   /* acceso del portón: asfalto del bordillo a la explanada */
+   {
+    const a = off(seg(G0 + .1, G1 - .1), .32),
+     b = off(seg(G0 + .1, G1 - .1), 3.4),
+     ap = {
+      p: []
+     };
+    for (let k = 1; k < a.length; k++)
+     for (const q of [
+       [a[k - 1], .17],
+       [a[k], .17],
+       [b[k], null],
+       [a[k - 1], .17],
+       [b[k], null],
+       [b[k - 1], null]
+      ]) ap.p.push(q[0][0], q[1] == null ? Math.max(17.57, terrainH(q[0][0], q[0][1]) + .1) : q[0][2] + q[1], q[0][1]);
+    const g = new THREE.BufferGeometry;
+    g.setAttribute("position", new THREE.Float32BufferAttribute(ap.p, 3)), g.computeVertexNormals();
+    const me = new THREE.Mesh(g, Mat("#55575a", {
+     roughness: .92,
+     side: THREE.DoubleSide
+    }));
+    me.receiveShadow = !0, G.add(me)
+   }
+   /* farola de la entrada de la explanada (foto GP-264: a 28 m de la cámara, rumbo 58°) */
+   lampMC([372.2, 17.55, 365.4], Math.atan2(OW[18][1] - OW[16][1], OW[18][0] - OW[16][0]), 10.5)
   }
-  /* por fuera del vértice: bolardos a 0,5 m del bordillo de la acera y seto recortado al fondo (foto: de 9 m antes del vértice a 17 después) */
+  /* bolardos junto al bordillo exterior (la ciudad los retira para el Gran Premio) y seto bajo al fondo de la acera */
   {
-   const hedgeM = Mat("#4b6c36", {
+   const hedgeM = Mat("#48693a", {
      roughness: .95,
      side: THREE.DoubleSide
     }),
     bolG = THREE.BufferGeometryUtils.mergeGeometries([new THREE.CylinderGeometry(.08, .09, .86, 10).translate(0, .43, 0), new THREE.SphereGeometry(.095, 10, 6).translate(0, .88, 0)].map(g => g.index ? g.toNonIndexed() : g)),
-    BP = [],
-    hp = [];
+    BP = [];
    let last = null;
-   for (let d = -6; d <= 11.5; d += .5) {
-    const i = Math.round((sA + d) / ds),
-     p = ptS(sA + d, -ins * (S.WALL + 1), 0);
-    (!last || Math.hypot(p[0] - last[0], p[2] - last[2]) > 3) && (BP.push([p[0], groundY(i, -ins * (S.WALL + 1)), p[2]]), last = p);
-    if (d > 10.5) continue;
-    const a = ptS(sA + d, -ins * (S.WALL + 3.3), 0),
-     b = ptS(sA + d, -ins * (S.WALL + 4.6), 0);
-    hp.push([a, b, groundY(i, -ins * (S.WALL + 3.3))])
-   }
+   for (const p of off(seg(6, 25), .9)) (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 3) && (BP.push([p[0], p[2] + .15, p[1]]), last = p);
    const im = new THREE.InstancedMesh(bolG, mIron, BP.length),
     M4 = new THREE.Matrix4;
    BP.forEach((p, k) => im.setMatrixAt(k, M4.makeTranslation(p[0], p[1], p[2]))), im.castShadow = !0, civilTag(im), G.add(im);
    const hb = {
-     p: [],
-     u: []
+     p: []
     },
     hq = (a, b, c, d2) => {
-     for (const q of [a, b, c, a, c, d2]) hb.p.push(q[0], q[1], q[2]), hb.u.push(0, 0)
-    };
-   for (let k = 1; k < hp.length; k++) {
-    const [a0, b0, z0] = hp[k - 1], [a1, b1, z1] = hp[k], t0 = z0 + 1.6 + (rr() - .5) * .08, t1 = z1 + 1.6 + (rr() - .5) * .08;
-    hq([a0[0], z0, a0[2]], [a1[0], z1, a1[2]], [a1[0], t1, a1[2]], [a0[0], t0, a0[2]]), hq([b1[0], z1, b1[2]], [b0[0], z0, b0[2]], [b0[0], t0, b0[2]], [b1[0], t1, b1[2]]), hq([a0[0], t0, a0[2]], [a1[0], t1, a1[2]], [b1[0], t1, b1[2]], [b0[0], t0, b0[2]])
+     for (const q of [a, b, c, a, c, d2]) hb.p.push(q[0], q[1], q[2])
+    },
+    ha = off(seg(7.5, 17.1), 1.5),
+    hc = off(seg(7.5, 17.1), 2.6);
+   for (let k = 1; k < ha.length; k++) {
+    const a0 = ha[k - 1],
+     a1 = ha[k],
+     b0 = hc[k - 1],
+     b1 = hc[k],
+     z0 = a0[2] + .1,
+     z1 = a1[2] + .1,
+     t0 = z0 + 1.2 + (rr() - .5) * .08,
+     t1 = z1 + 1.2 + (rr() - .5) * .08;
+    hq([a0[0], z0, a0[1]], [a1[0], z1, a1[1]], [a1[0], t1, a1[1]], [a0[0], t0, a0[1]]), hq([b1[0], z1, b1[1]], [b0[0], z0, b0[1]], [b0[0], t0, b0[1]], [b1[0], t1, b1[1]]), hq([a0[0], t0, a0[1]], [a1[0], t1, a1[1]], [b1[0], t1, b1[1]], [b0[0], t0, b0[1]])
    }
    const g = new THREE.BufferGeometry;
    g.setAttribute("position", new THREE.Float32BufferAttribute(hb.p, 3)), g.computeVertexNormals();
@@ -19625,10 +20157,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
   {
    const zF = 17.55,
     FP = [];
-   for (let d = 2; d <= 14.01; d += 1) {
-    const p = ptS(sA + d, -ins * (S.WALL + 4.8), 0);
-    FP.push([p[0], p[2]])
-   }
+   for (const p of off(seg(1.5, 21.6), 3)) FP.push([p[0], p[1]]);
    FP.push([372, 366.5], [386, 371.8], [399.5, 363.6], [406.1, 361.1], [384.1, 335.3], [373.6, 321.6], [370, 316.9], [359.6, 317.9]);
    const zV = p => Math.max(zF, terrainH(p[0], p[1]) + .08);
    TEX.drivMC || (TEX.drivMC = canvasTex(256, 256, (g, w, h) => {
