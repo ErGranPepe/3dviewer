@@ -54,9 +54,14 @@
      piano medidos en la foto de la punta del 23-5-2022 (crash71100, CC0, Wikimedia Commons). */
   HPMC = {
    KE: 14,
-   KX: 8,
-   ISL: [[324.86,383.56,0.25,-45.4],[326.11,382,0.25,-43.4],[327.35,380.43,0.25,-41.4],[328.6,378.86,0.25,-39.4],[329.84,377.3,0.25,-37.4],[331.09,375.73,0.25,-35.4],[332.33,374.17,0.25,-33.4],[333.58,372.6,0.25,-31.4],[334.82,371.04,0.25,-29.4],[336.06,369.47,0.25,-27.4],[337.28,367.88,0.25,-25.4],[338.45,366.26,0.25,-23.4],[339.59,364.62,0.25,-21.4],[340.4,363.36,0.25,-19.9],[340.66,362.93,0.25,-19.4],[340.9,362.49,0.25,-18.9],[341.14,362.05,0.25,-18.4],[341.36,361.61,0.25,-17.9],[341.58,361.16,0.25,-17.4],[341.79,360.71,0.25,-16.9],[341.99,360.25,0.25,-16.4],[342.18,359.79,0.26,-15.9],[342.36,359.32,0.27,-15.4],[342.54,358.86,0.3,-14.9],[342.71,358.39,0.37,-14.4],[342.88,357.92,0.47,-13.9],[343.04,357.44,0.61,-13.4],[343.21,356.97,0.75,-12.9],[343.37,356.5,0.88,-12.4],[343.52,356.02,0.96,-11.9],[343.68,355.55,1.01,-11.4],[343.85,355.08,1.04,-10.9],[344.01,354.61,1.05,-10.4],[344.19,354.15,1.05,-9.9],[344.38,353.7,1.05,-9.4],[344.6,353.26,1.05,-8.9],[344.85,352.85,1.05,-8.4],[345.13,352.45,1.05,-8],[345.43,352.07,1.05,-7.5],[345.77,351.71,1.05,-7],[346.12,351.37,1.05,-6.5],[346.49,351.04,1.05,-6],[346.87,350.72,1.05,-5.5],[347.26,350.42,1.05,-5],[347.66,350.15,1.06,-4.5],[348.09,349.91,1.08,-4],[348.46,349.53,1.11,-3.5],[348.93,349.37,1.16,-3],[349.42,349.27,1.21,-2.5],[349.92,349.23,1.24,-2],[350.42,349.25,1.25,-1.5],[350.91,349.33,1.23,-1],[351.39,349.47,1.2,-0.5],[351.85,349.67,1.17,0],[352.28,349.92,1.13,0.5],[352.68,350.22,1.1,1],[353.04,350.57,1.07,1.5],[353.35,350.96,1.04,2],[353.61,351.39,1.01,2.5],[353.83,351.84,0.99,3],[353.98,352.31,0.98,3.5],[354.07,352.8,0.97,4],[354.11,353.3,0.97,4.5],[354.08,353.8,0.98,5],[353.84,354.27,0.97,5.5],[353.73,354.74,0.93,6],[353.58,355.2,0.85,6.5],[353.39,355.64,0.73,7],[353.17,356.07,0.59,7.5],[352.9,356.47,0.46,7.9],[352.61,356.87,0.36,8.4],[352.3,357.25,0.3,8.9],[351.96,357.61,0.27,9.4],[351.62,357.97,0.25,9.9],[351.26,358.32,0.25,10.4],[350.9,358.67,0.25,10.9],[350.54,359.01,0.25,11.4],[350.17,359.34,0.25,11.9],[349.79,359.68,0.25,12.4],[349.42,360.01,0.25,12.9],[349.05,360.34,0.25,13.4],[348.67,360.67,0.25,13.9],[348.3,361,0.25,14.4],[347.93,361.34,0.25,14.9],[347.56,361.67,0.25,15.4],[347.19,362.01,0.25,15.9],[346.82,362.35,0.25,16.4],[346.46,362.7,0.25,16.9],[346.1,363.04,0.25,17.4],[345.74,363.39,0.25,17.9],[345.38,363.74,0.25,18.4],[345.03,364.09,0.25,18.9],[344.68,364.45,0.25,19.4],[344.33,364.81,0.25,19.9],[343.99,365.17,0.25,20.4],[342.66,366.66,0.25,22.4],[341.36,368.19,0.25,24.4],[340.12,369.75,0.25,26.4],[338.89,371.33,0.25,28.4],[337.67,372.92,0.25,30.4],[336.46,374.5,0.25,32.4],[335.25,376.1,0.25,34.4],[334.04,377.69,0.25,36.4],[332.83,379.29,0.25,38.4],[331.62,380.88,0.25,40.4],[330.41,382.47,0.25,42.4],[329.21,384.07,0.25,44.4]],
+   KX: 9,
+   ISL: [[324.86,383.56,0.25,-45.4],[326.11,382,0.25,-43.4],[327.35,380.43,0.25,-41.4],[328.6,378.86,0.25,-39.4],[329.84,377.3,0.25,-37.4],[331.09,375.73,0.25,-35.4],[332.33,374.17,0.25,-33.4],[333.58,372.6,0.25,-31.4],[334.82,371.04,0.25,-29.4],[336.06,369.47,0.25,-27.4],[337.28,367.88,0.25,-25.4],[338.45,366.26,0.25,-23.4],[339.59,364.62,0.25,-21.4],[340.4,363.36,0.25,-19.9],[340.66,362.93,0.25,-19.4],[340.9,362.49,0.25,-18.9],[341.14,362.05,0.25,-18.4],[341.36,361.61,0.25,-17.9],[341.58,361.16,0.25,-17.4],[341.79,360.71,0.25,-16.9],[341.99,360.25,0.25,-16.4],[342.18,359.79,0.26,-15.9],[342.36,359.32,0.27,-15.4],[342.54,358.86,0.3,-14.9],[342.71,358.39,0.37,-14.4],[342.88,357.92,0.47,-13.9],[343.04,357.44,0.61,-13.4],[343.21,356.97,0.75,-12.9],[343.37,356.5,0.88,-12.4],[343.52,356.02,0.96,-11.9],[343.68,355.55,1.01,-11.4],[343.85,355.08,1.04,-10.9],[344.01,354.61,1.05,-10.4],[344.19,354.15,1.05,-9.9],[344.38,353.7,1.05,-9.4],[344.6,353.26,1.05,-8.9],[344.85,352.85,1.05,-8.4],[345.13,352.45,1.05,-8],[345.43,352.07,1.05,-7.5],[345.77,351.71,1.05,-7],[346.12,351.37,1.05,-6.5],[346.49,351.04,1.05,-6],[346.87,350.72,1.05,-5.5],[347.26,350.42,1.05,-5],[347.66,350.15,1.06,-4.5],[348.09,349.91,1.08,-4],[348.46,349.53,1.11,-3.5],[348.93,349.37,1.16,-3],[349.42,349.27,1.21,-2.5],[349.92,349.23,1.24,-2],[350.42,349.25,1.25,-1.5],[350.91,349.33,1.23,-1],[351.39,349.47,1.2,-0.5],[351.85,349.67,1.17,0],[352.28,349.92,1.13,0.5],[352.68,350.22,1.1,1],[353.04,350.57,1.07,1.5],[353.35,350.96,1.04,2],[353.61,351.39,1.01,2.5],[353.83,351.84,0.99,3],[353.98,352.31,0.98,3.5],[354.07,352.8,0.97,4],[354.11,353.3,0.98,4.5],[354.08,353.8,0.99,5],[353.84,354.27,1.01,5.5],[353.73,354.74,1.01,6],[353.58,355.2,1,6.5],[353.39,355.64,0.96,7],[353.17,356.07,0.87,7.5],[352.9,356.47,0.74,7.9],[352.61,356.87,0.6,8.4],[352.3,357.25,0.47,8.9],[351.96,357.61,0.36,9.4],[351.62,357.97,0.3,9.9],[351.26,358.32,0.27,10.4],[350.9,358.67,0.26,10.9],[350.54,359.01,0.25,11.4],[350.17,359.34,0.25,11.9],[349.79,359.68,0.25,12.4],[349.42,360.01,0.25,12.9],[349.05,360.34,0.25,13.4],[348.67,360.67,0.25,13.9],[348.3,361,0.25,14.4],[347.93,361.34,0.25,14.9],[347.56,361.67,0.25,15.4],[347.19,362.01,0.25,15.9],[346.82,362.35,0.25,16.4],[346.46,362.7,0.25,16.9],[346.1,363.04,0.25,17.4],[345.74,363.39,0.25,17.9],[345.38,363.74,0.25,18.4],[345.03,364.09,0.25,18.9],[344.68,364.45,0.25,19.4],[344.33,364.81,0.25,19.9],[343.99,365.17,0.25,20.4],[342.66,366.66,0.25,22.4],[341.36,368.19,0.25,24.4],[340.12,369.75,0.25,26.4],[338.89,371.33,0.25,28.4],[337.67,372.92,0.25,30.4],[336.46,374.5,0.25,32.4],[335.25,376.1,0.25,34.4],[334.04,377.69,0.25,36.4],[332.83,379.29,0.25,38.4],[331.62,380.88,0.25,40.4],[330.41,382.47,0.25,42.4],[329.21,384.07,0.25,44.4]],
    OUTW: [[348.88,336.77],[350.87,336.94],[352.72,337.21],[354.53,337.75],[356.34,338.47],[358.02,339.31],[359.6,340.35],[361.01,341.55],[362.18,343.01],[363.27,344.61],[364.17,346.28],[364.9,348.03],[365.39,349.8],[365.59,351.7],[365.69,353.65],[365.64,355.53],[365.37,357.42],[364.82,359.17],[364.07,360.94],[363.16,362.62],[362.05,364.08],[360.73,365.36],[359.17,366.54],[357.55,367.71],[355.93,368.89],[354.31,370.16],[352.77,371.52],[351.36,373.1],[350.13,374.68],[348.89,376.28],[347.73,377.97],[346.63,379.64],[345.51,381.24],[344.32,382.84],[343.12,384.44],[341.93,386.04],[340.73,387.65],[339.53,389.25],[338.34,390.85],[337.14,392.45],[335.94,394.06],[334.75,395.66],[333.55,397.26],[332.35,398.88],[331.19,400.63],[330.32,402.58],[329.87,404.74],[329.81,406.85],[330.06,408.98],[330.67,411.01],[331.57,412.92]]
+  },
+  /* Bordillos reales de otros tramos (líneas de acera de OpenStreetMap - 0,9 m, sin entrar nunca en una fachada), en el sentido de la pista:
+     [lado (+1 izquierda, -1 derecha), [[x, y], ...]]. Mónaco: el interior de la bajada a Portier y de la curva, y los dos lados a su salida */
+  RWALL = {
+   Monaco: [[-1,[[329.77,406.53],[330.07,408.6],[330.62,410.64],[331.48,412.58],[332.65,414.36],[334.17,415.88],[335.94,417.05],[337.82,417.94],[339.71,418.68],[341.61,419.38],[343.51,420.04],[345.42,420.67],[347.32,421.29],[349.24,421.89],[351.18,422.46],[353.13,422.98],[355.06,423.49],[357,423.99],[358.93,424.5],[360.87,425.01],[362.8,425.51],[364.73,426.03],[366.66,426.55],[368.59,427.07],[370.52,427.6],[372.45,428.12],[374.39,428.63],[376.34,429.13],[378.32,429.58],[380.26,429.94],[381.95,430.45],[383.5,431.36],[385.21,432.47],[387.12,433.36],[389.08,433.99],[390.98,434.83],[393.08,435.86],[395.22,435.33],[397.34,434.7],[399.31,433.78],[400.93,432.37]]],[-1,[[404.38,427.93],[404.3,425.93],[404.21,423.94],[404.13,421.94],[404.05,419.94],[403.96,417.94],[403.88,415.94],[403.8,413.94],[403.71,411.94],[403.6,409.93],[403.46,407.92],[403.29,405.92],[403.11,403.92],[402.85,401.89],[402.48,399.88],[402.24,397.87]]],[1,[[416.52,426.72],[416.42,424.73],[416.32,422.73],[416.23,420.73],[416.13,418.73],[416.03,416.74],[415.93,414.74],[415.81,412.76],[415.66,410.77],[415.51,408.78],[415.36,406.78],[415.2,404.79],[415.05,402.8],[414.89,400.8],[414.74,398.81],[414.58,396.82],[414.42,394.82],[414.26,392.83],[414.1,390.84],[413.94,388.84]]]]
   },
   /* tramos sin malla de protección: de Mirabeau a Portier las fotos del montaje de 2022 solo muestran guardarraíl */
   NOFENCE = {
@@ -128,10 +133,19 @@
    hO = cast(HPMC.OUTW.slice(3), -sd),
    mid = new Float32Array(N).fill(NaN);
   put(hI, sd), put(hO, -sd);
+  const HH = [
+   [hI, sd],
+   [hO, -sd]
+  ];
+  for (const [sw, P] of RWALL[tr.key] || []) {
+   const h = cast(P, sw);
+   put(h, sw), HH.push([h, sw])
+  }
   for (let i = 0; i < N; i++) hR[i] === hR[i] && hO[i] === hO[i] && (mid[i] = (hR[i] - hO[i]) / 2);
   /* rwX: lo que el muro medido se aparta del nominal a cada lado (0 donde no hay medida): la trazada y el piano lo siguen */
   const rw = [new Float32Array(N), new Float32Array(N)];
-  for (let i = 0; i < N; i++) hI[i] === hI[i] && (rw[sd > 0 ? 0 : 1][i] = Math.min(2.2, o[sd > 0 ? 0 : 1][i])), hO[i] === hO[i] && (rw[sd > 0 ? 1 : 0][i] = Math.min(2.2, o[sd > 0 ? 1 : 0][i]));
+  for (const [h, sw] of HH)
+   for (let i = 0; i < N; i++) h[i] === h[i] && (rw[sw > 0 ? 0 : 1][i] = Math.min(2.2, o[sw > 0 ? 0 : 1][i]));
   tr.mcMid = mid, tr.rwX = rw
  }
 
@@ -17017,12 +17031,15 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    for (let k = 0; k < 40; k++) g.fillStyle = "rgba(120,70,40," + Math.random() * .18 + ")", g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 10, 1 + Math
     .random() * 3)
   }, [1, 1]));
+  /* acero galvanizado mate: con el brillo metálico de antes, a contraluz o en sombra las biondas se quedaban negras (en las fotos son
+     gris claro también a la sombra) */
   const wallMat = ARMCO && TEX[AK] ? new THREE.MeshStandardMaterial({
     map: TEX[AK],
     alphaTest: .5,
     color: "#e4e7ea",
-    roughness: .5,
-    metalness: .35,
+    roughness: .65,
+    metalness: .08,
+    emissive: "#202325",
     envMapIntensity: .9,
     side: THREE.DoubleSide
    }) : TEX.cc && TEX.cc("Concrete048_color") ? new THREE.MeshStandardMaterial({
@@ -18491,9 +18508,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
  }
 
  /* muros de contención de sillería donde la calle tiene al lado un desnivel fuerte (en Mónaco, por ejemplo, entre el Tabac y Beau Rivage hay 22 m en 30 m) */
- function buildRetainingWalls(group) {
-  if (R.__walls = 0, !tr.street) return;
-  const N = tr.N;
+ function masonryTex() {
   if (!TEX.masonry) {
    /* mampostería de piedra caliza (los muros de contención de Mónaco): hiladas irregulares de sillarejo, cada piedra con su tono,
       aristas redondeadas y llaga hundida; mapa de normales sacado del mismo relieve para que el sol rasante la marque */
@@ -18558,6 +18573,13 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     }
    ng.putImageData(nd, 0, 0), TEX.masonryN = new THREE.CanvasTexture(nc), TEX.masonryN.wrapS = TEX.masonryN.wrapT = THREE.RepeatWrapping, TEX.masonryN.colorSpace = THREE.NoColorSpace
   }
+  return TEX.masonry
+ }
+
+ function buildRetainingWalls(group) {
+  if (R.__walls = 0, !tr.street) return;
+  const N = tr.N;
+  masonryTex();
   const mat = new THREE.MeshStandardMaterial({
     map: TEX.masonry,
     normalMap: quality !== "med" ? TEX.masonryN : null,
@@ -19393,11 +19415,11 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    ins: Math.sign(tr.k[ia]) || 1,
    sA: ia * tr.ds,
    k0: near(sAt(-H.KE)),
-   k1: near(sAt(H.KX)) + 1,
+   k1: near(sAt(24)) + 1,
    v0: near(H.ISL[0]),
    v1: near(H.ISL[H.ISL.length - 1]),
    o0: near(H.OUTW[5]),
-   o1: near(H.OUTW[27])
+   o1: near(H.OUTW[29])
   }
  }
 
@@ -19524,7 +19546,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }
    for (let k = 0; k < 14; k++) g.fillStyle = "rgba(70,55,40,.22)", g.beginPath(), g.arc(Math.random() * w, Math.random() * h, 8 + Math.random() * 22, 0, 7), g.fill()
   }, [1, 1]));
-  /* piano de la punta (foto del 23-5-2022): bloques rojos y blancos de 1,6 m, pintura gastada y marcas de neumático */
+  /* piano de la punta (fotos del 23-5-2022): bloques rojos y blancos de 1,68 m, pintura gastada y marcas de neumático */
   TEX.kerbMC || (TEX.kerbMC = canvasTex(256, 64, (g, w, h) => {
    for (let i = 0; i < 2; i++) g.fillStyle = i ? "#dcdad4" : "#b9272a", g.fillRect(i * w / 2, 0, w / 2, h);
    for (let k = 0; k < 1500; k++) g.fillStyle = "rgba(" + (Math.random() < .6 ? "40,36,34" : "235,230,222") + "," + (.04 + Math.random() * .12) + ")", g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 9, 1 + Math.random() * 2);
@@ -19555,6 +19577,14 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }),
    mPar = Mat("#d8a777", {
     roughness: .9,
+    side: THREE.DoubleSide
+   }),
+   /* la cara que da al ramal de salida es de mampostería, como el resto de muros de contención (foto GP-263) */
+   mMas = new THREE.MeshStandardMaterial({
+    map: masonryTex(),
+    normalMap: quality !== "med" ? TEX.masonryN : null,
+    normalScale: new THREE.Vector2(1.2, 1.2),
+    roughness: .92,
     side: THREE.DoubleSide
    }),
    mGrav = new THREE.MeshStandardMaterial({
@@ -19604,8 +19634,6 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    for (let r = 1; r < rows.length; r++) {
     const u0 = rows[r - 1],
      u1 = rows[r],
-     m = (u0 + u1) / 2 < 9 ? mRes : mBrick,
-     uvs = m === mRes ? 3 : 2.1,
      sg = (u0 + u1) / 2 < UW ? [
       [u => vA(u), u => vX(u), zI]
      ] : [
@@ -19617,6 +19645,10 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      for (let j = 0; j < NV; j++) {
       const t0 = j / NV,
        t1 = (j + 1) / NV,
+       uM = (u0 + u1) / 2,
+       vM = fa(uM) + (Math.max(fb(uM), fa(uM)) - fa(uM)) * (t0 + t1) / 2,
+       m = uM >= 9 || uM >= 4.5 && vM > 4.95 ? mBrick : mRes,
+       uvs = m === mRes ? 3 : 2.1,
        P4 = [
         [u0, t0],
         [u1, t0],
@@ -19638,14 +19670,14 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     const t0 = zA(u0) + .95,
      t1 = zA(u1) + .95;
     quad(mPar, W3(u0, VW - .2, zA(u0) - .05), W3(u1, VW - .2, zA(u1) - .05), W3(u1, VW - .2, t1), W3(u0, VW - .2, t0), 0, 1.2);
-    quad(mPar, W3(u0, VW + .2, zX(u0) - .1), W3(u1, VW + .2, zX(u1) - .1), W3(u1, VW + .2, t1), W3(u0, VW + .2, t0), 0, 1.2);
+    quad(mMas, W3(u0, VW + .2, zX(u0) - .1), W3(u1, VW + .2, zX(u1) - .1), W3(u1, VW + .2, t1), W3(u0, VW + .2, t0), 0, 4);
     quad(mStone, W3(u0, VW - .26, t0), W3(u1, VW - .26, t1), W3(u1, VW + .26, t1), W3(u0, VW + .26, t0), 1);
     quad(mStone, W3(u0, VW - .26, t0 + .08), W3(u1, VW - .26, t1 + .08), W3(u1, VW + .26, t1 + .08), W3(u0, VW + .26, t0 + .08), 1);
     for (const sv of [-.26, .26]) quad(mStone, W3(u0, VW + sv, t0), W3(u1, VW + sv, t1), W3(u1, VW + sv, t1 + .08), W3(u0, VW + sv, t0 + .08), 0, 1.2)
    }
-   quad(mPar, W3(UW, VW - .2, zX(UW) - .1), W3(UW, VW + .2, zX(UW) - .1), W3(UW, VW + .2, zA(UW) + .95), W3(UW, VW - .2, zA(UW) + .95), 0, 1.2)
+   quad(mMas, W3(UW, VW - .2, zX(UW) - .1), W3(UW, VW + .2, zX(UW) - .1), W3(UW, VW + .2, zA(UW) + .95), W3(UW, VW - .2, zA(UW) + .95), 0, 4)
   }
-  /* borde de la isleta: en el piano (de 14 m antes del vértice a 8 después), la banda de bloques rojos y blancos del borde de la calzada
+  /* borde de la isleta: en el piano (de 14 m antes del vértice a 9 después), la banda de bloques rojos y blancos del borde de la calzada
      (+2 cm) al firme de la isleta; fuera de él, bordillo de granito (tapa de 25 cm) */
   {
    const kb2 = {
@@ -19671,7 +19703,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
        [A0, a.d, 0],
        [B1, b.d, 1],
        [A1, a.d, 1]
-      ]) kb2.p.push(q[0], q[1], q[2]), kb2.u.push((uu - .25) / 3.2 + .5, vv);
+      ]) kb2.p.push(q[0], q[1], q[2]), kb2.u.push((uu - .3) / 3.36 + .5, vv);
      quad(mCurb, [a.x, a.z - .05, a.y], [b.x, b.z - .05, b.y], [b.x, b.z + .02, b.y], [a.x, a.z + .02, a.y], 0, 1.2);
      continue
     }
@@ -19778,7 +19810,7 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    const g = new THREE.BufferGeometry;
    g.setAttribute("position", new THREE.Float32BufferAttribute(o.p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(o.u, 2)), g.computeVertexNormals();
    const me = new THREE.Mesh(g, m);
-   me.receiveShadow = !0, me.castShadow = m === mStone || m === mWallR || m === mPar, G.add(me)
+   me.receiveShadow = !0, me.castShadow = m === mStone || m === mWallR || m === mPar || m === mMas, G.add(me)
   }
   /* bolardos negros junto al bordillo del ramal de llegada (foto 145: cada 3 m, 0,9 m); la ciudad los retira para el Gran Premio */
   {
@@ -19808,7 +19840,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     side: THREE.DoubleSide
    }),
    /* tira vertical a lo largo de una polilínea [x, y, z de la base]: guardarraíl (h = 1,05) o lona */
-   strip = (P, mat, y0, y1, uvLen, tag, flip) => {
+   strip = (P, mat, y0, y1, uvLen, tag, vT) => {
+    vT = vT || 1;
     const p = [],
      uv = [];
     let acc = 0;
@@ -19818,10 +19851,8 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
       L2 = Math.hypot(b[0] - a[0], b[1] - a[1]),
       u0 = uvLen ? acc / uvLen : acc,
       u1 = uvLen ? (acc + L2) / uvLen : acc + L2;
-     p.push(a[0], a[2] + y0, a[1], b[0], b[2] + y0, b[1], b[0], b[2] + y1, b[1], a[0], a[2] + y0, a[1], b[0], b[2] + y1, b[1], a[0], a[2] + y1, a[1]), uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1), acc += L2
+     p.push(a[0], a[2] + y0, a[1], b[0], b[2] + y0, b[1], b[0], b[2] + y1, b[1], a[0], a[2] + y0, a[1], b[0], b[2] + y1, b[1], a[0], a[2] + y1, a[1]), uv.push(u0, 0, u1, 0, u1, vT, u0, 0, u1, vT, u0, vT), acc += L2
     }
-    if (!uvLen)
-     for (let k = 0; k < uv.length; k += 2) uv[k] = flip ? 1 - uv[k] / acc : uv[k] / acc;
     const g = new THREE.BufferGeometry;
     g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)), g.computeVertexNormals();
     const me = new THREE.Mesh(g, mat);
@@ -19853,7 +19884,15 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
      }
      return out
     };
-   strip(bend(a, a0, 2, ins), armM, 0, 1.05, 8), strip(bend(b, b0, 2.5, -ins), armM, 0, 1.05, 8)
+   strip(bend(a, a0, 2, ins), armM, 0, 1.05, 8);
+   /* lado de salida: cuatro biondas (1,4 m) desde el final del piano, pegadas al borde de la acera, hasta empalmar con el guardarraíl
+      genérico; el remate dobla hacia la acera */
+   {
+    const L = [];
+    for (let k = kb; k < nI; k++) Pt[k].d >= KX + .8 && Pt[k].d <= 24 && L.push([Pt[k].bx, Pt[k].by, Pt[k].z]);
+    L.push(b);
+    L.length > 2 && (strip(L, armM, 0, 1.4, 8, null, 4 / 3), strip(bend(L[0], L[1], 2.5, -ins), armM, 0, 1.4, 8, null, 4 / 3))
+   }
   }
   /* plantas de la jardinera */
   /* (las plantas están medidas en el marco de la jardinera antigua: la nueva queda 1,855 m más hacia el ramal de llegada) */
@@ -20027,9 +20066,10 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
     return me.userData[tag || "race"] = 1, G.add(me), me
    };
   if (HPi) {
-   strip([wpt(HPi.o0, -ins)].concat(seg(7, G0)), armM, 0, 1.05, 8), strip(seg(G1, 25).concat([wpt(HPi.o1, -ins)]), armM, 0, 1.05, 8), strip(seg(G0, G1), armM, 0, 1.05, 8, "shut");
+   strip([wpt(HPi.o0, -ins)].concat(seg(7, G0)), armM, 0, 1.05, 8), strip(seg(G1, 27).concat([wpt(HPi.o1, -ins)]), armM, 0, 1.05, 8), strip(seg(G0, G1), armM, 0, 1.05, 8, "shut");
    banner(off(seg(13, 16.5), -.06), banT("banMCa", "#111214", "#f2f2ef", brand(2)), .1, 1.02);
-   banner(off(seg(21.3, 24.6), -.06), banT("banMCb", "#1d3f93", "#f4f4f2", brand(5)), .1, 1.02);
+   banner(off(seg(20.95, 23.7), -.06), banT("banMCb", "#1d3f93", "#f4f4f2", brand(5)), .1, 1.02);
+   banner(off(seg(23.7, 26.4), -.06), banT("banMCc", "#e3ad1c", "#1b1b1c", brand(7)), .1, 1.02);
    banner(off(seg(3.2, 6.8), -.06), banT("banMCb", "#1d3f93", "#f4f4f2", brand(5)), .1, 1.02);
    /* postes rojos a los dos lados del portón */
    for (const t of [G0, G1]) {
@@ -20112,6 +20152,38 @@ vGr=uv*vec2(12.,15.6);`), sh.fragmentShader = "varying vec2 vGr;\n" + FX_NOISE +
    }
    /* farola de la entrada de la explanada (foto GP-264: a 28 m de la cámara, rumbo 58°) */
    lampMC([372.2, 17.55, 365.4], Math.atan2(OW[18][1] - OW[16][1], OW[18][0] - OW[16][0]), 10.5)
+  }
+  /* paso de cebra de la salida (OpenStreetMap, way 161748265; foto GP-263): bandas de 0,85 m cada 1,6 m, de bordillo a bordillo */
+  {
+   const A = [337.34, 373.98],
+    dx = 346.08 - A[0],
+    dy = 380.46 - A[1],
+    L = Math.hypot(dx, dy),
+    tx = dx / L,
+    ty = dy / L,
+    zp = [];
+   for (let s0 = .45; s0 + .85 < L - .2; s0 += 1.6) {
+    const c = [
+     [s0, -1.5],
+     [s0 + .85, -1.5],
+     [s0 + .85, 1.5],
+     [s0, 1.5]
+    ].map(([a, b]) => {
+     const x = A[0] + tx * a - ty * b,
+      y = A[1] + ty * a + tx * b;
+     return [x, zRoad(x, y, 1) + .04, y]
+    });
+    for (const q of [c[0], c[1], c[2], c[0], c[2], c[3]]) zp.push(q[0], q[1], q[2])
+   }
+   const g = new THREE.BufferGeometry;
+   g.setAttribute("position", new THREE.Float32BufferAttribute(zp, 3)), g.computeVertexNormals();
+   const me = new THREE.Mesh(g, new THREE.MeshLambertMaterial({
+    color: "#e4e7e8",
+    side: THREE.DoubleSide,
+    polygonOffset: !0,
+    polygonOffsetFactor: -2
+   }));
+   me.receiveShadow = !0, G.add(me)
   }
   /* bolardos junto al bordillo exterior (la ciudad los retira para el Gran Premio) y seto bajo al fondo de la acera */
   {
